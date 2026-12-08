@@ -38,6 +38,15 @@ Technique : React + TypeScript + Vite, Dexie (IndexedDB), vite-plugin-pwa.
 La charte graphique est provisoire et centralisée dans les variables CSS de `src/styles.css`
 (elle sera remplacée en phase 4, identité de la compagnie).
 
+## Mise en ligne (Fly.io)
+
+L'appli est servie par nginx dans une petite machine Fly.io (région Paris), qui s'arrête quand personne ne l'utilise.
+Première fois : `fly launch --copy-config --no-deploy` (garde le nom de `fly.toml`, ou en choisit un libre), puis à chaque mise à jour :
+
+```bash
+fly deploy
+```
+
 ## Feuille de route
 
 1. Relationnel (institutions, contacts, échanges, courriers) ← ici
