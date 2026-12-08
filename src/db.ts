@@ -147,6 +147,20 @@ export class BaseCompagnie extends Dexie {
   }
 }
 
+/** Tables partagées avec le serveur. */
+export const TABLES_SYNCHRO = ['institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages'] as const;
+export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
+
+let compteur = 0;
+/**
+ * Identifiant numérique unique d'un appareil à l'autre (horodatage + aléa), pour que deux appareils
+ * qui créent une fiche hors ligne ne produisent jamais le même numéro.
+ */
+export function nouvelId(): number {
+  compteur = (compteur + 1) % 1000;
+  return Date.now() * 1000 + ((compteur * 7 + Math.floor(Math.random() * 1000)) % 1000);
+}
+
 export const db = new BaseCompagnie();
 
 export const maintenant = () => new Date().toISOString();

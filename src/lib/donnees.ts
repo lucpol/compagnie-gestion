@@ -12,11 +12,8 @@ export interface Sauvegarde {
 
 /** Au premier lancement : modèles de courriers par défaut. */
 export async function initialiser(base: BaseCompagnie = db) {
-  if ((await base.modeles.count()) === 0) await base.modeles.bulkAdd(MODELES_PAR_DEFAUT);
-  // Demande au navigateur de ne pas effacer les données en cas de manque de place.
-  if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
-    navigator.storage.persist().catch(() => undefined);
-  }
+  // Identifiants fixes : si deux appareils les créent, ils se confondent au lieu de se dupliquer.
+  if ((await base.modeles.count()) === 0) await base.modeles.bulkPut(MODELES_PAR_DEFAUT);
 }
 
 export async function exporterTout(base: BaseCompagnie = db): Promise<Sauvegarde> {
@@ -32,7 +29,8 @@ export async function restaurer(s: Sauvegarde, base: BaseCompagnie = db) {
   }
   await base.transaction('rw', TABLES.map((t) => base.table(t)), async () => {
     for (const t of TABLES) {
-      await base.table(t).clear();
+      // delete() plutôt que clear() : les suppressions doivent être vues par la synchronisation.
+      await base.table(t).toCollection().delete();
       const lignes = s.donnees[t];
       if (Array.isArray(lignes) && lignes.length) await base.table(t).bulkAdd(lignes);
     }

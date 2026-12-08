@@ -87,8 +87,9 @@ export function lienMailto(email: string, objet: string, corps: string): string 
 }
 
 /** Modèles fournis au premier lancement. Les [crochets] sont à remplacer à la main. */
-export const MODELES_PAR_DEFAUT: Omit<Modele, 'id'>[] = [
+export const MODELES_PAR_DEFAUT: Modele[] = [
   {
+    id: 1,
     titre: 'Premier contact – proposition de spectacle',
     categorie: 'Démarchage',
     objet: '{{compagnie.nom}} – proposition de [titre du spectacle] pour {{institution.nom}}',
@@ -109,6 +110,7 @@ Je serais heureux de vous en parler de vive voix, au moment qui vous conviendra.
 {{compagnie.telephone}} – {{compagnie.email}}`,
   },
   {
+    id: 2,
     titre: 'Relance après envoi de dossier',
     categorie: 'Démarchage',
     objet: 'Relance – [titre du spectacle], {{compagnie.nom}}',
@@ -124,6 +126,7 @@ Avez-vous pu en prendre connaissance ? Je reste à votre disposition pour tout c
 {{compagnie.nom}} – {{compagnie.telephone}}`,
   },
   {
+    id: 3,
     titre: 'Demande de rendez-vous',
     categorie: 'Démarchage',
     objet: 'Demande de rendez-vous – {{compagnie.nom}}',
@@ -139,6 +142,7 @@ Je serai à {{institution.ville}} [dates de disponibilité] et pourrai m'adapter
 {{compagnie.nom}} – {{compagnie.telephone}}`,
   },
   {
+    id: 4,
     titre: 'Remerciement après rendez-vous',
     categorie: 'Suivi',
     objet: 'Merci pour notre échange – {{compagnie.nom}}',
@@ -156,6 +160,7 @@ Au plaisir de poursuivre cette conversation.
 {{compagnie.nom}}`,
   },
   {
+    id: 5,
     titre: 'Invitation à une représentation',
     categorie: 'Diffusion',
     objet: 'Invitation – [titre du spectacle] le [date]',

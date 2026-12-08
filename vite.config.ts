@@ -10,6 +10,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'Compagnie – gestion',
@@ -29,6 +30,8 @@ export default defineConfig({
       },
     }),
   ],
+  // En développement, les appels /api partent vers le serveur local (npm run serveur).
+  server: { proxy: { '/api': 'http://localhost:8080' } },
   test: {
     environment: 'node',
     setupFiles: ['fake-indexeddb/auto'],

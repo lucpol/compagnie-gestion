@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { etatSynchro, suivreSynchro } from '../lib/synchro';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, lireCompagnie, COMPAGNIE_VIDE, aujourdhui, formatDate } from '../db';
 
@@ -42,4 +43,15 @@ export function useContacts() {
 
 export function Vide({ children }: { children: ReactNode }) {
   return <div className="vide">{children}</div>;
+}
+
+/** Qui est connecté et où en est la synchronisation (barre latérale). */
+export function EtatSynchro({ utilisateur }: { utilisateur: string }) {
+  const [e, setE] = useState(etatSynchro());
+  useEffect(() => suivreSynchro(setE), []);
+  const texte = {
+    inactif: '…', 'en cours': 'Synchronisation…', ok: 'À jour', 'hors ligne': 'Hors ligne (enregistré sur l\'appareil)',
+    erreur: `Synchro en échec${e.erreur ? ` (${e.erreur})` : ''}`, deconnecte: 'Déconnecté',
+  }[e.statut];
+  return <div className="etat-synchro">{utilisateur}<br />{texte}</div>;
 }

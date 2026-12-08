@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { aujourdhui, db, lireCompagnie, type Compagnie } from '../db';
 import { exporterTout, institutionsDepuisCsv, restaurer, telecharger, versCsv } from '../lib/donnees';
 import { Champ, useInstitutions } from '../components/ui';
+import { changerMotDePasse, memoriser, seDeconnecter, utilisateurMemorise } from '../lib/compte';
+import { nbAEnvoyer, oublierDonneesLocales, synchroniser } from '../lib/synchro';
 
 const CHAMPS: { cle: keyof Compagnie; label: string; large?: boolean }[] = [
   { cle: 'nom', label: 'Nom de la compagnie' },
@@ -27,6 +29,26 @@ export default function Reglages() {
   }), []);
 
   useEffect(() => { lireCompagnie().then(setC); }, []);
+
+  const [mdp, setMdp] = useState({ actuel: '', nouveau: '', confirmation: '' });
+
+  const changerMdp = async () => {
+    if (mdp.nouveau !== mdp.confirmation) { alert('Les deux nouveaux mots de passe ne sont pas identiques.'); return; }
+    try {
+      await changerMotDePasse(mdp.actuel, mdp.nouveau);
+      setMdp({ actuel: '', nouveau: '', confirmation: '' });
+      setInfo('Mot de passe changé. Vos autres appareils devront se reconnecter.');
+    } catch (e) { alert((e as Error).message); }
+  };
+
+  const deconnecter = async () => {
+    await synchroniser().catch(() => undefined);
+    if (nbAEnvoyer() > 0 && !confirm(`${nbAEnvoyer()} modification(s) n'ont pas encore pu être envoyées au serveur et seront perdues. Se déconnecter quand même ?`)) return;
+    await seDeconnecter();
+    memoriser(null);
+    await oublierDonneesLocales();
+    location.reload();
+  };
 
   const enregistrer = async () => {
     if (!c) return;
@@ -105,14 +127,28 @@ export default function Reglages() {
 
       <div className="carte">
         <h2 style={{ marginTop: 0 }}>Sauvegarde</h2>
-        <div className="avertissement">
-          Les données sont enregistrées <strong>sur cet appareil uniquement</strong> ({compte?.institutions ?? 0} institutions,
-          {' '}{compte?.contacts ?? 0} contacts, {compte?.echanges ?? 0} échanges, {compte?.courriers ?? 0} courriers).
-          Faites une sauvegarde régulière ; elle permet aussi de transférer les données vers un autre appareil.
-        </div>
+        <p className="discret">
+          Les données ({compte?.institutions ?? 0} institutions, {compte?.contacts ?? 0} contacts, {compte?.echanges ?? 0} échanges,
+          {' '}{compte?.courriers ?? 0} courriers) sont partagées entre tous les comptes et tous les appareils, et restent
+          utilisables sans connexion. Une sauvegarde téléchargée de temps en temps reste une bonne précaution.
+        </p>
+        <div className="avertissement">Restaurer une sauvegarde remplace les données <strong>pour tout le monde</strong>.</div>
         <div className="actions">
           <button className="principal" onClick={sauvegarder}>Télécharger une sauvegarde</button>
           <button onClick={restaurerSauvegarde}>Restaurer une sauvegarde…</button>
+        </div>
+      </div>
+
+      <div className="carte">
+        <h2 style={{ marginTop: 0 }}>Mon compte : {utilisateurMemorise()?.identifiant}</h2>
+        <div className="formulaire">
+          <Champ label="Mot de passe actuel"><input type="password" autoComplete="current-password" value={mdp.actuel} onChange={(e) => setMdp({ ...mdp, actuel: e.target.value })} /></Champ>
+          <Champ label="Nouveau mot de passe (8 caractères min.)"><input type="password" autoComplete="new-password" value={mdp.nouveau} onChange={(e) => setMdp({ ...mdp, nouveau: e.target.value })} /></Champ>
+          <Champ label="Confirmation"><input type="password" autoComplete="new-password" value={mdp.confirmation} onChange={(e) => setMdp({ ...mdp, confirmation: e.target.value })} /></Champ>
+        </div>
+        <div className="actions">
+          <button onClick={changerMdp} disabled={!mdp.actuel || mdp.nouveau.length < 8}>Changer le mot de passe</button>
+          <button className="danger" onClick={deconnecter}>Se déconnecter</button>
         </div>
       </div>
 

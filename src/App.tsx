@@ -10,7 +10,7 @@ import Courriers from './pages/Courriers';
 import CourrierRedaction from './pages/CourrierRedaction';
 import ModeleFiche from './pages/ModeleFiche';
 import Reglages from './pages/Reglages';
-import { useCompagnie } from './components/ui';
+import { useCompagnie, EtatSynchro } from './components/ui';
 
 const LIENS = [
   { to: '/', ico: '◎', label: 'Accueil' },
@@ -21,7 +21,7 @@ const LIENS = [
   { to: '/reglages', ico: '⚙', label: 'Réglages' },
 ];
 
-export default function App() {
+export default function App({ utilisateur }: { utilisateur: string }) {
   const compagnie = useCompagnie();
   return (
     <div className="coque">
@@ -33,6 +33,7 @@ export default function App() {
             {l.label}
           </NavLink>
         ))}
+        <EtatSynchro utilisateur={utilisateur} />
       </nav>
       <main>
         <Routes>

@@ -18,33 +18,39 @@ Application web installable sur téléphone et ordinateur (PWA), qui fonctionne 
 - **Réglages** : identité de la compagnie (en-tête et signature des courriers), sauvegarde / restauration,
   import d'institutions depuis un tableur (CSV), export CSV des institutions et contacts.
 
-## Où sont les données ?
+## Comptes et données
 
-Dans le navigateur de l'appareil (IndexedDB), **sur cet appareil uniquement**. Rien n'est envoyé sur internet.
-La sauvegarde (Réglages → Télécharger une sauvegarde) sert de copie de sécurité et permet de passer les
-données d'un appareil à l'autre. La synchronisation automatique entre téléphone et ordinateur viendra plus tard
-(elle demande un serveur).
+- Deux comptes administrateurs : `benjaminoppert` et `lucpol`. Mot de passe provisoire `1234`, à remplacer
+  obligatoirement à la première connexion (8 caractères minimum). Mots de passe hachés (scrypt), session de 30 jours,
+  blocage de 10 minutes après 5 échecs.
+- Les données sont **partagées** : elles sont stockées sur le serveur (SQLite, volume Fly chiffré) et recopiées sur
+  chaque appareil, ce qui permet de travailler hors connexion. La synchronisation se fait toutes les 20 secondes et
+  après chaque modification ; en cas de modification simultanée d'une même fiche, la dernière envoyée l'emporte.
+- La sauvegarde (Réglages) reste disponible ; restaurer une sauvegarde remplace les données pour tout le monde.
 
 ## Développement
 
 ```bash
 npm install
-npm run dev      # serveur local : http://localhost:5173
+npm run build && npm run serveur   # appli + serveur : http://localhost:8080
+npm run dev      # interface en développement : http://localhost:5173 (appels /api vers le serveur local)
 npm test         # tests
 npm run build    # version de production dans dist/
 ```
 
-Technique : React + TypeScript + Vite, Dexie (IndexedDB), vite-plugin-pwa.
+Technique : React + TypeScript + Vite, Dexie (IndexedDB), vite-plugin-pwa ; serveur Node sans dépendance
+(`server/`, module `node:sqlite` intégré à Node 22).
 La charte graphique est provisoire et centralisée dans les variables CSS de `src/styles.css`
 (elle sera remplacée en phase 4, identité de la compagnie).
 
 ## Mise en ligne (Fly.io)
 
-L'appli est servie par nginx dans une petite machine Fly.io (région Paris), qui s'arrête quand personne ne l'utilise.
-Première fois : `fly launch --copy-config --no-deploy` (garde le nom de `fly.toml`, ou en choisit un libre), puis à chaque mise à jour :
+App `compagnie-gestion`, région Paris, une petite machine qui s'arrête quand personne ne l'utilise.
+La base est sur le volume `compagnie_data` monté dans `/data` (à créer une fois :
+`fly volumes create compagnie_data --region cdg --size 1`). Mise à jour :
 
 ```bash
-fly deploy
+fly deploy --ha=false
 ```
 
 ## Feuille de route
