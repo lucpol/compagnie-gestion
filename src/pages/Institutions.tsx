@@ -1,0 +1,84 @@
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { STATUTS, TYPES_INSTITUTION } from '../db';
+import { BadgeStatut, Tags, Vide, useContacts, useInstitutions } from '../components/ui';
+
+const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+export default function Institutions() {
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const statut = params.get('statut') ?? '';
+  const type = params.get('type') ?? '';
+  const tri = params.get('tri') ?? 'nom';
+  const institutions = useInstitutions();
+  const contacts = useContacts();
+
+  const maj = (cle: string, val: string) => {
+    const p = new URLSearchParams(params);
+    if (val) p.set(cle, val); else p.delete(cle);
+    setParams(p, { replace: true });
+  };
+
+  const liste = useMemo(() => {
+    const r = sansAccents(q);
+    const res = institutions.filter((i) =>
+      (!statut || i.statut === statut) && (!type || i.type === type) &&
+      (!r || sansAccents([i.nom, i.ville, i.departement, i.region, i.tags.join(' '), i.notes].join(' ')).includes(r)));
+    if (tri === 'priorite') res.sort((a, b) => a.priorite - b.priorite || a.nom.localeCompare(b.nom));
+    if (tri === 'ville') res.sort((a, b) => a.ville.localeCompare(b.ville) || a.nom.localeCompare(b.nom));
+    if (tri === 'recent') res.sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
+    return res;
+  }, [institutions, q, statut, type, tri]);
+
+  return (
+    <>
+      <div className="entete">
+        <h1>Institutions</h1>
+        <Link className="bouton principal" to="/institutions/nouvelle">+ Nouvelle institution</Link>
+      </div>
+      <div className="filtres">
+        <input type="search" placeholder="Rechercher (nom, ville, étiquette…)" value={q} onChange={(e) => maj('q', e.target.value)} />
+        <select value={statut} onChange={(e) => maj('statut', e.target.value)}>
+          <option value="">Tous les statuts</option>
+          {STATUTS.map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <select value={type} onChange={(e) => maj('type', e.target.value)}>
+          <option value="">Tous les types</option>
+          {TYPES_INSTITUTION.map((s) => <option key={s}>{s}</option>)}
+        </select>
+        <select value={tri} onChange={(e) => maj('tri', e.target.value)}>
+          <option value="nom">Trier par nom</option>
+          <option value="priorite">Trier par priorité</option>
+          <option value="ville">Trier par ville</option>
+          <option value="recent">Modifiées récemment</option>
+        </select>
+      </div>
+      <div className="carte">
+        <div className="discret">{liste.length} institution{liste.length > 1 ? 's' : ''}</div>
+        {liste.length === 0 ? (
+          <Vide>
+            {institutions.length === 0
+              ? 'Aucune institution. Ajoutez-en une, ou importez un tableau depuis les Réglages.'
+              : 'Aucun résultat pour ces filtres.'}
+          </Vide>
+        ) : (
+          <ul className="liste">
+            {liste.map((i) => (
+              <li key={i.id}>
+                <Link className="ligne" to={`/institutions/${i.id}`}>
+                  <div className="titre">{i.priorite === 1 && '★ '}{i.nom}</div>
+                  <div className="discret">
+                    {[i.type, i.ville].filter(Boolean).join(' · ')}
+                    {' · '}{contacts.filter((c) => c.institutionId === i.id).length} contact(s) <Tags tags={i.tags} />
+                  </div>
+                </Link>
+                <BadgeStatut statut={i.statut} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}

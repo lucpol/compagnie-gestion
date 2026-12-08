@@ -1,0 +1,155 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, STATUTS, TYPES_INSTITUTION, formatDate, maintenant, nomContact, nouvelleInstitution, type Institution, type Statut } from '../db';
+import { BadgeStatut, Champ, DateRelance, Vide } from '../components/ui';
+
+export default function InstitutionFiche() {
+  const { id } = useParams();
+  const nouvelle = id === 'nouvelle';
+  const num = nouvelle ? undefined : Number(id);
+  const navigate = useNavigate();
+  const [f, setF] = useState<Institution | null | undefined>(nouvelle ? nouvelleInstitution() : undefined);
+  const [tags, setTags] = useState('');
+  const [modifie, setModifie] = useState(false);
+
+  useEffect(() => {
+    if (num === undefined) { setF(nouvelleInstitution()); setTags(''); return; }
+    db.institutions.get(num).then((i) => { setF(i ?? null); setTags(i?.tags.join(', ') ?? ''); setModifie(false); });
+  }, [num]);
+
+  const contacts = useLiveQuery(() => (num ? db.contacts.where('institutionId').equals(num).sortBy('nom') : []), [num], []);
+  const echanges = useLiveQuery(async () => (num ? (await db.echanges.where('institutionId').equals(num).sortBy('date')).reverse() : []), [num], []);
+  const courriers = useLiveQuery(async () => (num ? (await db.courriers.where('institutionId').equals(num).sortBy('date')).reverse() : []), [num], []);
+
+  if (f === undefined) return null;
+  if (!f) return <p>Institution introuvable. <Link to="/institutions">Retour à la liste</Link></p>;
+
+  const set = <K extends keyof Institution>(k: K, v: Institution[K]) => { setF({ ...f, [k]: v }); setModifie(true); };
+
+  const enregistrer = async () => {
+    if (!f.nom.trim()) { alert('Le nom est obligatoire.'); return; }
+    const donnees = { ...f, nom: f.nom.trim(), tags: tags.split(',').map((t) => t.trim()).filter(Boolean), modifieLe: maintenant() };
+    const nid = await db.institutions.put(donnees);
+    setModifie(false);
+    if (nouvelle) navigate(`/institutions/${nid}`, { replace: true });
+    else setF({ ...donnees, id: nid });
+  };
+
+  const supprimer = async () => {
+    if (!num || !confirm(`Supprimer « ${f.nom} » ? Ses contacts et échanges sont conservés, sans institution.`)) return;
+    await db.transaction('rw', db.institutions, db.contacts, db.echanges, db.courriers, async () => {
+      await db.contacts.where('institutionId').equals(num).modify({ institutionId: undefined });
+      await db.echanges.where('institutionId').equals(num).modify({ institutionId: undefined });
+      await db.courriers.where('institutionId').equals(num).modify({ institutionId: undefined });
+      await db.institutions.delete(num);
+    });
+    navigate('/institutions');
+  };
+
+  return (
+    <>
+      <div className="entete">
+        <h1>{nouvelle ? 'Nouvelle institution' : f.nom}</h1>
+        {!nouvelle && <BadgeStatut statut={f.statut} />}
+      </div>
+
+      <div className="carte">
+        <div className="formulaire">
+          <Champ label="Nom *"><input value={f.nom} onChange={(e) => set('nom', e.target.value)} autoFocus={nouvelle} /></Champ>
+          <Champ label="Type">
+            <select value={f.type} onChange={(e) => set('type', e.target.value)}>
+              {TYPES_INSTITUTION.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </Champ>
+          <Champ label="Statut du démarchage">
+            <select value={f.statut} onChange={(e) => set('statut', e.target.value as Statut)}>
+              {STATUTS.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          </Champ>
+          <Champ label="Priorité">
+            <select value={f.priorite} onChange={(e) => set('priorite', Number(e.target.value) as 1 | 2 | 3)}>
+              <option value={1}>★ Haute</option><option value={2}>Normale</option><option value={3}>Basse</option>
+            </select>
+          </Champ>
+          <Champ label="Ville"><input value={f.ville} onChange={(e) => set('ville', e.target.value)} /></Champ>
+          <Champ label="Département"><input value={f.departement} onChange={(e) => set('departement', e.target.value)} /></Champ>
+          <Champ label="Région"><input value={f.region} onChange={(e) => set('region', e.target.value)} /></Champ>
+          <Champ label="Téléphone"><input type="tel" value={f.telephone} onChange={(e) => set('telephone', e.target.value)} /></Champ>
+          <Champ label="E-mail général"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Champ>
+          <Champ label="Site internet"><input value={f.siteWeb} onChange={(e) => set('siteWeb', e.target.value)} /></Champ>
+          <Champ label="Adresse postale" large><textarea rows={2} style={{ minHeight: 0 }} value={f.adresse} onChange={(e) => set('adresse', e.target.value)} /></Champ>
+          <Champ label="Étiquettes (séparées par des virgules)" large>
+            <input value={tags} placeholder="jeune public, Occitanie, saison 2027-2028" onChange={(e) => { setTags(e.target.value); setModifie(true); }} />
+          </Champ>
+          <Champ label="Notes" large><textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Champ>
+        </div>
+        <div className="actions">
+          <button className="principal" onClick={enregistrer} disabled={!modifie && !nouvelle}>Enregistrer</button>
+          {f.siteWeb && <a className="bouton" href={f.siteWeb.startsWith('http') ? f.siteWeb : `https://${f.siteWeb}`} target="_blank" rel="noreferrer">Site ↗</a>}
+          {f.telephone && <a className="bouton" href={`tel:${f.telephone}`}>Appeler</a>}
+          {!nouvelle && <button className="danger" onClick={supprimer}>Supprimer</button>}
+        </div>
+      </div>
+
+      {!nouvelle && (
+        <>
+          <div className="carte">
+            <div className="entete"><h2 style={{ margin: 0 }}>Contacts</h2>
+              <Link className="bouton petit" to={`/contacts/nouveau?institution=${num}`}>+ Contact</Link></div>
+            {contacts.length === 0 ? <Vide>Aucun contact dans cette institution.</Vide> : (
+              <ul className="liste">
+                {contacts.map((c) => (
+                  <li key={c.id}>
+                    <Link className="ligne" to={`/contacts/${c.id}`}>
+                      <div className="titre">{nomContact(c)}</div>
+                      <div className="discret">{[c.fonction, c.email, c.telephone].filter(Boolean).join(' · ')}</div>
+                    </Link>
+                    <Link className="bouton petit" to={`/courriers/nouveau?institution=${num}&contact=${c.id}`}>✉</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="carte">
+            <div className="entete"><h2 style={{ margin: 0 }}>Historique des échanges</h2>
+              <Link className="bouton petit" to={`/echanges/nouveau?institution=${num}`}>+ Échange</Link></div>
+            {echanges.length === 0 ? <Vide>Aucun échange pour l'instant.</Vide> : (
+              <ul className="liste">
+                {echanges.map((e) => (
+                  <li key={e.id}>
+                    <Link className="ligne" to={`/echanges/${e.id}`}>
+                      <div className="titre">{formatDate(e.date)} · {e.objet || e.canal}</div>
+                      <div className="discret">
+                        {e.canal} {e.sens}{e.resume && ` — ${e.resume.slice(0, 120)}`}
+                        {e.relanceLe && !e.relanceFaite && <> · Relance : <DateRelance date={e.relanceLe} /></>}
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="carte">
+            <div className="entete"><h2 style={{ margin: 0 }}>Courriers</h2>
+              <Link className="bouton petit" to={`/courriers/nouveau?institution=${num}`}>✉ Rédiger</Link></div>
+            {courriers.length === 0 ? <Vide>Aucun courrier.</Vide> : (
+              <ul className="liste">
+                {courriers.map((c) => (
+                  <li key={c.id}>
+                    <Link className="ligne" to={`/courriers/${c.id}`}>
+                      <div className="titre">{c.objet}</div>
+                      <div className="discret">{formatDate(c.date)} · {c.statut}</div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

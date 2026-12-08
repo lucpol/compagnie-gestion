@@ -1,0 +1,175 @@
+import type { Compagnie, Contact, Institution, Modele } from '../db';
+import { formatDate, aujourdhui } from '../db';
+
+export interface Contexte {
+  contact?: Contact;
+  institution?: Institution;
+  compagnie: Compagnie;
+  date?: string;
+}
+
+/** Les variables utilisables dans un modèle, avec leur description (affichées dans l'aide). */
+export const VARIABLES: { cle: string; aide: string }[] = [
+  { cle: 'formule_appel', aide: '« Madame Dupont, » ou « Madame, Monsieur, »' },
+  { cle: 'formule_politesse', aide: 'Formule de fin adaptée à la civilité' },
+  { cle: 'contact.civilite', aide: 'Madame / Monsieur' },
+  { cle: 'contact.prenom', aide: 'Prénom du contact' },
+  { cle: 'contact.nom', aide: 'Nom du contact' },
+  { cle: 'contact.fonction', aide: 'Fonction (directrice, programmateur…)' },
+  { cle: 'institution.nom', aide: "Nom de l'institution" },
+  { cle: 'institution.ville', aide: "Ville de l'institution" },
+  { cle: 'institution.adresse', aide: "Adresse postale de l'institution" },
+  { cle: 'compagnie.nom', aide: 'Nom de la compagnie (Réglages)' },
+  { cle: 'compagnie.signataire', aide: 'Qui signe (Réglages)' },
+  { cle: 'compagnie.fonction', aide: 'Fonction du signataire' },
+  { cle: 'compagnie.email', aide: 'E-mail de la compagnie' },
+  { cle: 'compagnie.telephone', aide: 'Téléphone de la compagnie' },
+  { cle: 'compagnie.site', aide: 'Site internet de la compagnie' },
+  { cle: 'date', aide: 'Date du jour en toutes lettres' },
+];
+
+export function formuleAppel(c?: Contact): string {
+  if (c?.civilite && c.nom) return `${c.civilite} ${c.nom},`;
+  if (c?.civilite) return `${c.civilite},`;
+  return 'Madame, Monsieur,';
+}
+
+export function formulePolitesse(c?: Contact): string {
+  const adresse = c?.civilite ? c.civilite : 'Madame, Monsieur';
+  return `Je vous prie d'agréer, ${adresse}, l'expression de mes salutations distinguées.`;
+}
+
+export function valeurs(ctx: Contexte): Record<string, string> {
+  const { contact: c, institution: i, compagnie: k } = ctx;
+  return {
+    formule_appel: formuleAppel(c),
+    formule_politesse: formulePolitesse(c),
+    'contact.civilite': c?.civilite ?? '',
+    'contact.prenom': c?.prenom ?? '',
+    'contact.nom': c?.nom ?? '',
+    'contact.fonction': c?.fonction ?? '',
+    'institution.nom': i?.nom ?? '',
+    'institution.ville': i?.ville ?? '',
+    'institution.adresse': i?.adresse ?? '',
+    'compagnie.nom': k.nom,
+    'compagnie.signataire': k.signataire,
+    'compagnie.fonction': k.fonctionSignataire,
+    'compagnie.email': k.email,
+    'compagnie.telephone': k.telephone,
+    'compagnie.site': k.siteWeb,
+    date: formatDate(ctx.date ?? aujourdhui()),
+  };
+}
+
+/**
+ * Remplace les {{variables}} d'un texte. Une variable inconnue ou vide est remplacée par
+ * « [à compléter : …] » pour qu'aucun trou ne passe inaperçu avant l'envoi.
+ */
+export function remplir(texte: string, ctx: Contexte): string {
+  const v = valeurs(ctx);
+  return texte.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, cle: string) => {
+    const val = v[cle];
+    return val ? val : `[à compléter : ${cle}]`;
+  });
+}
+
+/** Les passages restant à compléter : variables vides et crochets laissés dans le modèle. */
+export function aCompleter(texte: string): string[] {
+  return [...texte.matchAll(/\[[^\]\n]{2,80}\]/g)].map((m) => m[0]);
+}
+
+export function genererCourrier(m: Pick<Modele, 'objet' | 'corps'>, ctx: Contexte) {
+  return { objet: remplir(m.objet, ctx), corps: remplir(m.corps, ctx) };
+}
+
+export function lienMailto(email: string, objet: string, corps: string): string {
+  return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(corps)}`;
+}
+
+/** Modèles fournis au premier lancement. Les [crochets] sont à remplacer à la main. */
+export const MODELES_PAR_DEFAUT: Omit<Modele, 'id'>[] = [
+  {
+    titre: 'Premier contact – proposition de spectacle',
+    categorie: 'Démarchage',
+    objet: '{{compagnie.nom}} – proposition de [titre du spectacle] pour {{institution.nom}}',
+    corps: `{{formule_appel}}
+
+Je me permets de vous écrire au nom de {{compagnie.nom}}, la compagnie que je dirige. Nous créons [titre du spectacle], [une phrase qui dit de quoi parle la pièce et ce qui la rend singulière].
+
+Connaissant la programmation de {{institution.nom}}, [ce qui relie le spectacle à ce lieu : public, ligne artistique, territoire], il me semble que ce spectacle pourrait y trouver sa place.
+
+Vous trouverez ci-joint le dossier artistique ainsi que la fiche technique. [Dates de représentation ou de création à venir, possibilité de venir voir le spectacle.]
+
+Je serais heureux de vous en parler de vive voix, au moment qui vous conviendra.
+
+{{formule_politesse}}
+
+{{compagnie.signataire}}
+{{compagnie.fonction}}, {{compagnie.nom}}
+{{compagnie.telephone}} – {{compagnie.email}}`,
+  },
+  {
+    titre: 'Relance après envoi de dossier',
+    categorie: 'Démarchage',
+    objet: 'Relance – [titre du spectacle], {{compagnie.nom}}',
+    corps: `{{formule_appel}}
+
+Je reviens vers vous au sujet de [titre du spectacle], dont je vous ai adressé le dossier le [date de l'envoi].
+
+Avez-vous pu en prendre connaissance ? Je reste à votre disposition pour tout complément, et serais ravi de vous accueillir à l'une de nos prochaines représentations : [dates et lieux].
+
+{{formule_politesse}}
+
+{{compagnie.signataire}}
+{{compagnie.nom}} – {{compagnie.telephone}}`,
+  },
+  {
+    titre: 'Demande de rendez-vous',
+    categorie: 'Démarchage',
+    objet: 'Demande de rendez-vous – {{compagnie.nom}}',
+    corps: `{{formule_appel}}
+
+Je souhaiterais vous rencontrer afin de vous présenter le travail de {{compagnie.nom}} et nos projets pour [saison / période].
+
+Je serai à {{institution.ville}} [dates de disponibilité] et pourrai m'adapter à vos disponibilités, y compris pour un échange téléphonique.
+
+{{formule_politesse}}
+
+{{compagnie.signataire}}
+{{compagnie.nom}} – {{compagnie.telephone}}`,
+  },
+  {
+    titre: 'Remerciement après rendez-vous',
+    categorie: 'Suivi',
+    objet: 'Merci pour notre échange – {{compagnie.nom}}',
+    corps: `{{formule_appel}}
+
+Je tenais à vous remercier pour le temps que vous m'avez accordé [le date / lors de notre rendez-vous].
+
+Comme convenu, [ce qui a été promis : envoi du dossier, d'une captation, de dates…]. [Prochaine étape évoquée ensemble.]
+
+Au plaisir de poursuivre cette conversation.
+
+{{formule_politesse}}
+
+{{compagnie.signataire}}
+{{compagnie.nom}}`,
+  },
+  {
+    titre: 'Invitation à une représentation',
+    categorie: 'Diffusion',
+    objet: 'Invitation – [titre du spectacle] le [date]',
+    corps: `{{formule_appel}}
+
+J'ai le plaisir de vous inviter à la représentation de [titre du spectacle], le [date] à [heure], à [lieu, ville].
+
+[Une ou deux phrases sur le spectacle.]
+
+Deux places sont réservées à votre nom ; il suffit de me confirmer votre venue par retour de message.
+
+{{formule_politesse}}
+
+{{compagnie.signataire}}
+{{compagnie.nom}} – {{compagnie.telephone}}`,
+  },
+];

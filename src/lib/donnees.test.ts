@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { BaseCompagnie, nouvelleInstitution } from '../db';
+import { exporterTout, initialiser, institutionsDepuisCsv, lireCsv, restaurer, versCsv } from './donnees';
+
+describe('CSV', () => {
+  it('lit les guillemets, points-virgules et retours à la ligne', () => {
+    expect(lireCsv('a;b\n"x;y";"il dit ""oui""\nsuite"\n')).toEqual([
+      ['a', 'b'],
+      ['x;y', 'il dit "oui"\nsuite'],
+    ]);
+  });
+
+  it('importe des institutions avec des en-têtes approximatifs', () => {
+    const csv = 'Nom;Commune;Courriel;Statut;Étiquettes\nLe Quai;Angers;contact@lequai.fr;contacte;jeune public, Anjou\n;vide;;;\n';
+    const [i, ...reste] = institutionsDepuisCsv(csv);
+    expect(reste).toHaveLength(0);
+    expect(i).toMatchObject({ nom: 'Le Quai', ville: 'Angers', email: 'contact@lequai.fr', statut: 'Contacté', tags: ['jeune public', 'Anjou'] });
+  });
+
+  it('fait un aller-retour versCsv → lireCsv', () => {
+    const csv = versCsv([{ nom: 'A;B', tags: ['x', 'y'] }], [{ cle: 'nom', titre: 'Nom' }, { cle: 'tags', titre: 'Tags' }]);
+    expect(lireCsv(csv)).toEqual([['Nom', 'Tags'], ['A;B', 'x, y']]);
+  });
+});
+
+describe('sauvegarde', () => {
+  it('exporte puis restaure toutes les données', async () => {
+    const base = new BaseCompagnie('test-sauvegarde');
+    await initialiser(base);
+    await base.institutions.add(nouvelleInstitution({ nom: 'Scène X' }));
+    const s = await exporterTout(base);
+    await base.institutions.clear();
+    await restaurer(JSON.parse(JSON.stringify(s)), base);
+    expect((await base.institutions.toArray()).map((i) => i.nom)).toEqual(['Scène X']);
+    expect(await base.modeles.count()).toBeGreaterThan(0);
+  });
+
+  it('refuse un fichier étranger', async () => {
+    await expect(restaurer({} as never, new BaseCompagnie('test-refus'))).rejects.toThrow();
+  });
+});
