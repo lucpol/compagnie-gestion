@@ -20,6 +20,11 @@ export default function InstitutionFiche() {
 
   const contacts = useLiveQuery(() => (num ? db.contacts.where('institutionId').equals(num).sortBy('nom') : []), [num], []);
   const echanges = useLiveQuery(async () => (num ? (await db.echanges.where('institutionId').equals(num).sortBy('date')).reverse() : []), [num], []);
+  const liens = useLiveQuery(async () => (num ? {
+    projets: await db.projets.where('partenaires').equals(num).toArray(),
+    dates: (await db.evenements.where('institutionId').equals(num).sortBy('debut')).reverse(),
+    appels: await db.appels.where('institutionId').equals(num).toArray(),
+  } : { projets: [], dates: [], appels: [] }), [num], { projets: [], dates: [], appels: [] });
   const courriers = useLiveQuery(async () => (num ? (await db.courriers.where('institutionId').equals(num).sortBy('date')).reverse() : []), [num], []);
 
   if (f === undefined) return null;
@@ -114,7 +119,10 @@ export default function InstitutionFiche() {
 
           <div className="carte">
             <div className="entete"><h2 style={{ margin: 0 }}>Historique des échanges</h2>
-              <Link className="bouton petit" to={`/echanges/nouveau?institution=${num}`}>+ Échange</Link></div>
+              <div className="actions">
+                <Link className="bouton petit" to={`/agenda/nouveau?institution=${num}`}>+ Date</Link>
+                <Link className="bouton petit" to={`/echanges/nouveau?institution=${num}`}>+ Échange</Link>
+              </div></div>
             {echanges.length === 0 ? <Vide>Aucun échange pour l'instant.</Vide> : (
               <ul className="liste">
                 {echanges.map((e) => (
@@ -131,6 +139,17 @@ export default function InstitutionFiche() {
               </ul>
             )}
           </div>
+
+          {liens.projets.length + liens.dates.length + liens.appels.length > 0 && (
+            <div className="carte">
+              <h2 style={{ marginTop: 0 }}>Projets, dates et financements</h2>
+              <ul className="liste">
+                {liens.projets.map((p) => <li key={`p${p.id}`}><Link className="ligne" to={`/projets/${p.id}`}><div className="titre">{p.titre}</div><div className="discret">Projet · {p.type} · {p.statut}</div></Link></li>)}
+                {liens.dates.map((d) => <li key={`d${d.id}`}><Link className="ligne" to={`/agenda/${d.id}`}><div className="titre">{formatDate(d.debut)} · {d.titre || d.type}</div><div className="discret">{d.type}</div></Link></li>)}
+                {liens.appels.map((a) => <li key={`a${a.id}`}><Link className="ligne" to={`/financements/${a.id}`}><div className="titre">{a.titre}</div><div className="discret">{a.type} · {a.statut}{a.dateLimite && ` · limite ${formatDate(a.dateLimite)}`}</div></Link></li>)}
+              </ul>
+            </div>
+          )}
 
           <div className="carte">
             <div className="entete"><h2 style={{ margin: 0 }}>Courriers</h2>

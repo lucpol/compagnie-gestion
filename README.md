@@ -18,6 +18,17 @@ Application web installable sur téléphone et ordinateur (PWA), qui fonctionne 
 - **Réglages** : identité de la compagnie (en-tête et signature des courriers), sauvegarde / restauration,
   import d'institutions depuis un tableur (CSV), export CSV des institutions et contacts.
 
+## Phase 2 : l'organisation
+
+- **Agenda** : calendrier du mois (et vue mobile) qui rassemble les dates (représentations, répétitions, résidences…),
+  les dates limites de financement, les tâches et jalons des projets et les relances. Filtres par type.
+- **Projets** : chaque création, reprise, tournée ou résidence, avec ses étapes et tâches (échéance, jalon), sa pièce
+  et ses partenaires (institutions de la base).
+- **Catalogue** : les pièces avec résumé, durée, distribution, fiche technique, statut de diffusion et dépôt SACD.
+- **Financements** : appels à projets, subventions, résidences, aides à l'écriture, avec date limite, statut et
+  rappel sur l'accueil quelques semaines avant.
+- L'accueil montre les dossiers à déposer bientôt et tout ce qui arrive dans les deux semaines.
+
 ## Comptes et données
 
 - Deux comptes administrateurs : `benjaminoppert` et `lucpol`. Mot de passe provisoire `1234`, à remplacer
@@ -55,8 +66,8 @@ fly deploy --ha=false
 
 ## Feuille de route
 
-1. Relationnel (institutions, contacts, échanges, courriers) ← ici
-2. Organisation, catalogue des spectacles
+1. Relationnel (institutions, contacts, échanges, courriers) ✓
+2. Organisation : agenda, projets, catalogue, financements ← ici
 3. Administration et argent (budgets, devis, factures)
 4. Identité visuelle
 5. Site internet

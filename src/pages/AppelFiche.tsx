@@ -1,0 +1,61 @@
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { db, nouvelAppel, STATUTS_APPEL, TYPES_APPEL, type Appel } from '../db';
+import { Champ, SelectInstitution, SelectProjet, useFiche } from '../components/ui';
+
+/** Suggestions de financeurs courants du spectacle vivant (saisie libre possible). */
+const ORGANISMES = [
+  'DRAC', 'Région', 'Département', 'Ville', 'SACD', 'Association Beaumarchais-SACD', 'ARTCENA', 'Centre national du livre',
+  'ADAMI', 'SPEDIDAM', 'ONDA', 'Fondation',
+];
+
+export default function AppelFiche() {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { f, setF, nouveau } = useFiche(db.appels, id, () => nouvelAppel({ projetId: params.get('projet') ? Number(params.get('projet')) : undefined }));
+
+  if (f === undefined) return null;
+  if (!f) return <p>Financement introuvable. <Link to="/financements">Retour</Link></p>;
+  const set = <K extends keyof Appel>(k: K, v: Appel[K]) => setF({ ...f, [k]: v });
+
+  const enregistrer = async () => {
+    if (!f.titre.trim()) { alert('Le titre est obligatoire.'); return; }
+    await db.appels.put(f);
+    navigate('/financements');
+  };
+
+  return (
+    <>
+      <div className="entete"><h1>{nouveau ? 'Nouvel appel ou subvention' : f.titre}</h1><span className="badge">{f.statut}</span></div>
+      <div className="carte">
+        <div className="formulaire">
+          <Champ label="Titre *"><input value={f.titre} placeholder="Aide à la création 2027…" onChange={(e) => set('titre', e.target.value)} autoFocus={nouveau} /></Champ>
+          <Champ label="Type">
+            <select value={f.type} onChange={(e) => set('type', e.target.value as Appel['type'])}>{TYPES_APPEL.map((t) => <option key={t}>{t}</option>)}</select>
+          </Champ>
+          <Champ label="Organisme"><input value={f.organisme} list="organismes" onChange={(e) => set('organisme', e.target.value)} /></Champ>
+          <datalist id="organismes">{ORGANISMES.map((o) => <option key={o}>{o}</option>)}</datalist>
+          <Champ label="Institution liée (fiche)"><SelectInstitution valeur={f.institutionId} onChange={(v) => set('institutionId', v)} /></Champ>
+          <Champ label="Date limite de dépôt"><input type="date" value={f.dateLimite} onChange={(e) => set('dateLimite', e.target.value)} /></Champ>
+          <Champ label="Me le rappeler (jours avant)">
+            <select value={f.rappelJours} onChange={(e) => set('rappelJours', Number(e.target.value))}>
+              {[7, 14, 21, 30, 45, 60].map((j) => <option key={j} value={j}>{j} jours avant</option>)}
+            </select>
+          </Champ>
+          <Champ label="Statut">
+            <select value={f.statut} onChange={(e) => set('statut', e.target.value as Appel['statut'])}>{STATUTS_APPEL.map((t) => <option key={t}>{t}</option>)}</select>
+          </Champ>
+          <Champ label="Montant (demandé ou obtenu)"><input value={f.montant} placeholder="5 000 €" onChange={(e) => set('montant', e.target.value)} /></Champ>
+          <Champ label="Projet concerné"><SelectProjet valeur={f.projetId} onChange={(v) => set('projetId', v)} /></Champ>
+          <Champ label="Lien (règlement, plateforme de dépôt)" large><input value={f.lien} onChange={(e) => set('lien', e.target.value)} /></Champ>
+          <Champ label="Notes (pièces à fournir, contacts…)" large><textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Champ>
+        </div>
+        <div className="actions">
+          <button className="principal" onClick={enregistrer}>Enregistrer</button>
+          {f.lien && <a className="bouton" href={f.lien.startsWith('http') ? f.lien : `https://${f.lien}`} target="_blank" rel="noreferrer">Ouvrir le lien ↗</a>}
+          {!nouveau && <button className="danger" onClick={async () => { if (confirm('Supprimer ce financement ?')) { await db.appels.delete(Number(id)); navigate('/financements'); } }}>Supprimer</button>}
+        </div>
+      </div>
+    </>
+  );
+}
