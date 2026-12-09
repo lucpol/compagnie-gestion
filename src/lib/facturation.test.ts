@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMPAGNIE_VIDE, FACTURATION_DEFAUT, ligneBudgetVide, nouvelleFacture, type LigneFacture } from '../db';
+import { ligneBudgetVide, nouvelEmetteur, nouvelleFacture, type LigneFacture } from '../db';
 import { bilanBudget, enRetard, mentionsLegales, prochainNumero, syntheseAnnee, totaux } from './facturation';
 
 const l = (q: number, pu: number, t = 5.5): LigneFacture => ({ id: String(Math.random()), libelle: 'x', quantite: q, prixUnitaire: pu, tauxTva: t });
@@ -19,13 +19,17 @@ describe('facturation', () => {
     expect(prochainNumero('devis', '2026-12-09', ex)).toBe('D-2026-008');
     expect(prochainNumero('facture', '2027-01-02', ex)).toBe('F-2027-001');
     expect(prochainNumero('avoir', '2026-12-09', ex)).toBe('A-2026-001');
+    // Une série par émetteur : la série « B » ne compte pas les numéros de la série historique.
+    expect(prochainNumero('facture', '2026-12-09', [...ex, { type: 'facture', numero: 'F-B-2026-004' }], 'B')).toBe('F-B-2026-005');
+    expect(prochainNumero('facture', '2026-12-09', [...ex, { type: 'facture', numero: 'F-B-2026-004' }])).toBe('F-2026-003');
   });
 
   it('porte les mentions obligatoires', () => {
-    const m = mentionsLegales(FACTURATION_DEFAUT, { ...COMPAGNIE_VIDE, siret: '123', licence: 'L-R-1' }, 'facture').join(' ');
+    const m = mentionsLegales(nouvelEmetteur({ siret: '123', ape: '9001Z', licence: 'L-R-1' }), 'facture').join(' ');
     expect(m).toMatch(/293 B/);
     expect(m).toMatch(/40 €/);
-    expect(m).toMatch(/SIRET 123/);
+    expect(m).toMatch(/SIRET 123 · APE 9001Z · Licence/);
+    expect(mentionsLegales(nouvelEmetteur({ forme: 'Entreprise individuelle', siret: '9' }), 'facture').join(' ')).toMatch(/Entrepreneur individuel \(EI\) · SIRET 9/);
   });
 
   it('fait la synthèse de l’année et repère les retards', () => {
@@ -42,5 +46,20 @@ describe('facturation', () => {
     const d = { ...ligneBudgetVide('depense'), prevu: 8000 as const, reel: 7500 as const };
     const r = { ...ligneBudgetVide('recette'), prevu: 9000 as const, reel: '' as const };
     expect(bilanBudget([d, r])).toMatchObject({ soldePrevu: 1000, soldeReel: -7500 });
+  });
+});
+
+describe('émetteurs', () => {
+  it('reprend les anciens réglages comme premier émetteur', async () => {
+    const { BaseCompagnie, lireFacturation, emetteurDe } = await import('../db');
+    const base = new BaseCompagnie('test-emetteurs');
+    await base.reglages.put({ cle: 'compagnie', valeur: { nom: 'Mauteurs', siret: '923' } });
+    await base.reglages.put({ cle: 'facturation', valeur: { regimeTva: 'association', iban: 'FR76', delaiPaiementJours: 45 } });
+    const r = await lireFacturation(base);
+    expect(r.emetteurs).toHaveLength(1);
+    expect(r.emetteurs[0]).toMatchObject({ id: 'principal', nom: 'Mauteurs', siret: '923', regimeTva: 'association', iban: 'FR76', prefixe: '' });
+    expect(r.delaiPaiementJours).toBe(45);
+    expect(emetteurDe({}, r).nom).toBe('Mauteurs');
+    base.close();
   });
 });

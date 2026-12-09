@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { aujourdhui, db, lireCompagnie, lireFacturation, REGIMES_TVA, type Compagnie, type Facturation, type RegimeTva } from '../db';
+import { aujourdhui, db, FORMES_EMETTEUR, lireCompagnie, lireFacturation, nouvelEmetteur, REGIMES_TVA, type Compagnie, type Emetteur, type Facturation, type RegimeTva } from '../db';
 import { exporterTout, institutionsDepuisCsv, restaurer, telecharger, versCsv } from '../lib/donnees';
 import { Champ, useInstitutions } from '../components/ui';
 import { changerMotDePasse, memoriser, seDeconnecter, utilisateurMemorise } from '../lib/compte';
@@ -30,7 +30,11 @@ export default function Reglages() {
 
   const [fa, setFa] = useState<Facturation | null>(null);
   useEffect(() => { lireCompagnie().then(setC); lireFacturation().then(setFa); }, []);
-  const enregistrerFacturation = async () => { if (fa) { await db.reglages.put({ cle: 'facturation', valeur: fa }); setInfo('Réglages de facturation enregistrés.'); } };
+  const enregistrerFacturation = async () => { if (fa) {
+    const prefixes = fa.emetteurs.map((x) => x.prefixe.trim().toUpperCase());
+    if (new Set(prefixes).size !== prefixes.length) { alert('Chaque émetteur doit avoir un préfixe de numérotation différent (par exemple M et B).'); return; }
+    if (fa.emetteurs.some((x) => !x.nom.trim())) { alert('Donnez un nom à chaque émetteur.'); return; }
+    fa.emetteurs = fa.emetteurs.map((x) => ({ ...x, prefixe: x.prefixe.trim().toUpperCase() })); await db.reglages.put({ cle: 'facturation', valeur: fa }); setInfo('Réglages de facturation enregistrés.'); } };
 
   const [mdp, setMdp] = useState({ actuel: '', nouveau: '', confirmation: '' });
 
@@ -130,22 +134,17 @@ export default function Reglages() {
 
       <div className="carte">
         <h2 style={{ marginTop: 0 }}>Facturation</h2>
-        <p className="discret">Utilisé pour les devis et factures. Le régime de TVA dépend du statut de la compagnie : en cas de doute, demandez à votre expert-comptable.</p>
-        {fa && <div className="formulaire">
-          <Champ label="Régime de TVA">
-            <select value={fa.regimeTva} onChange={(e) => setFa({ ...fa, regimeTva: e.target.value as RegimeTva })}>
-              <option value="franchise">Franchise en base (micro, petite structure) : {REGIMES_TVA.franchise}</option>
-              <option value="association">Association non lucrative : {REGIMES_TVA.association}</option>
-              <option value="assujetti">Assujettie à la TVA (TVA facturée)</option>
-            </select>
-          </Champ>
-          {fa.regimeTva === 'assujetti' && <Champ label="Taux par défaut (%)"><select value={fa.tauxDefaut} onChange={(e) => setFa({ ...fa, tauxDefaut: Number(e.target.value) })}>{[5.5, 10, 20, 2.1, 0].map((x) => <option key={x} value={x}>{String(x).replace('.', ',')} %{x === 5.5 ? ' (vente de spectacles)' : ''}</option>)}</select></Champ>}
-          <Champ label="Délai de paiement (jours)"><input type="number" value={fa.delaiPaiementJours} onChange={(e) => setFa({ ...fa, delaiPaiementJours: Number(e.target.value) })} /></Champ>
-          <Champ label="Validité des devis (jours)"><input type="number" value={fa.validiteDevisJours} onChange={(e) => setFa({ ...fa, validiteDevisJours: Number(e.target.value) })} /></Champ>
-          <Champ label="IBAN"><input value={fa.iban} onChange={(e) => setFa({ ...fa, iban: e.target.value })} /></Champ>
-          <Champ label="BIC"><input value={fa.bic} onChange={(e) => setFa({ ...fa, bic: e.target.value })} /></Champ>
-          <Champ label="Mention libre en bas des factures" large><input value={fa.mentions} onChange={(e) => setFa({ ...fa, mentions: e.target.value })} /></Champ>
-        </div>}
+        <p className="discret">Chaque émetteur (l'association, votre entreprise individuelle…) a ses propres mentions et sa propre numérotation (F-M-2027-001, F-B-2027-001…). Le régime de TVA dépend du statut : en cas de doute, demandez à votre expert-comptable.</p>
+        {fa && <>
+          {fa.emetteurs.map((em) => <FicheEmetteur key={em.id} e={em} seul={fa.emetteurs.length === 1}
+            onChange={(m) => setFa({ ...fa, emetteurs: fa.emetteurs.map((x) => (x.id === em.id ? { ...x, ...m } : x)) })}
+            onRetirer={() => { if (confirm(`Retirer l'émetteur « ${em.nom} » ? Ses documents déjà émis restent intacts (numéro et en-tête), mais ils seront rattachés au premier émetteur de la liste pour les nouveaux calculs.`)) setFa({ ...fa, emetteurs: fa.emetteurs.filter((x) => x.id !== em.id) }); }} />)}
+          <button className="petit" onClick={() => setFa({ ...fa, emetteurs: [...fa.emetteurs, nouvelEmetteur({ forme: 'Entreprise individuelle', prefixe: 'B' })] })}>+ Ajouter un émetteur</button>
+          <div className="formulaire" style={{ marginTop: '1rem' }}>
+            <Champ label="Délai de paiement (jours)"><input type="number" value={fa.delaiPaiementJours} onChange={(e) => setFa({ ...fa, delaiPaiementJours: Number(e.target.value) })} /></Champ>
+            <Champ label="Validité des devis (jours)"><input type="number" value={fa.validiteDevisJours} onChange={(e) => setFa({ ...fa, validiteDevisJours: Number(e.target.value) })} /></Champ>
+          </div>
+        </>}
         <button className="principal" onClick={enregistrerFacturation} disabled={!fa}>Enregistrer</button>
       </div>
 
@@ -189,5 +188,43 @@ export default function Reglages() {
         </div>
       </div>
     </>
+  );
+}
+
+function FicheEmetteur({ e, seul, onChange, onRetirer }: { e: Emetteur; seul: boolean; onChange: (m: Partial<Emetteur>) => void; onRetirer: () => void }) {
+  const champ = (k: keyof Emetteur, label: string, large = false, aide = '') => (
+    <Champ label={label} large={large}>
+      {large && k === 'adresse'
+        ? <textarea rows={2} style={{ minHeight: 0 }} value={e[k] as string} onChange={(ev) => onChange({ [k]: ev.target.value })} />
+        : <input value={e[k] as string} placeholder={aide} onChange={(ev) => onChange({ [k]: ev.target.value })} />}
+    </Champ>
+  );
+  return (
+    <fieldset className="emetteur">
+      <legend>{e.nom || 'Nouvel émetteur'}{e.forme === 'Entreprise individuelle' ? ' (EI)' : ''}</legend>
+      <div className="formulaire">
+        {champ('nom', 'Nom sur les documents')}
+        <Champ label="Forme"><select value={e.forme} onChange={(ev) => onChange({ forme: ev.target.value as Emetteur['forme'] })}>{FORMES_EMETTEUR.map((x) => <option key={x}>{x}</option>)}</select></Champ>
+        {champ('adresse', 'Adresse', true)}
+        {champ('email', 'E-mail')}
+        {champ('telephone', 'Téléphone')}
+        {champ('siret', 'SIRET')}
+        {champ('ape', 'Code APE / NAF', false, '9001Z')}
+        {champ('licence', "Licence d'entrepreneur du spectacle", false, 'PLATESV-…')}
+        <Champ label="Régime de TVA">
+          <select value={e.regimeTva} onChange={(ev) => onChange({ regimeTva: ev.target.value as RegimeTva })}>
+            <option value="franchise">Franchise en base : {REGIMES_TVA.franchise}</option>
+            <option value="association">Association non lucrative : {REGIMES_TVA.association}</option>
+            <option value="assujetti">Assujetti à la TVA (TVA facturée)</option>
+          </select>
+        </Champ>
+        {e.regimeTva === 'assujetti' && <Champ label="Taux par défaut (%)"><select value={e.tauxDefaut} onChange={(ev) => onChange({ tauxDefaut: Number(ev.target.value) })}>{[5.5, 10, 20, 2.1, 0].map((x) => <option key={x} value={x}>{String(x).replace('.', ',')} %{x === 5.5 ? ' (vente de spectacles)' : ''}</option>)}</select></Champ>}
+        {champ('prefixe', 'Préfixe de numérotation', false, 'M')}
+        {champ('iban', 'IBAN')}
+        {champ('bic', 'BIC')}
+        {champ('mentions', 'Mention libre en bas des documents', true)}
+      </div>
+      {!seul && <button className="petit danger" onClick={onRetirer}>Retirer cet émetteur</button>}
+    </fieldset>
   );
 }

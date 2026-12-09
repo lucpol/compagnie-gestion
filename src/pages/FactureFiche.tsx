@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  aujourdhui, dansNJours, db, formatDate, FACTURATION_DEFAUT, lireFacturation, ligneVide, maintenant, nouvelleFacture,
+  aujourdhui, dansNJours, db, emetteurDe, formatDate, FACTURATION_DEFAUT, lireFacturation, ligneVide, maintenant, nouvelleFacture,
   STATUTS_DEVIS, type Facture, type LigneFacture, type TypeFacture,
 } from '../db';
 import { Champ, SelectInstitution, SelectProjet, useCompagnie, useFiche, useInstitutions } from '../components/ui';
@@ -20,7 +20,6 @@ export default function FactureFiche() {
   const charte = useCharte();
   const institutions = useInstitutions();
   const reglage = useLiveQuery(() => lireFacturation(), [], FACTURATION_DEFAUT);
-  const assujetti = reglage.regimeTva === 'assujetti';
   const type = (params.get('type') as TypeFacture) || 'facture';
   const { f, setF, nouveau } = useFiche(db.factures, id, () => nouvelleFacture({
     type, statut: 'Brouillon', lignes: [ligneVide(5.5)],
@@ -31,6 +30,8 @@ export default function FactureFiche() {
 
   if (f === undefined) return null;
   if (!f) return <p>Document introuvable. <Link to="/factures">Retour</Link></p>;
+  const e = emetteurDe(f, reglage);
+  const assujetti = e.regimeTva === 'assujetti';
   const fige = estEmise(f) && f.type !== 'devis';
   const set = <K extends keyof Facture>(k: K, v: Facture[K]) => setF({ ...f, [k]: v });
   const majLigne = (lid: string, m: Partial<LigneFacture>) => set('lignes', f.lignes.map((l) => (l.id === lid ? { ...l, ...m } : l)));
@@ -39,7 +40,7 @@ export default function FactureFiche() {
   const client = f.client || (institution ? [institution.nom, institution.adresse, institution.ville].filter(Boolean).join('\n') : '');
 
   const enregistrer = async (m: Partial<Facture> = {}) => {
-    const propre = { ...f, ...m, client: f.client || client, lignes: f.lignes.filter((l) => l.libelle.trim() || l.prixUnitaire !== '') };
+    const propre = { ...f, emetteurId: f.emetteurId ?? e.id, ...m, client: f.client || client, lignes: f.lignes.filter((l) => l.libelle.trim() || l.prixUnitaire !== '') };
     const nid = await db.factures.put(propre);
     if (nouveau) navigate(`/factures/${nid}`, { replace: true }); else setF({ ...propre, id: nid });
     return nid;
@@ -52,7 +53,7 @@ export default function FactureFiche() {
     const existants = await db.factures.toArray();
     const date = aujourdhui();
     await enregistrer({
-      numero: prochainNumero(f.type, date, existants), date, client,
+      numero: prochainNumero(f.type, date, existants, e.prefixe), date, client, emetteurId: e.id,
       statut: f.type === 'devis' ? 'Envoyé' : 'Émise',
       echeance: f.echeance || dansNJours(f.type === 'devis' ? reglage.validiteDevisJours : reglage.delaiPaiementJours),
     });
@@ -76,8 +77,8 @@ export default function FactureFiche() {
   };
 
   const email = institution?.email ?? '';
-  const texteMail = `Bonjour,\n\nVeuillez trouver ci-joint ${f.type === 'devis' ? 'notre devis' : f.type === 'avoir' ? "l'avoir" : 'la facture'} ${f.numero} (${euros(t.ttc)})${f.objet ? ` pour : ${f.objet}` : ''}.\n${f.type === 'facture' && f.echeance ? `Échéance de paiement : ${formatDate(f.echeance)}.\n` : ''}\nBien cordialement,\n${compagnie.signataire}\n${compagnie.nom}`;
-  const mentions = mentionsLegales(reglage, compagnie, f.type);
+  const texteMail = `Bonjour,\n\nVeuillez trouver ci-joint ${f.type === 'devis' ? 'notre devis' : f.type === 'avoir' ? "l'avoir" : 'la facture'} ${f.numero} (${euros(t.ttc)})${f.objet ? ` pour : ${f.objet}` : ''}.\n${f.type === 'facture' && f.echeance ? `Échéance de paiement : ${formatDate(f.echeance)}.\n` : ''}\nBien cordialement,\n${compagnie.signataire}\n${e.nom || compagnie.nom}`;
+  const mentions = mentionsLegales(e, f.type, reglage.validiteDevisJours);
 
   return (
     <>
@@ -89,6 +90,11 @@ export default function FactureFiche() {
 
       <div className="carte">
         <div className="formulaire">
+          {reglage.emetteurs.length > 1 && (
+            <Champ label="Émis par"><select disabled={estEmise(f)} value={e.id} onChange={(ev) => { const n = emetteurDe({ emetteurId: ev.target.value }, reglage); setF({ ...f, emetteurId: n.id, lignes: f.lignes.map((l) => ({ ...l, tauxTva: n.tauxDefaut })) }); }}>
+              {reglage.emetteurs.map((x) => <option key={x.id} value={x.id}>{x.nom || '(sans nom)'}{x.forme === 'Entreprise individuelle' ? ' (EI)' : ''}</option>)}
+            </select></Champ>
+          )}
           <Champ label="Client (institution)"><SelectInstitution valeur={f.institutionId} onChange={(v) => setF({ ...f, institutionId: v, client: '' })} /></Champ>
           <Champ label="Projet"><SelectProjet valeur={f.projetId} onChange={(v) => set('projetId', v)} /></Champ>
           <Champ label="Objet"><input disabled={fige} value={f.objet} placeholder="Cession de « Titre », 2 représentations" onChange={(e) => set('objet', e.target.value)} /></Champ>
@@ -111,7 +117,7 @@ export default function FactureFiche() {
             ))}
           </tbody>
         </table>
-        {!fige && <button className="petit" onClick={() => set('lignes', [...f.lignes, ligneVide(reglage.tauxDefaut)])}>+ Ligne</button>}
+        {!fige && <button className="petit" onClick={() => set('lignes', [...f.lignes, ligneVide(e.tauxDefaut)])}>+ Ligne</button>}
         <div className="totaux">
           <div>Total HT <strong>{euros(t.ht)}</strong></div>
           {t.tva.map((x) => <div key={x.taux}>TVA {String(x.taux).replace('.', ',')} % <strong>{euros(x.montant)}</strong></div>)}
@@ -132,7 +138,7 @@ export default function FactureFiche() {
           <button className={estEmise(f) ? 'principal' : ''} onClick={() => enregistrer()}>Enregistrer</button>
           {!estEmise(f) && <button className="principal" onClick={emettre}>{f.type === 'devis' ? 'Finaliser le devis' : `Émettre ${f.type === 'avoir' ? "l'avoir" : 'la facture'}`}</button>}
           {estEmise(f) && <button onClick={() => window.print()}>Imprimer / PDF</button>}
-          {estEmise(f) && email && <a className="bouton" href={lienMailto(email, `${TITRES[f.type]} ${f.numero} – ${compagnie.nom}`, texteMail)}>✉ Envoyer (joindre le PDF)</a>}
+          {estEmise(f) && email && <a className="bouton" href={lienMailto(email, `${TITRES[f.type]} ${f.numero} – ${e.nom || compagnie.nom}`, texteMail)}>✉ Envoyer (joindre le PDF)</a>}
           {f.type === 'devis' && estEmise(f) && f.statut !== 'Refusé' && <button onClick={versFacture}>Transformer en facture</button>}
           {f.type === 'facture' && estEmise(f) && <button onClick={avoir}>Créer un avoir</button>}
           {f.type === 'facture' && f.statut === 'Émise' && <button onClick={() => { const d = aujourdhui(); setF({ ...f, payeeLe: d, statut: 'Payée' }); void enregistrer({ payeeLe: d, statut: 'Payée' }); }}>✓ Payée aujourd'hui</button>}
@@ -144,7 +150,7 @@ export default function FactureFiche() {
       {/* Version imprimable */}
       <div className="impression facture-imprimee">
         <div className="fi-entete">
-          <div className="expediteur">{charte.logo && <><img src={charte.logo} alt="" className="fi-logo" />{'\n'}</>}<strong>{compagnie.nom}</strong>{'\n'}{compagnie.adresse}{'\n'}{[compagnie.email, compagnie.telephone].filter(Boolean).join(' · ')}</div>
+          <div className="expediteur">{charte.logo && <><img src={charte.logo} alt="" className="fi-logo" />{'\n'}</>}<strong>{e.nom || compagnie.nom}</strong>{'\n'}{e.adresse}{'\n'}{[e.email, e.telephone].filter(Boolean).join(' · ')}</div>
           <div><div className="fi-titre">{TITRES[f.type]} n° {f.numero}</div>Date : {formatDate(f.date)}{f.echeance && <><br />{f.type === 'devis' ? 'Valable jusqu\'au' : 'Échéance'} : {formatDate(f.echeance)}</>}</div>
         </div>
         <div className="destinataire">{f.client || client}{f.sirenClient && `\nSIREN ${f.sirenClient}`}</div>

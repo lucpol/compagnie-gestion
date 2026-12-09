@@ -262,3 +262,5 @@ table.lignes-facture td:nth-child(2) input { max-width: 5rem; } table.lignes-fac
 .fi-logo { max-height: 2cm; max-width: 6cm; }
 .lien-bouton { background: none; border: 0; text-align: left; width: 100%; padding: .3rem 0; cursor: pointer; color: inherit; font: inherit; }
 .lien-bouton:hover .titre { color: var(--accent); }
+fieldset.emetteur { border: 1px solid var(--bordure, #ddd); border-radius: 10px; padding: .75rem 1rem 1rem; margin: 0 0 1rem; }
+fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }

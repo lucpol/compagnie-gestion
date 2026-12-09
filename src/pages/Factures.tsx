@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { aujourdhui, db, formatDate, lireFacturation, FACTURATION_DEFAUT, type Facture } from '../db';
+import { aujourdhui, db, emetteurDe, formatDate, lireFacturation, FACTURATION_DEFAUT, type Facture } from '../db';
 import { Vide, useInstitutions } from '../components/ui';
 import { enRetard, euros, syntheseAnnee, totaux } from '../lib/facturation';
 
@@ -14,10 +14,13 @@ export default function Factures() {
   const factures = useLiveQuery(() => db.factures.orderBy('date').reverse().toArray(), [], [] as Facture[]);
   const reglage = useLiveQuery(() => lireFacturation(), [], FACTURATION_DEFAUT);
   const institutions = useInstitutions();
-  const assujetti = reglage.regimeTva === 'assujetti';
-  const s = syntheseAnnee(factures, annee, assujetti, aujourdhui());
+  const assujetti = (x: Facture) => emetteurDe(x, reglage).regimeTva === 'assujetti';
+  const emetteur = params.get('emetteur') ?? '';
+  const plusieurs = reglage.emetteurs.length > 1;
+  const duEmetteur = factures.filter((f) => !emetteur || emetteurDe(f, reglage).id === emetteur);
+  const s = syntheseAnnee(duEmetteur, annee, assujetti, aujourdhui());
   const annees = [...new Set([aujourdhui().slice(0, 4), ...factures.map((f) => f.date.slice(0, 4))])].sort().reverse();
-  const liste = factures.filter((f) => (!type || f.type === type) && f.date.startsWith(annee));
+  const liste = duEmetteur.filter((f) => (!type || f.type === type) && f.date.startsWith(annee));
   const maj = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); setParams(p, { replace: true }); };
 
   return (
@@ -30,7 +33,7 @@ export default function Factures() {
         </div>
       </div>
       <div className="tuiles">
-        <div className="tuile"><span>Facturé en {annee}</span><strong>{euros(s.facture)}</strong></div>
+        <div className="tuile"><span>Facturé en {annee}{plusieurs && !emetteur ? ' (tous émetteurs)' : ''}</span><strong>{euros(s.facture)}</strong></div>
         <div className="tuile"><span>Encaissé</span><strong>{euros(s.encaisse)}</strong></div>
         <div className="tuile"><span>À encaisser</span><strong>{euros(s.aEncaisser)}</strong></div>
         <div className={`tuile${s.enRetard.length ? ' alerte' : ''}`}><span>En retard de paiement</span><strong>{s.enRetard.length}</strong></div>
@@ -40,6 +43,7 @@ export default function Factures() {
           <option value="">Devis, factures et avoirs</option>
           <option value="devis">Devis</option><option value="facture">Factures</option><option value="avoir">Avoirs</option>
         </select>
+        {plusieurs && <select value={emetteur} onChange={(e) => maj('emetteur', e.target.value)}><option value="">Tous les émetteurs</option>{reglage.emetteurs.map((x) => <option key={x.id} value={x.id}>{x.nom || '(sans nom)'}</option>)}</select>}
         <select value={annee} onChange={(e) => maj('annee', e.target.value)}>{annees.map((a) => <option key={a}>{a}</option>)}</select>
       </div>
       <div className="carte">
@@ -51,9 +55,9 @@ export default function Factures() {
                 <li key={f.id}>
                   <Link className="ligne" to={`/factures/${f.id}`}>
                     <div className="titre">{LIBELLES[f.type]} {f.numero || '(brouillon)'} · {f.objet || 'Sans objet'}</div>
-                    <div className="discret">{formatDate(f.date)} · {i?.nom ?? f.client.split('\n')[0] ?? ''}{f.echeance && f.type === 'facture' && f.statut === 'Émise' && ` · échéance ${formatDate(f.echeance)}`}</div>
+                    <div className="discret">{formatDate(f.date)} · {i?.nom ?? f.client.split('\n')[0] ?? ''}{plusieurs && ` · ${emetteurDe(f, reglage).nom}`}{f.echeance && f.type === 'facture' && f.statut === 'Émise' && ` · échéance ${formatDate(f.echeance)}`}</div>
                   </Link>
-                  <strong className="montant">{euros(totaux(f.lignes, assujetti).ttc)}</strong>
+                  <strong className="montant">{euros(totaux(f.lignes, assujetti(f)).ttc)}</strong>
                   <span className={`badge${enRetard(f, aujourdhui()) ? ' s-refuse' : f.statut === 'Payée' || f.statut === 'Accepté' ? ' s-programme' : ''}`}>{enRetard(f, aujourdhui()) ? 'En retard' : f.statut}</span>
                 </li>
               );
