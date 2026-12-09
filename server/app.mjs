@@ -5,7 +5,9 @@ import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize } from 'node:path';
 
-export const COLLECTIONS = ['institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages'];
+export const COLLECTIONS = [
+  'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
+];
 const DUREE_SESSION = 30 * 24 * 3600 * 1000;
 const MDP_DEFAUT = '1234';
 const UTILISATEURS_INITIAUX = ['benjaminoppert', 'lucpol'];

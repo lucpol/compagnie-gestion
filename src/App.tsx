@@ -10,14 +10,28 @@ import Courriers from './pages/Courriers';
 import CourrierRedaction from './pages/CourrierRedaction';
 import ModeleFiche from './pages/ModeleFiche';
 import Reglages from './pages/Reglages';
+import Agenda from './pages/Agenda';
+import EvenementFiche from './pages/EvenementFiche';
+import Projets from './pages/Projets';
+import ProjetFiche from './pages/ProjetFiche';
+import Catalogue from './pages/Catalogue';
+import PieceFiche from './pages/PieceFiche';
+import Financements from './pages/Financements';
+import AppelFiche from './pages/AppelFiche';
+import Menu from './pages/Menu';
 import { useCompagnie, EtatSynchro } from './components/ui';
 
-const LIENS = [
-  { to: '/', ico: '◎', label: 'Accueil' },
-  { to: '/institutions', ico: '⌂', label: 'Institutions' },
+/** `mobile` : affiché dans la barre du bas sur téléphone ; les autres sont dans « Plus ». */
+export const LIENS = [
+  { to: '/', ico: '◎', label: 'Accueil', mobile: true },
+  { to: '/agenda', ico: '▦', label: 'Agenda', mobile: true },
+  { to: '/institutions', ico: '⌂', label: 'Institutions', mobile: true },
   { to: '/contacts', ico: '☺', label: 'Contacts' },
   { to: '/echanges', ico: '⇄', label: 'Échanges' },
-  { to: '/courriers', ico: '✉', label: 'Courriers' },
+  { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },
+  { to: '/projets', ico: '◇', label: 'Projets' },
+  { to: '/catalogue', ico: '❡', label: 'Catalogue' },
+  { to: '/financements', ico: '€', label: 'Financements' },
   { to: '/reglages', ico: '⚙', label: 'Réglages' },
 ];
 
@@ -28,11 +42,12 @@ export default function App({ utilisateur }: { utilisateur: string }) {
       <nav className="nav">
         <div className="marque">{compagnie.nom || 'La Compagnie'}</div>
         {LIENS.map((l) => (
-          <NavLink key={l.to} to={l.to} end={l.to === '/'}>
+          <NavLink key={l.to} to={l.to} end={l.to === '/'} className={l.mobile ? undefined : 'seul-ordi'}>
             <span className="ico" aria-hidden>{l.ico}</span>
             {l.label}
           </NavLink>
         ))}
+        <NavLink to="/menu" className="seul-mobile"><span className="ico" aria-hidden>☰</span>Plus</NavLink>
         <EtatSynchro utilisateur={utilisateur} />
       </nav>
       <main>
@@ -48,6 +63,15 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/courriers/:id" element={<CourrierRedaction />} />
           <Route path="/modeles/:id" element={<ModeleFiche />} />
           <Route path="/reglages" element={<Reglages />} />
+          <Route path="/agenda" element={<Agenda />} />
+          <Route path="/agenda/:id" element={<EvenementFiche />} />
+          <Route path="/projets" element={<Projets />} />
+          <Route path="/projets/:id" element={<ProjetFiche />} />
+          <Route path="/catalogue" element={<Catalogue />} />
+          <Route path="/catalogue/:id" element={<PieceFiche />} />
+          <Route path="/financements" element={<Financements />} />
+          <Route path="/financements/:id" element={<AppelFiche />} />
+          <Route path="/menu" element={<Menu />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
       </main>

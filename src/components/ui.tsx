@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { etatSynchro, suivreSynchro } from '../lib/synchro';
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { Table } from 'dexie';
 import { db, lireCompagnie, COMPAGNIE_VIDE, aujourdhui, formatDate } from '../db';
 
 export function Champ({ label, children, large }: { label: string; children: ReactNode; large?: boolean }) {
@@ -54,4 +55,56 @@ export function EtatSynchro({ utilisateur }: { utilisateur: string }) {
     erreur: `Synchro en échec${e.erreur ? ` (${e.erreur})` : ''}`, deconnecte: 'Déconnecté',
   }[e.statut];
   return <div className="etat-synchro">{utilisateur}<br />{texte}</div>;
+}
+
+/**
+ * Charge une fiche pour l'éditer : undefined pendant le chargement, null si elle n'existe pas.
+ * `id` vaut « nouveau »/« nouvelle » pour une création, initialisée par `vide()`.
+ */
+export function useFiche<T>(table: Table<T, number>, id: string | undefined, vide: () => T) {
+  const nouveau = id === 'nouveau' || id === 'nouvelle';
+  const [f, setF] = useState<T | null | undefined>(nouveau ? vide() : undefined);
+  useEffect(() => {
+    if (nouveau) { setF(vide()); return; }
+    table.get(Number(id)).then((x) => setF(x ?? null));
+  }, [id]);
+  return { f, setF, nouveau };
+}
+
+export function SelectInstitution({ valeur, onChange, vide = '— Aucune —' }: { valeur?: number; onChange: (id?: number) => void; vide?: string }) {
+  const institutions = useInstitutions();
+  return (
+    <select value={valeur ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}>
+      <option value="">{vide}</option>
+      {institutions.map((i) => <option key={i.id} value={i.id}>{i.nom}</option>)}
+    </select>
+  );
+}
+
+export function usePieces() {
+  return useLiveQuery(() => db.pieces.orderBy('titre').toArray(), [], []);
+}
+
+export function useProjets() {
+  return useLiveQuery(() => db.projets.orderBy('titre').toArray(), [], []);
+}
+
+export function SelectPiece({ valeur, onChange }: { valeur?: number; onChange: (id?: number) => void }) {
+  const pieces = usePieces();
+  return (
+    <select value={valeur ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}>
+      <option value="">— Aucune —</option>
+      {pieces.map((p) => <option key={p.id} value={p.id}>{p.titre}</option>)}
+    </select>
+  );
+}
+
+export function SelectProjet({ valeur, onChange }: { valeur?: number; onChange: (id?: number) => void }) {
+  const projets = useProjets();
+  return (
+    <select value={valeur ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : undefined)}>
+      <option value="">— Aucun —</option>
+      {projets.map((p) => <option key={p.id} value={p.id}>{p.titre}</option>)}
+    </select>
+  );
 }

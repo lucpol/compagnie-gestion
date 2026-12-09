@@ -1,13 +1,13 @@
-import { db, type BaseCompagnie, nouvelleInstitution, STATUTS, type Statut, type Institution } from '../db';
+import { db, TABLES_SYNCHRO, type BaseCompagnie, nouvelleInstitution, STATUTS, type Statut, type Institution } from '../db';
 import { MODELES_PAR_DEFAUT } from './courrier';
 
-const TABLES = ['institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages'] as const;
+const TABLES = TABLES_SYNCHRO;
 
 export interface Sauvegarde {
   application: 'compagnie-gestion';
   version: 1;
   exporteLe: string;
-  donnees: Record<(typeof TABLES)[number], unknown[]>;
+  donnees: Partial<Record<(typeof TABLES)[number], unknown[]>>;
 }
 
 /** Au premier lancement : modèles de courriers par défaut. */

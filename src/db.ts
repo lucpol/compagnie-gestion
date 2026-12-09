@@ -121,6 +121,85 @@ export interface Compagnie {
   licence: string;
 }
 
+// ---------- Phase 2 : organisation ----------
+
+export const STATUTS_PIECE = ['En écriture', 'En création', 'Disponible en diffusion', 'Archivée'] as const;
+export interface Piece {
+  id?: number;
+  titre: string;
+  auteur: string;
+  anneeEcriture: string;
+  genre: string;
+  public: string;
+  dureeMinutes: number | '';
+  nbInterpretes: number | '';
+  distribution: string;
+  resume: string;
+  ficheTechnique: string;
+  statut: (typeof STATUTS_PIECE)[number];
+  deposeeSacd: boolean;
+  numeroSacd: string;
+  lienDossier: string;
+  notes: string;
+}
+
+export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;
+export const STATUTS_PROJET = ['Idée', 'En préparation', 'En cours', 'Terminé', 'Abandonné'] as const;
+export interface Tache {
+  id: string;
+  libelle: string;
+  echeance: string;
+  faite: boolean;
+  /** Étape marquante (première, dépôt de dossier…), mise en avant dans l'agenda. */
+  jalon: boolean;
+}
+export interface Projet {
+  id?: number;
+  titre: string;
+  type: (typeof TYPES_PROJET)[number];
+  statut: (typeof STATUTS_PROJET)[number];
+  pieceId?: number;
+  dateDebut: string;
+  dateFin: string;
+  description: string;
+  partenaires: number[];
+  taches: Tache[];
+  notes: string;
+}
+
+export const TYPES_EVENEMENT = ['Représentation', 'Répétition', 'Résidence', 'Écriture', 'Rendez-vous', 'Festival / salon', 'Autre'] as const;
+export interface Evenement {
+  id?: number;
+  titre: string;
+  type: (typeof TYPES_EVENEMENT)[number];
+  debut: string;
+  fin: string;
+  heure: string;
+  lieu: string;
+  institutionId?: number;
+  projetId?: number;
+  pieceId?: number;
+  notes: string;
+}
+
+export const TYPES_APPEL = ['Subvention', 'Appel à projets', 'Résidence', 'Aide à l\'écriture', 'Prix / bourse', 'Mécénat', 'Autre'] as const;
+export const STATUTS_APPEL = ['Repéré', 'En préparation', 'Déposé', 'Accepté', 'Refusé', 'Abandonné'] as const;
+export interface Appel {
+  id?: number;
+  titre: string;
+  type: (typeof TYPES_APPEL)[number];
+  organisme: string;
+  institutionId?: number;
+  projetId?: number;
+  dateLimite: string;
+  /** Nombre de jours avant la date limite où le rappel apparaît sur l'accueil. */
+  rappelJours: number;
+  montant: string;
+  lien: string;
+  statut: (typeof STATUTS_APPEL)[number];
+  notes: string;
+}
+
 export interface Reglage {
   cle: string;
   valeur: unknown;
@@ -133,6 +212,10 @@ export class BaseCompagnie extends Dexie {
   modeles!: Table<Modele, number>;
   courriers!: Table<Courrier, number>;
   reglages!: Table<Reglage, string>;
+  pieces!: Table<Piece, number>;
+  projets!: Table<Projet, number>;
+  evenements!: Table<Evenement, number>;
+  appels!: Table<Appel, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -144,11 +227,19 @@ export class BaseCompagnie extends Dexie {
       courriers: '++id, date, institutionId, contactId',
       reglages: 'cle',
     });
+    this.version(2).stores({
+      pieces: '++id, titre, statut',
+      projets: '++id, titre, statut, pieceId, *partenaires',
+      evenements: '++id, debut, institutionId, projetId, pieceId',
+      appels: '++id, dateLimite, statut, institutionId, projetId',
+    });
   }
 }
 
 /** Tables partagées avec le serveur. */
-export const TABLES_SYNCHRO = ['institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages'] as const;
+export const TABLES_SYNCHRO = [
+  'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
+] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 
 let compteur = 0;
@@ -221,3 +312,31 @@ export function nomContact(c?: Pick<Contact, 'prenom' | 'nom'>): string {
   if (!c) return '';
   return [c.prenom, c.nom].filter(Boolean).join(' ');
 }
+
+export function nouvellePiece(p: Partial<Piece> = {}): Piece {
+  return {
+    titre: '', auteur: '', anneeEcriture: '', genre: '', public: 'Tout public', dureeMinutes: '', nbInterpretes: '',
+    distribution: '', resume: '', ficheTechnique: '', statut: 'En écriture', deposeeSacd: false, numeroSacd: '',
+    lienDossier: '', notes: '', ...p,
+  };
+}
+
+export function nouveauProjet(p: Partial<Projet> = {}): Projet {
+  return {
+    titre: '', type: 'Création', statut: 'Idée', dateDebut: '', dateFin: '', description: '', partenaires: [], taches: [],
+    notes: '', ...p,
+  };
+}
+
+export function nouvelEvenement(p: Partial<Evenement> = {}): Evenement {
+  return { titre: '', type: 'Représentation', debut: aujourdhui(), fin: '', heure: '', lieu: '', notes: '', ...p };
+}
+
+export function nouvelAppel(p: Partial<Appel> = {}): Appel {
+  return {
+    titre: '', type: 'Subvention', organisme: '', dateLimite: '', rappelJours: 21, montant: '', lien: '', statut: 'Repéré',
+    notes: '', ...p,
+  };
+}
+
+export const tacheVide = (): Tache => ({ id: Math.random().toString(36).slice(2, 10), libelle: '', echeance: '', faite: false, jalon: false });

@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, aujourdhui, dansNJours, formatDate, nomContact, type Echange } from '../db';
 import { DateRelance, Vide, useCompagnie, useContacts, useInstitutions } from '../components/ui';
+import { appelsARappeler } from '../lib/agenda';
+import { ListeEntrees, useEntrees } from './Agenda';
+import { Echeance } from './Financements';
 
 export default function Accueil() {
   const compagnie = useCompagnie();
@@ -13,6 +16,12 @@ export default function Accueil() {
     [], [] as Echange[],
   );
   const derniers = useLiveQuery(() => db.echanges.orderBy('date').reverse().limit(6).toArray(), [], [] as Echange[]);
+
+  const entrees = useEntrees();
+  const appels = useLiveQuery(() => db.appels.toArray(), [], []);
+  const rappels = appelsARappeler(appels, aujourdhui());
+  const prochainement = entrees.filter((e) => e.genre !== 'relance' && e.genre !== 'date-limite'
+    && (e.fin ?? e.date) >= aujourdhui() && e.date <= dansNJours(14));
 
   const inst = (id?: number) => institutions.find((i) => i.id === id);
   const cont = (id?: number) => contacts.find((c) => c.id === id);
@@ -36,6 +45,27 @@ export default function Accueil() {
           apparaîtront dans les courriers.
         </div>
       )}
+
+      {rappels.length > 0 && (
+        <div className="carte">
+          <h2 style={{ marginTop: 0 }}>Dossiers à déposer bientôt</h2>
+          <ul className="liste">
+            {rappels.map((a) => (
+              <li key={a.id}>
+                <Link className="ligne" to={`/financements/${a.id}`}>
+                  <div className="titre">{a.titre}</div>
+                  <div className="discret">{[a.organisme, a.statut].filter(Boolean).join(' · ')} · <Echeance a={a} /></div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="carte">
+        <div className="entete"><h2 style={{ margin: 0 }}>Les deux prochaines semaines</h2><Link className="bouton petit" to="/agenda">Agenda</Link></div>
+        <ListeEntrees entrees={prochainement} vide="Aucune date ni échéance dans les deux semaines." />
+      </div>
 
       <div className="carte">
         <h2 style={{ marginTop: 0 }}>
