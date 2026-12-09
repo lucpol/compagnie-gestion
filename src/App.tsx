@@ -1,4 +1,4 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import logoM from './assets/mauteurs-M.png';
 import Accueil from './pages/Accueil';
 import Institutions from './pages/Institutions';
@@ -38,58 +38,30 @@ import Comptes from './pages/Comptes';
 import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { EnTeteCategorie, MenuPrincipal, RechercheRapide, useMemoireOnglets, useRaccourciRecherche } from './components/Navigation';
 import { appliquerCharte } from './lib/charte';
 import { useCharte } from './lib/useCharte';
 import { useCompagnie, EtatSynchro } from './components/ui';
-
-/** `mobile` : affiché dans la barre du bas sur téléphone ; les autres sont dans « Plus ». */
-export const LIENS = [
-  { to: '/', ico: '◎', label: 'Accueil', mobile: true },
-  { to: '/agenda', ico: '▦', label: 'Agenda', mobile: true },
-  { to: '/institutions', ico: '⌂', label: 'Institutions', mobile: true },
-  { to: '/contacts', ico: '☺', label: 'Contacts' },
-  { to: '/echanges', ico: '⇄', label: 'Échanges' },
-  { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },
-  { to: '/ventes', ico: '◆', label: 'Ventes' },
-  { to: '/cibles', ico: '◉', label: 'Cibles' },
-  { to: '/listes', ico: '☰', label: 'Listes de diffusion' },
-  { to: '/demarchage', ico: '↻', label: 'Suivi du démarchage' },
-  { to: '/export', ico: '⬇', label: 'Exporter' },
-  { to: '/envoi', ico: '✈', label: 'Envoi groupé' },
-  { to: '/projets', ico: '◇', label: 'Projets' },
-  { to: '/catalogue', ico: '❡', label: 'Catalogue' },
-  { to: '/financements', ico: '€', label: 'Financements' },
-  { to: '/factures', ico: '₣', label: 'Devis et factures' },
-  { to: '/comptes', ico: '⚖', label: 'Comptes et budgets' },
-  { to: '/association', ico: '⚑', label: 'Association' },
-  { to: '/pilotage', ico: '◔', label: 'Tableaux de bord' },
-  { to: '/charte', ico: '✎', label: 'Charte graphique' },
-  { to: '/site', ico: '⌘', label: 'Site internet' },
-  { to: '/demandes', ico: '✆', label: 'Demandes du site' },
-  { to: '/rgpd', ico: '⛨', label: 'RGPD' },
-  { to: '/reglages', ico: '⚙', label: 'Réglages' },
-];
 
 export default function App({ utilisateur }: { utilisateur: string }) {
   const compagnie = useCompagnie();
   const charte = useCharte();
   useEffect(() => appliquerCharte(charte), [charte]);
+  const [recherche, setRecherche] = useState(false);
+  const ouvrirRecherche = useCallback(() => setRecherche(true), []);
+  useRaccourciRecherche(ouvrirRecherche);
+  useMemoireOnglets();
   return (
     <div className="coque">
       <nav className="nav">
         <Link to="/" className="marque" aria-label={compagnie.nom || 'Compagnie Mauteurs'}><img src={logoM} alt="" /><span>{compagnie.nom || 'Compagnie Mauteurs'}</span></Link>
         <hr />
-        {LIENS.map((l) => (
-          <NavLink key={l.to} to={l.to} end={l.to === '/'} className={l.mobile ? undefined : 'seul-ordi'}>
-            <span className="ico" aria-hidden>{l.ico}</span>
-            {l.label}
-          </NavLink>
-        ))}
-        <NavLink to="/menu" className="seul-mobile"><span className="ico" aria-hidden>☰</span>Plus</NavLink>
+        <MenuPrincipal onRecherche={ouvrirRecherche} />
         <EtatSynchro utilisateur={utilisateur} />
       </nav>
       <main>
+        <EnTeteCategorie />
         <Routes>
           <Route path="/" element={<Accueil />} />
           <Route path="/institutions" element={<Institutions />} />
@@ -132,6 +104,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
       </main>
+      <RechercheRapide ouverte={recherche} fermer={() => setRecherche(false)} />
     </div>
   );
 }

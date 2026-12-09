@@ -21,6 +21,12 @@ export default function Institutions() {
   const filtres = useFiltres();
   const dep = params.get('dep') ?? '';
   const tri = params.get('tri') ?? 'nom';
+  const vue = params.get('vue') ?? (dep ? 'carte' : localStorage.getItem('institutions-vue') ?? 'liste');
+  const choisirVue = (v: string) => {
+    try { localStorage.setItem('institutions-vue', v); } catch { /* stockage indisponible */ }
+    const p = new URLSearchParams(params); p.set('vue', v); if (v === 'liste') p.delete('dep');
+    setParams(p, { replace: true });
+  };
   const institutions = useInstitutions();
   const contacts = useContacts();
   const [choix, setChoix] = useState<Set<number>>(new Set());
@@ -65,6 +71,10 @@ export default function Institutions() {
       <div className="entete">
         <h1>Institutions</h1>
         <div className="actions">
+          <div className="bascule-vue" role="group" aria-label="Vue">
+            <button type="button" className={vue === 'liste' ? 'actif' : ''} aria-pressed={vue === 'liste'} onClick={() => choisirVue('liste')}>☰ Liste</button>
+            <button type="button" className={vue === 'carte' ? 'actif' : ''} aria-pressed={vue === 'carte'} onClick={() => choisirVue('carte')}>◍ Carte</button>
+          </div>
           <Link className="bouton" to="/import">Importer (Open Data)</Link>
           <Link className="bouton principal" to="/institutions/nouvelle">+ Nouvelle institution</Link>
         </div>
@@ -82,7 +92,7 @@ export default function Institutions() {
         </select>
         {tri.startsWith('interet') && <span className="discret" style={{ alignSelf: 'center' }}>{nbNotees} notée{nbNotees > 1 ? 's' : ''} sur {liste.length} ; les autres sont à la fin</span>}
       </div>
-      <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>} · la carte montre la même sélection.</p>
+      <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>} · {vue === 'carte' ? 'la carte montre la même sélection' : <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => choisirVue('carte')}>voir sur la carte</button>}.</p>
 
       <BandeauLocalisation institutions={institutions} />
 
@@ -94,11 +104,11 @@ export default function Institutions() {
         </div>
       )}
 
-      <div className="carte">
+      {vue === 'carte' && <div className="carte">
         <Suspense fallback={<p className="discret">Chargement de la carte…</p>}>
           <CarteFrance institutions={filtrees} selection={dep} onSelection={(c) => { maj('dep', c); setChoix(new Set()); }} />
         </Suspense>
-      </div>
+      </div>}
 
       <div className="carte">
         <div className="entete" style={{ marginBottom: 0 }}>
