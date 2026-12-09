@@ -1,11 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { aujourdhui, db, formatDate, nomContact, type Contact, type Echange, type Institution } from '../db';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { aujourdhui, db, formatDate, maintenant, nomContact, type Analyse, type Contact, type Echange, type Institution } from '../db';
+import { utilisateurMemorise } from '../lib/compte';
 import { useCompagnie, usePieces } from './ui';
 
-export interface Conseil {
-  piece: string; pourquoi: string; angle: string; cible: string; moment: string; financements: string[];
-  prochaineEtape: string; objetMail: string; mail: string; aVerifier: string[];
+export type Conseil = Pick<Analyse, 'piece' | 'pourquoi' | 'angle' | 'cible' | 'moment' | 'financements' | 'prochaineEtape' | 'objetMail' | 'mail' | 'aVerifier'>;
+
+export const dateHeure = (iso: string) => `${formatDate(iso)} à ${new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+
+/** Affichage d'un conseil (fiche institution, onglet Cibles). */
+export function AffichageConseil({ c, institutionId, actions = true, ajouterNote }: { c: Conseil; institutionId?: number; actions?: boolean; ajouterNote?: (t: string) => void }) {
+  const naviguer = useNavigate();
+  const brouillon = async () => {
+    const id = await db.courriers.add({ date: aujourdhui(), institutionId, objet: c.objetMail, corps: c.mail, statut: 'brouillon' });
+    naviguer(`/courriers/${id}`);
+  };
+  return (
+    <div>
+      <h3 style={{ margin: '0 0 .3rem' }}>Proposer « {c.piece} »</h3>
+      <p>{c.pourquoi}</p>
+      <dl className="conseil">
+        <dt>Angle</dt><dd>{c.angle}</dd>
+        <dt>Qui contacter</dt><dd>{c.cible}</dd>
+        <dt>Quand</dt><dd>{c.moment}</dd>
+        {c.financements.length > 0 && <><dt>Financements à évoquer</dt><dd>{c.financements.join(' · ')}</dd></>}
+        <dt>Prochaine étape</dt><dd>{c.prochaineEtape}</dd>
+      </dl>
+      {c.aVerifier.length > 0 && <div className="avertissement">À vérifier avant d'envoyer : {c.aVerifier.join(' ; ')}</div>}
+      <details style={{ marginTop: '.6rem' }} open={actions}>
+        <summary>Brouillon de mail : {c.objetMail}</summary>
+        <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>{c.mail}</pre>
+      </details>
+      {actions && (
+        <div className="actions">
+          <button className="principal" onClick={brouillon}>Ouvrir le brouillon dans Courriers</button>
+          {ajouterNote && <button onClick={() => ajouterNote(`Conseil d'approche (${formatDate(aujourdhui())}) : proposer « ${c.piece} ». Angle : ${c.angle} Cible : ${c.cible} Moment : ${c.moment} Prochaine étape : ${c.prochaineEtape}`)}>Ajouter aux notes de la fiche</button>}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /** Ce qui part chez Claude : la fiche, ses contacts (sans e-mail ni téléphone), l'historique, les pièces, la compagnie. */
@@ -24,11 +58,13 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
 }) {
   const pieces = usePieces();
   const compagnie = useCompagnie();
-  const naviguer = useNavigate();
   const [consigne, setConsigne] = useState('');
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState('');
-  const [c, setC] = useState<Conseil | null>(null);
+  const historique = useLiveQuery(async () => (await db.analyses.where('institutionId').equals(institution.id!).sortBy('date')).reverse(), [institution.id], [] as Analyse[]);
+  const [choisie, setChoisie] = useState<number>();
+  useEffect(() => setChoisie(undefined), [institution.id]);
+  const affichee = historique.find((a) => a.id === choisie) ?? historique[0];
 
   const demander = async () => {
     setAttente(true); setErreur('');
@@ -39,47 +75,38 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
       });
       const r = await rep.json().catch(() => ({}));
       if (!rep.ok) throw new Error(r.erreur ?? `Erreur ${rep.status}`);
-      setC(r.conseil);
+      const c = r.conseil as Conseil;
+      // Chaque conseil est gardé : historique sur la fiche et dans l'onglet Cibles.
+      const id = await db.analyses.add({
+        institutionId: institution.id!, date: maintenant(), consigne: consigne.trim(), par: utilisateurMemorise()?.identifiant ?? '',
+        piece: c.piece, pourquoi: c.pourquoi, angle: c.angle, cible: c.cible, moment: c.moment, financements: c.financements ?? [],
+        prochaineEtape: c.prochaineEtape, objetMail: c.objetMail, mail: c.mail, aVerifier: c.aVerifier ?? [],
+      });
+      setChoisie(id);
     } catch (x) { setErreur((x as Error).message); } finally { setAttente(false); }
   };
-
-  const brouillon = async () => {
-    if (!c) return;
-    const id = await db.courriers.add({ date: aujourdhui(), institutionId: institution.id, objet: c.objetMail, corps: c.mail, statut: 'brouillon' });
-    naviguer(`/courriers/${id}`);
-  };
-
-  const noter = () => c && ajouterNote(`Conseil d'approche (${formatDate(aujourdhui())}) : proposer « ${c.piece} ». Angle : ${c.angle} Cible : ${c.cible} Moment : ${c.moment} Prochaine étape : ${c.prochaineEtape}`);
 
   return (
     <div className="carte">
       <h2 style={{ marginTop: 0 }}>Conseil d'approche</h2>
-      <p className="discret">Claude lit cette fiche, ses contacts (noms et fonctions), l'historique des échanges et vos pièces, et propose une approche sur mesure avec un brouillon de mail. Rien n'est envoyé : vous relisez tout.</p>
+      <p className="discret">Claude lit cette fiche, ses contacts (noms et fonctions), l'historique des échanges et vos pièces, et propose une approche sur mesure avec un brouillon de mail. Rien n'est envoyé : vous relisez tout. Chaque conseil est gardé (onglet Cibles).</p>
       <div className="actions" style={{ alignItems: 'stretch' }}>
         <input style={{ flex: 1, minWidth: 220 }} value={consigne} onChange={(e) => setConsigne(e.target.value)} placeholder="Précision facultative (ex. : viser la saison 2027-2028, proposer aussi l'atelier)" />
-        <button className="principal" onClick={demander} disabled={attente}>{attente ? 'Réflexion…' : c ? 'Proposer une autre approche' : 'Proposer une approche'}</button>
+        <button className="principal" onClick={demander} disabled={attente}>{attente ? 'Réflexion…' : affichee ? 'Proposer une autre approche' : 'Proposer une approche'}</button>
       </div>
       {erreur && <div className="avertissement">{erreur}</div>}
-      {c && (
+      {historique.length > 1 && (
+        <div className="actions" style={{ marginTop: '.6rem' }}>
+          <span className="discret" style={{ alignSelf: 'center' }}>{historique.length} conseils :</span>
+          <select style={{ width: 'auto' }} value={affichee?.id} onChange={(e) => setChoisie(Number(e.target.value))}>
+            {historique.map((a) => <option key={a.id} value={a.id}>{dateHeure(a.date)} · {a.piece}{a.consigne && ` · « ${a.consigne.slice(0, 40)} »`}</option>)}
+          </select>
+        </div>
+      )}
+      {affichee && (
         <div style={{ marginTop: '1rem' }}>
-          <h3 style={{ margin: '0 0 .3rem' }}>Proposer « {c.piece} »</h3>
-          <p>{c.pourquoi}</p>
-          <dl className="conseil">
-            <dt>Angle</dt><dd>{c.angle}</dd>
-            <dt>Qui contacter</dt><dd>{c.cible}</dd>
-            <dt>Quand</dt><dd>{c.moment}</dd>
-            {c.financements.length > 0 && <><dt>Financements à évoquer</dt><dd>{c.financements.join(' · ')}</dd></>}
-            <dt>Prochaine étape</dt><dd>{c.prochaineEtape}</dd>
-          </dl>
-          {c.aVerifier.length > 0 && <div className="avertissement">À vérifier avant d'envoyer : {c.aVerifier.join(' ; ')}</div>}
-          <details style={{ marginTop: '.6rem' }} open>
-            <summary>Brouillon de mail : {c.objetMail}</summary>
-            <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>{c.mail}</pre>
-          </details>
-          <div className="actions">
-            <button className="principal" onClick={brouillon}>Ouvrir le brouillon dans Courriers</button>
-            <button onClick={noter}>Ajouter aux notes de la fiche</button>
-          </div>
+          <p className="discret" style={{ margin: '0 0 .4rem' }}>Conseil du {dateHeure(affichee.date)}{affichee.par && ` (${affichee.par})`}{affichee.consigne && ` · précision : « ${affichee.consigne} »`}</p>
+          <AffichageConseil c={affichee} institutionId={institution.id} ajouterNote={ajouterNote} />
         </div>
       )}
     </div>

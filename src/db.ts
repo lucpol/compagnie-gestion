@@ -293,6 +293,19 @@ export interface Liste {
   institutionIds: number[];
 }
 
+/** Conseil d'approche proposé par Claude pour une institution, gardé en historique. */
+export interface Analyse {
+  id?: number;
+  institutionId: number;
+  /** Date et heure ISO. */
+  date: string;
+  /** Précision donnée par l'utilisateur, s'il y en avait une. */
+  consigne: string;
+  par: string;
+  piece: string; pourquoi: string; angle: string; cible: string; moment: string; financements: string[];
+  prochaineEtape: string; objetMail: string; mail: string; aVerifier: string[];
+}
+
 // ---------- Phase 3 : administration et argent ----------
 
 export type TypeFacture = 'devis' | 'facture' | 'avoir';
@@ -416,6 +429,7 @@ export class BaseCompagnie extends Dexie {
   listes!: Table<Liste, number>;
   oppositions!: Table<Opposition, number>;
   factures!: Table<Facture, number>;
+  analyses!: Table<Analyse, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -439,13 +453,14 @@ export class BaseCompagnie extends Dexie {
     });
     this.version(4).stores({ oppositions: '++id, valeur' });
     this.version(5).stores({ factures: '++id, type, numero, date, statut, institutionId, projetId' });
+    this.version(6).stores({ analyses: '++id, institutionId, date' });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures',
+  'listes', 'oppositions', 'factures', 'analyses',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 
