@@ -55,6 +55,7 @@ function CarteCible({ c }: { c: Cible }) {
       <FormulaireApproche consigne={consigne} setConsigne={setConsigne} onLancer={lancer} attente={attente} existe={!!a} erreur={erreur} />
       <div className="actions">
         {a && <button className="petit" onClick={() => setVoir(!voir)}>{voir ? 'Masquer le conseil' : 'Voir le conseil'}</button>}
+        <TriInteret institutions={[i]} sansClassement libelle={i.interet ? 'Recalculer la note' : 'Noter l\'intérêt'} />
         <Link className="bouton petit" to={`/institutions/${i.id}`}>Ouvrir la fiche</Link>
         <button className="petit" onClick={() => db.institutions.update(i.id!, { cible: false, modifieLe: maintenant() })}>✕ Éliminer de Cibles</button>
         {i.email && <a className="bouton petit" href={`mailto:${i.email}`}>✉ {i.email}</a>}

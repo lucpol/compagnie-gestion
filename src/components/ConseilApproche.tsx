@@ -39,7 +39,7 @@ export function AffichageConseil({ c, institutionId, actions = true, ajouterNote
         <NoteInteret score={c.score} grand />
         <h3 style={{ margin: 0 }}>Proposer « {c.piece} »</h3>
       </div>
-      {(c.scores?.length ?? 0) > 1 && <NotesParPiece scores={c.scores!} />}
+      {(c.scores?.length ?? 0) > 0 && <NotesParPiece scores={c.scores!} />}
       {c.raisonScore && <p className="discret" style={{ marginTop: 0 }}>Intérêt : {c.raisonScore}</p>}
       <p>{c.pourquoi}</p>
       <dl className="conseil">

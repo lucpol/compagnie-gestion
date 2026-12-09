@@ -122,6 +122,7 @@ export default function Institutions() {
                   </div>
                 </Link>
                 {i.interet && <span title={`${i.interet.piece} · ${i.interet.raison}`}><NoteInteret score={i.interet.score} /></span>}
+                <TriInteret institutions={[i]} sansClassement libelle={i.interet ? 'Renoter' : 'Noter'} />
                 <BadgeStatut statut={i.statut} />
                 <BoutonCible institution={i} />
               </li>
