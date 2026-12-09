@@ -1,5 +1,6 @@
 import { db, TABLES_SYNCHRO, type BaseCompagnie, nouvelleInstitution, STATUTS, type Statut, type Institution } from '../db';
 import { MODELES_PAR_DEFAUT } from './courrier';
+import { ANCIENS_MODELES } from './modelesAnciens';
 
 const TABLES = TABLES_SYNCHRO;
 
@@ -20,6 +21,21 @@ export async function initialiser(base: BaseCompagnie = db) {
   const manquants = MODELES_PAR_DEFAUT.filter((m) => !deja.has(m.id!));
   if (manquants.length) await base.modeles.bulkPut(manquants);
   if (manquants.length || !r) await base.reglages.put({ cle: 'modelesInstalles', valeur: MODELES_PAR_DEFAUT.map((m) => m.id!) });
+  await mettreAJourModeles(base);
+}
+
+const memeModele = (a: { titre: string; categorie: string; objet: string; corps: string }, b: typeof a) =>
+  a.titre === b.titre && a.categorie === b.categorie && a.objet === b.objet && a.corps === b.corps;
+
+/** Remplace un modèle par défaut resté identique à une ancienne version ; un modèle retouché à la main n'est jamais écrasé. */
+export async function mettreAJourModeles(base: BaseCompagnie = db) {
+  for (const ancien of ANCIENS_MODELES) {
+    const actuel = await base.modeles.get(ancien.id!);
+    const nouveau = MODELES_PAR_DEFAUT.find((m) => m.id === ancien.id);
+    if (actuel && nouveau && memeModele(actuel, ancien) && !memeModele(actuel, nouveau)) {
+      await base.modeles.update(ancien.id!, { titre: nouveau.titre, categorie: nouveau.categorie, objet: nouveau.objet, corps: nouveau.corps });
+    }
+  }
 }
 
 export async function exporterTout(base: BaseCompagnie = db): Promise<Sauvegarde> {
