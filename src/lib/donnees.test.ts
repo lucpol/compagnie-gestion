@@ -51,3 +51,11 @@ describe('liste d’opposition et restauration', () => {
     base.close();
   });
 });
+
+describe('identifiants', () => {
+  it('ne se répètent jamais, même par milliers dans la même milliseconde', async () => {
+    const { nouvelId } = await import('../db');
+    const ids = Array.from({ length: 20000 }, () => nouvelId());
+    expect(new Set(ids).size).toBe(20000);
+  });
+});

@@ -27,6 +27,7 @@ import FactureFiche from './pages/FactureFiche';
 import Pilotage from './pages/Pilotage';
 import Charte from './pages/Charte';
 import Site from './pages/Site';
+import ImportOpenData from './pages/ImportOpenData';
 import { useEffect } from 'react';
 import { appliquerCharte } from './lib/charte';
 import { useCharte } from './lib/useCharte';
@@ -98,6 +99,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/pilotage" element={<Pilotage />} />
           <Route path="/charte" element={<Charte />} />
           <Route path="/site" element={<Site />} />
+          <Route path="/import" element={<ImportOpenData />} />
           <Route path="/factures" element={<Factures />} />
           <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />

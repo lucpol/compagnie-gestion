@@ -19,6 +19,7 @@ export default function Institutions() {
   const institutions = useInstitutions();
   const contacts = useContacts();
   const [choix, setChoix] = useState<Set<number>>(new Set());
+  const [visibles, setVisibles] = useState(300);
   // Ancien lien « Institutions › Carte » : la carte a maintenant son propre onglet.
   useEffect(() => { if (params.get('vue') === 'carte') navigate(`/carte${params.get('dep') ? `?dep=${params.get('dep')}` : ''}`, { replace: true }); }, [params, navigate]);
 
@@ -39,6 +40,7 @@ export default function Institutions() {
     return res;
   }, [institutions, q, statut, type, dep, tri]);
 
+  const nbContacts = useMemo(() => { const m = new Map<number, number>(); contacts.forEach((c) => c.institutionId && m.set(c.institutionId, (m.get(c.institutionId) ?? 0) + 1)); return m; }, [contacts]);
   const basculer = (id: number) => setChoix((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const toutChoisir = () => setChoix(liste.every((i) => choix.has(i.id!)) ? new Set() : new Set(liste.map((i) => i.id!)));
 
@@ -48,6 +50,7 @@ export default function Institutions() {
         <h1>Institutions</h1>
         <div className="actions">
           <Link className="bouton" to="/carte">Voir sur la carte</Link>
+          <Link className="bouton" to="/import">Importer (Open Data)</Link>
           <Link className="bouton principal" to="/institutions/nouvelle">+ Nouvelle institution</Link>
         </div>
       </div>
@@ -102,14 +105,14 @@ export default function Institutions() {
           </Vide>
         ) : (
           <ul className="liste">
-            {liste.map((i) => (
+            {liste.slice(0, visibles).map((i) => (
               <li key={i.id}>
                 <input type="checkbox" checked={choix.has(i.id!)} onChange={() => basculer(i.id!)} aria-label={`Sélectionner ${i.nom}`} />
                 <Link className="ligne" to={`/institutions/${i.id}`}>
                   <div className="titre">{i.priorite === 1 && '★ '}{i.nom}</div>
                   <div className="discret">
                     {[i.type, i.ville, i.codeDepartement === 'ETR' ? i.pays : i.codeDepartement && `(${i.codeDepartement})`].filter(Boolean).join(' · ')}
-                    {' · '}{contacts.filter((c) => c.institutionId === i.id).length} contact(s) <Tags tags={i.tags} />
+                    {' · '}{nbContacts.get(i.id!) ?? 0} contact(s) <Tags tags={i.tags} />
                   </div>
                 </Link>
                 <BadgeStatut statut={i.statut} />
@@ -117,6 +120,7 @@ export default function Institutions() {
             ))}
           </ul>
         )}
+        {liste.length > visibles && <button className="petit" onClick={() => setVisibles(visibles + 300)}>Afficher 300 de plus ({liste.length - visibles} restantes)</button>}
       </div>
     </>
   );

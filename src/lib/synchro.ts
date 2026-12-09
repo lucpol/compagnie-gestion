@@ -25,11 +25,13 @@ const enregistrerAEnvoyer = () => localStorage.setItem(CLE_A_ENVOYER, JSON.strin
 
 let minuterie: ReturnType<typeof setTimeout> | undefined;
 let actif = false;
+let persistancePrevue = false;
 
 function marquer(table: string, id: unknown) {
   const cle = `${table}|${id}`;
   aEnvoyer.set(cle, (aEnvoyer.get(cle) ?? 0) + 1);
-  enregistrerAEnvoyer();
+  // Écriture groupée : un import de milliers de fiches ne réécrit pas la liste à chaque fiche.
+  if (!persistancePrevue) { persistancePrevue = true; setTimeout(() => { persistancePrevue = false; enregistrerAEnvoyer(); }, 0); }
   if (actif) { clearTimeout(minuterie); minuterie = setTimeout(() => void synchroniser(), 1500); }
 }
 
@@ -66,7 +68,8 @@ export function synchroniser(base: BaseCompagnie = db): Promise<void> {
 async function executer(base: BaseCompagnie) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) { changerEtat({ ...etat, statut: 'hors ligne' }); return; }
   changerEtat({ ...etat, statut: 'en cours' });
-  const instantane = new Map(aEnvoyer);
+  // Par lots, pour qu'un gros import (milliers de fiches) ne dépasse pas la taille maximale d'une requête.
+  const instantane = new Map([...aEnvoyer].slice(0, TAILLE_LOT));
   const changements = [];
   for (const cle of instantane.keys()) {
     const [table, idTexte] = cle.split('|') as [TableSynchro, string];
@@ -110,7 +113,10 @@ async function executer(base: BaseCompagnie) {
   }
   localStorage.setItem(CLE_VERSION, String(version));
   changerEtat({ statut: 'ok', derniere: new Date().toISOString() });
+  if (aEnvoyer.size && instantane.size === TAILLE_LOT) setTimeout(() => void synchroniser(base).catch(() => undefined), 50);
 }
+
+const TAILLE_LOT = 1500;
 
 /** Lance la synchronisation régulière (toutes les 20 s, au retour du réseau, au retour sur l'onglet). */
 export function demarrerSynchro() {

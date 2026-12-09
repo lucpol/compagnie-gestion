@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, TYPES_INSTITUTION, formatDate, maintenant, nomContact, nouvelleInstitution, type Institution, type Statut } from '../db';
 import { BadgeStatut, Champ, DateRelance, Vide } from '../components/ui';
-import { aLocaliser, localiser } from '../lib/carte';
+import { aLocaliser, cleGeocodage, localiser } from '../lib/carte';
+import { indexDoublons, nomDepartement, rechercherEntreprise, type Candidat } from '../lib/opendata';
 
 export default function InstitutionFiche() {
   const { id } = useParams();
@@ -13,6 +14,7 @@ export default function InstitutionFiche() {
   const [f, setF] = useState<Institution | null | undefined>(nouvelle ? nouvelleInstitution() : undefined);
   const [tags, setTags] = useState('');
   const [modifie, setModifie] = useState(false);
+  const [annuaire, setAnnuaire] = useState<{ etat: string; res: Candidat[] }>({ etat: '', res: [] });
 
   useEffect(() => {
     if (num === undefined) { setF(nouvelleInstitution()); setTags(''); return; }
@@ -33,8 +35,31 @@ export default function InstitutionFiche() {
 
   const set = <K extends keyof Institution>(k: K, v: Institution[K]) => { setF({ ...f, [k]: v }); setModifie(true); };
 
+  const chercherAnnuaire = async () => {
+    if (f.nom.trim().length < 3) { alert("Tapez d'abord le nom de la structure."); return; }
+    setAnnuaire({ etat: 'Recherche…', res: [] });
+    try {
+      const res = await rechercherEntreprise(f.nom, f.codeDepartement);
+      setAnnuaire({ etat: res.length ? '' : 'Aucun résultat dans l\'annuaire des entreprises.', res });
+    } catch { setAnnuaire({ etat: "Annuaire injoignable (pas de connexion ?).", res: [] }); }
+  };
+
+  const reprendre = (c: Candidat) => {
+    const maj: Institution = {
+      ...f, siret: c.siret, naf: c.naf, adresse: f.adresse || c.adresse, ville: f.ville || c.ville,
+      codeDepartement: f.codeDepartement || c.codeDepartement, departement: f.departement || nomDepartement(c.codeDepartement),
+      sourceDonnees: f.sourceDonnees || 'Annuaire des entreprises (données publiques, Licence Ouverte)',
+    };
+    if (c.lat != null && c.lon != null && !f.lat) { maj.lat = c.lat; maj.lon = c.lon; maj.geocodeDe = cleGeocodage(maj); }
+    setF(maj); setModifie(true); setAnnuaire({ etat: '', res: [] });
+  };
+
   const enregistrer = async () => {
     if (!f.nom.trim()) { alert('Le nom est obligatoire.'); return; }
+    // Anti-doublon : même SIRET, ou même nom dans la même ville.
+    const autres = (await db.institutions.toArray()).filter((i) => i.id !== f.id);
+    if (indexDoublons(autres).connu({ cle: f.idSource ?? `fiche:${f.id ?? 'nouvelle'}`, siret: f.siret ?? '', nom: f.nom.trim(), ville: f.ville })
+      && !confirm('Une institution semblable (même SIRET, ou même nom dans la même ville) existe déjà. Enregistrer quand même ?')) return;
     let donnees = { ...f, nom: f.nom.trim(), tags: tags.split(',').map((t) => t.trim()).filter(Boolean), modifieLe: maintenant() };
     // Place l'institution sur la carte si sa ville ou son adresse a changé (sans bloquer hors connexion).
     if (aLocaliser(donnees)) donnees = await localiser(donnees);
@@ -93,6 +118,23 @@ export default function InstitutionFiche() {
           <Champ label="Étiquettes (séparées par des virgules)" large>
             <input value={tags} placeholder="jeune public, Occitanie, saison 2027-2028" onChange={(e) => { setTags(e.target.value); setModifie(true); }} />
           </Champ>
+          <Champ label="SIRET">
+            <span className="choix-couleur"><input value={f.siret ?? ''} onChange={(e) => set('siret', e.target.value)} /><button type="button" className="petit" onClick={chercherAnnuaire}>Chercher</button></span>
+          </Champ>
+          <Champ label="Code NAF / APE"><input value={f.naf ?? ''} placeholder="90.01Z" onChange={(e) => set('naf', e.target.value)} /></Champ>
+          {(annuaire.etat || annuaire.res.length > 0) && (
+            <div className="champ large encadre-rgpd">
+              <span>Annuaire des entreprises : cliquez sur la bonne structure pour reprendre SIRET, adresse et code NAF</span>
+              {annuaire.etat && <p className="discret">{annuaire.etat}</p>}
+              <ul className="liste">
+                {annuaire.res.map((c) => (
+                  <li key={c.cle}><button type="button" className="ligne lien-bouton" onClick={() => reprendre(c)}>
+                    <div className="titre">{c.nom}</div><div className="discret">{[c.adresse, c.naf, `SIRET ${c.siret}`].filter(Boolean).join(' · ')}</div>
+                  </button></li>
+                ))}
+              </ul>
+            </div>
+          )}
           <Champ label="Source des coordonnées (RGPD)"><input value={f.sourceDonnees ?? ''} placeholder="site de la structure, annuaire, salon…" onChange={(e) => set('sourceDonnees', e.target.value)} /></Champ>
           <Champ label="Contact uniquement par formulaire ?">
             <select value={f.formulaireSeul ? 'oui' : 'non'} onChange={(e) => set('formulaireSeul', e.target.value === 'oui')}>
