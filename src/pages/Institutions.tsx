@@ -46,9 +46,16 @@ export default function Institutions() {
     if (tri === 'ville') res.sort((a, b) => a.ville.localeCompare(b.ville) || a.nom.localeCompare(b.nom));
     if (tri === 'recent') res.sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
     if (tri === 'interet') res.sort((a, b) => (b.interet?.score ?? -1) - (a.interet?.score ?? -1) || a.nom.localeCompare(b.nom));
+    if (tri.startsWith('interet:')) {
+      const piece = tri.slice(8);
+      const note = (i: (typeof res)[number]) => i.interet?.parPiece.find((p) => p.piece === piece)?.score ?? -1;
+      res.sort((a, b) => note(b) - note(a) || a.nom.localeCompare(b.nom));
+    }
     return res;
   }, [filtrees, dep, tri]);
 
+  const piecesNotees = useMemo(() => [...new Set(institutions.flatMap((i) => i.interet?.parPiece.map((p) => p.piece) ?? []))].sort(), [institutions]);
+  const nbNotees = useMemo(() => liste.filter((i) => i.interet).length, [liste]);
   const nbContacts = useMemo(() => { const m = new Map<number, number>(); contacts.forEach((c) => c.institutionId && m.set(c.institutionId, (m.get(c.institutionId) ?? 0) + 1)); return m; }, [contacts]);
   const basculer = (id: number) => setChoix((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const toutChoisir = () => setChoix(liste.every((i) => choix.has(i.id!)) ? new Set() : new Set(liste.map((i) => i.id!)));
@@ -70,8 +77,10 @@ export default function Institutions() {
           <option value="priorite">Trier par priorité</option>
           <option value="ville">Trier par ville</option>
           <option value="recent">Modifiées récemment</option>
-          <option value="interet">Trier par intérêt</option>
+          <option value="interet">Trier par intérêt (meilleure pièce)</option>
+          {piecesNotees.map((p) => <option key={p} value={`interet:${p}`}>Trier par intérêt pour « {p} »</option>)}
         </select>
+        {tri.startsWith('interet') && <span className="discret" style={{ alignSelf: 'center' }}>{nbNotees} notée{nbNotees > 1 ? 's' : ''} sur {liste.length} ; les autres sont à la fin</span>}
       </div>
       <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>} · la carte montre la même sélection.</p>
 
