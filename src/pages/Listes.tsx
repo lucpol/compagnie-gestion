@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, TYPES_INSTITUTION, type Liste } from '../db';
 import { REGIONS } from '../data/regions';
 import { Vide, useInstitutions } from '../components/ui';
+import TriInteret from '../components/TriInteret';
 import { SEGMENTS_PLAN, creerListesPlan, enregistrerListe, nettoyerCriteres, selectionner, type Criteres } from '../lib/segments';
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -125,7 +126,8 @@ export default function Listes() {
                     <div className="titre">{l.nom}</div>
                     <div className="discret">{pluriel(l.institutionIds.length, 'structure')}{l.contactIds.length ? `, ${pluriel(l.contactIds.length, 'contact')}` : ''}{sansEmail ? ` · ${sansEmail} sans e-mail` : ''}</div>
                   </div>
-                  <div className="actions">
+                  <div className="actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                    <TriInteret institutions={l.institutionIds.map((id) => nomsInst.get(id)).filter((i): i is NonNullable<typeof i> => !!i)} />
                     <button className="petit" onClick={() => naviguer('/envoi', { state: { institutionIds: l.institutionIds, contactIds: l.contactIds } })}>Envoyer</button>
                     <button className="petit" onClick={async () => { if (confirm(`Supprimer la liste « ${l.nom} » ? Les fiches restent.`)) await db.listes.delete(l.id!); }}>Supprimer</button>
                   </div>

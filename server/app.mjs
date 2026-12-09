@@ -114,11 +114,22 @@ export async function assistantListes(corps, fabrique = clientParDefaut) {
 }
 
 const texte = (description) => ({ type: 'string', description });
+const SCORES_PAR_PIECE = {
+  type: 'array',
+  description: 'Une note par pièce de la compagnie : probabilité d\'intérêt a priori de 0 à 100 (80-100 très probable, 50-79 plausible, 20-49 incertain, 0-19 peu probable).',
+  items: {
+    type: 'object', additionalProperties: false, required: ['piece', 'score'],
+    properties: { piece: texte('Titre exact de la pièce.'), score: { type: 'integer' } },
+  },
+};
+
 export const SCHEMA_CONSEIL = {
   type: 'object',
   additionalProperties: false,
-  required: ['piece', 'pourquoi', 'angle', 'cible', 'moment', 'financements', 'prochaineEtape', 'objetMail', 'mail', 'aVerifier'],
+  required: ['scores', 'raisonScore', 'piece', 'pourquoi', 'angle', 'cible', 'moment', 'financements', 'prochaineEtape', 'objetMail', 'mail', 'aVerifier'],
   properties: {
+    scores: SCORES_PAR_PIECE,
+    raisonScore: texte('Une phrase qui justifie les notes, à partir du profil et des échanges.'),
     piece: texte('Titre exact de la pièce à proposer en premier.'),
     pourquoi: texte('Pourquoi cette pièce pour cette structure, en deux ou trois phrases.'),
     angle: texte('L\'angle d\'accroche : ce qui va parler à cette structure (public, territoire, thème, dispositif…).'),
@@ -134,7 +145,7 @@ export const SCHEMA_CONSEIL = {
 
 const CONSIGNES_CONSEIL = `Tu conseilles une petite compagnie de théâtre qui démarche des lieux et des partenaires pour vendre ses spectacles.
 On te donne la fiche d'une structure (type, lieu, statut de suivi, notes), l'historique des échanges avec elle, ses contacts connus, le catalogue des pièces et la compagnie.
-Propose une approche sur mesure pour cette structure précise : la pièce la plus pertinente, l'angle, la personne à viser, le moment, les financements possibles (par exemple pass Culture part collective et ADAGE pour les établissements scolaires, dispositifs départementaux et régionaux d'éducation artistique, appels à projets handicap ou prévention du harcèlement), la prochaine étape et un brouillon de mail.
+Note d'abord, pour chaque pièce, la probabilité d'intérêt de cette structure de 0 à 100 (sois exigeant et réaliste : une fiche pauvre en informations ne mérite pas une note haute). Puis propose une approche sur mesure pour cette structure précise : la pièce la plus pertinente, l'angle, la personne à viser, le moment, les financements possibles (par exemple pass Culture part collective et ADAGE pour les établissements scolaires, dispositifs départementaux et régionaux d'éducation artistique, appels à projets handicap ou prévention du harcèlement), la prochaine étape et un brouillon de mail.
 Règles : en français ; ton direct, chaleureux et professionnel ; mail court (moins de 200 mots) ; ne promets rien qui ne figure pas dans les données (dates, prix, distribution) ; tiens compte de ce qui a déjà été échangé ; si une information manque ou est douteuse, mets-la dans « aVerifier » plutôt que de l'inventer.`;
 
 const limiter = (x, n = 4000) => JSON.stringify(x ?? null).slice(0, n);
@@ -161,6 +172,51 @@ export async function conseilApproche(corps, fabrique = clientParDefaut) {
   const t = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   if (reponse.stop_reason === 'refusal' || !t) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
   return { conseil: JSON.parse(t), usage: reponse.usage };
+}
+
+export const SCHEMA_TRI = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['resultats'],
+  properties: {
+    resultats: {
+      type: 'array',
+      items: {
+        type: 'object', additionalProperties: false, required: ['id', 'scores', 'raison'],
+        properties: {
+          id: { type: 'integer', description: 'Identifiant de la structure, recopié tel quel.' },
+          scores: SCORES_PAR_PIECE,
+          raison: texte('Une phrase courte qui justifie les notes à partir du profil (type, public, territoire, mission).'),
+        },
+      },
+    },
+  },
+};
+
+const CONSIGNES_TRI = `Tu aides une petite compagnie de théâtre à trier une liste de structures à démarcher.
+Il s'agit d'un repérage a priori, avant tout contact : à partir du seul profil de chaque structure (type, public, territoire, mission, statut), estime pour CHAQUE pièce de la compagnie la probabilité que la structure s'y intéresse (note de 0 à 100 par pièce), avec une phrase de justification. Une ligne de résultat par structure, identifiant recopié tel quel.
+Repères : « #Moustiques » (harcèlement, de l'école au travail, théâtre-forum) parle aux collèges, lycées, départements, réseaux éducatifs, médiathèques, centres sociaux, entreprises et services de prévention ; « Je rêvais d'un autre monde » (autisme, fable politique) parle aux associations et établissements du handicap et du médico-social, écoles de travail social, collectivités engagées sur l'inclusion, scènes tout public.
+Sois exigeant et réaliste : une structure dont la fiche dit peu de choses reste dans la zone 30-60 ; une structure qui ne programme pas de spectacles ou a refusé récemment est sous 20. Ne te base que sur les informations fournies. En français.`;
+
+export async function triInteret(corps, fabrique = clientParDefaut) {
+  const liste = Array.isArray(corps.institutions) ? corps.institutions.slice(0, 30) : [];
+  if (!liste.length) throw Object.assign(new Error('Liste vide.'), { code: 'DEMANDE' });
+  const contenu = [
+    `Pièces de la compagnie : ${limiter(corps.pieces, 6000)}`,
+    corps.consigne ? `Précision de la compagnie : ${String(corps.consigne).slice(0, 1000)}` : '',
+    `Structures à noter (${liste.length}) : ${limiter(liste, 60000)}`,
+  ].filter(Boolean).join('\n\n');
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 8000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA_TRI } },
+    system: CONSIGNES_TRI,
+    messages: [{ role: 'user', content: contenu }],
+  });
+  const t = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (reponse.stop_reason === 'refusal' || !t) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { resultats: JSON.parse(t).resultats, usage: reponse.usage };
 }
 
 // ---------- utilitaires HTTP ----------
@@ -278,6 +334,18 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
       const corps = await lireCorps(req, 50_000);
       try {
         return json(res, 200, await assistantListes(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.' });
+      }
+    }
+
+    if (chemin === '/api/tri' && req.method === 'POST') {
+      const corps = await lireCorps(req, 400_000);
+      try {
+        return json(res, 200, await triInteret(corps, assistant));
       } catch (e) {
         if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
         if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });

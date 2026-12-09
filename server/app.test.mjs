@@ -99,3 +99,16 @@ describe('assistants (API Claude simulée)', () => {
     await expect(conseilApproche({}, faux({}))).rejects.toThrow('manquante');
   });
 });
+
+describe('tri par intérêt', () => {
+  it('note une liste (30 au plus par appel) avec une note par pièce', async () => {
+    const { triInteret, SCHEMA_TRI } = await import('./app.mjs');
+    let req;
+    const faux = async () => ({ messages: { create: async (r) => { req = r; return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ resultats: [{ id: 1, scores: [{ piece: '#Moustiques', score: 80 }], raison: 'x' }] }) }] }; } } });
+    const r = await triInteret({ institutions: Array.from({ length: 40 }, (_, k) => ({ id: k, nom: `S${k}` })), pieces: [{ titre: '#Moustiques' }] }, faux);
+    expect(r.resultats[0].scores[0].score).toBe(80);
+    expect(req.messages[0].content).toContain('(30)');
+    expect(SCHEMA_TRI.properties.resultats.items.required).toContain('scores');
+    await expect(triInteret({ institutions: [] }, faux)).rejects.toThrow('vide');
+  });
+});

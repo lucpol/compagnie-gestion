@@ -45,6 +45,9 @@ export type Canal = (typeof CANAUX)[number];
 export const CIVILITES = ['', 'Madame', 'Monsieur'] as const;
 export type Civilite = (typeof CIVILITES)[number];
 
+/** Probabilité d'intérêt a priori (0-100), par pièce ; score et piece = la meilleure. */
+export interface Interet { score: number; piece: string; parPiece: { piece: string; score: number }[]; raison: string; date: string }
+
 export interface Institution {
   id?: number;
   nom: string;
@@ -76,6 +79,8 @@ export interface Institution {
   sourceDonnees?: string;
   /** Ajoutée à la main à l'onglet Cibles. */
   cible?: boolean;
+  /** Dernière probabilité d'intérêt estimée (tri d'une liste ou conseil d'approche). */
+  interet?: Interet;
   /** SIRET (ou SIREN) de la structure, pour éviter les doublons. */
   siret?: string;
   /** Code d'activité (NAF / APE), ex. 90.04Z. */
@@ -304,6 +309,10 @@ export interface Analyse {
   /** Précision donnée par l'utilisateur, s'il y en avait une. */
   consigne: string;
   par: string;
+  /** Probabilité d'intérêt estimée, de 0 à 100 : la meilleure, et le détail par pièce (absents des premières analyses). */
+  score?: number;
+  scores?: { piece: string; score: number }[];
+  raisonScore?: string;
   piece: string; pourquoi: string; angle: string; cible: string; moment: string; financements: string[];
   prochaineEtape: string; objetMail: string; mail: string; aVerifier: string[];
 }

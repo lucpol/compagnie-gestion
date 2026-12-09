@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, formatDate, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
 import { BadgeStatut, BoutonCible, DateRelance, Vide, useInstitutions } from '../components/ui';
-import { AffichageConseil, FormulaireApproche, analyser, dateHeure } from '../components/ConseilApproche';
+import { AffichageConseil, FormulaireApproche, NoteInteret, NotesParPiece, analyser, dateHeure } from '../components/ConseilApproche';
+import TriInteret from '../components/TriInteret';
 import { sansAccents } from '../lib/filtres';
 import { cibles, type Cible, type Critere } from '../lib/cibles';
 
@@ -29,7 +30,7 @@ function CarteCible({ c }: { c: Cible }) {
     <div className="carte carte-cible">
       <div className="entete" style={{ marginBottom: '.3rem' }}>
         <h3 style={{ margin: 0 }}><Link to={`/institutions/${i.id}`}>{i.nom}</Link></h3>
-        <BadgeStatut statut={i.statut} />
+        <span style={{ display: 'inline-flex', gap: '.4rem', alignItems: 'center' }}>{i.interet && <NoteInteret score={i.interet.score} />}<BadgeStatut statut={i.statut} /></span>
       </div>
       <div className="discret">{[i.type, i.ville, i.codeDepartement && `(${i.codeDepartement})`].filter(Boolean).join(' · ')}</div>
       <div className="pastilles">
@@ -39,6 +40,7 @@ function CarteCible({ c }: { c: Cible }) {
         {c.analyses.length > 0 && <span className="tag">{c.analyses.length} conseil{c.analyses.length > 1 ? 's' : ''}</span>}
         {!i.email && <span className="tag">sans e-mail</span>}
       </div>
+      {i.interet && <><NotesParPiece scores={i.interet.parPiece} /><p className="discret" style={{ margin: '0 0 .4rem' }}>{i.interet.raison}</p></>}
       <dl className="conseil">
         {c.dernierEchange && <><dt>Dernier échange</dt><dd>{formatDate(c.dernierEchange.date)} · {c.dernierEchange.objet || c.dernierEchange.canal}</dd></>}
         {c.relance && <><dt>Relance</dt><dd><DateRelance date={c.relance} /></dd></>}
@@ -70,11 +72,13 @@ export default function Cibles() {
   const [vue, setVue] = useState<'cibles' | 'analyses'>('cibles');
   const [criteres, setCriteres] = useState<Set<Critere>>(new Set(['ajoutee', 'liste', 'contactee', 'analysee']));
   const [q, setQ] = useState('');
+  const [tri, setTri] = useState<'activite' | 'interet'>('activite');
   const [ouverte, setOuverte] = useState<number>();
 
   const toutes = useMemo(() => cibles(institutions, listes, echanges, courriers, analyses), [institutions, listes, echanges, courriers, analyses]);
   const r = sansAccents(q);
   const visibles = toutes.filter((c) => c.criteres.some((k) => criteres.has(k)) && (!r || sansAccents(`${c.institution.nom} ${c.institution.ville}`).includes(r)));
+  if (tri === 'interet') visibles.sort((a, b) => (b.institution.interet?.score ?? -1) - (a.institution.interet?.score ?? -1));
   const parId = useMemo(() => new Map(institutions.map((i) => [i.id!, i] as [number, Institution])), [institutions]);
   const compte = (k: Critere) => toutes.filter((c) => c.criteres.includes(k)).length;
 
@@ -98,6 +102,11 @@ export default function Cibles() {
               </label>
             ))}
             <input style={{ width: 240 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher un nom, une ville…" />
+            <select style={{ width: 'auto' }} value={tri} onChange={(e) => setTri(e.target.value as 'activite' | 'interet')}>
+              <option value="activite">Activité récente d'abord</option>
+              <option value="interet">Intérêt le plus fort d'abord</option>
+            </select>
+            <TriInteret institutions={visibles.map((c) => c.institution)} libelle={`Noter l'intérêt des ${visibles.length} cibles affichées`} />
           </div>
           {visibles.length === 0 ? (
             <Vide>Aucune institution ciblée pour l'instant. Une institution apparaît ici quand vous l'ajoutez (bouton « + Cibles » dans Institutions ou Carte), dès qu'elle est dans une liste, qu'elle a été contactée ou qu'elle a reçu un conseil d'approche.</Vide>

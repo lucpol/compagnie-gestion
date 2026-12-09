@@ -3,9 +3,26 @@ import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { aujourdhui, db, formatDate, lireCompagnie, maintenant, nomContact, type Analyse, type Compagnie, type Contact, type Echange, type Institution, type Piece } from '../db';
 import { utilisateurMemorise } from '../lib/compte';
+import { versInteret } from '../lib/interet';
 import { useCompagnie, usePieces } from './ui';
 
-export type Conseil = Pick<Analyse, 'piece' | 'pourquoi' | 'angle' | 'cible' | 'moment' | 'financements' | 'prochaineEtape' | 'objetMail' | 'mail' | 'aVerifier'>;
+export type Conseil = Pick<Analyse, 'score' | 'scores' | 'raisonScore' | 'piece' | 'pourquoi' | 'angle' | 'cible' | 'moment' | 'financements' | 'prochaineEtape' | 'objetMail' | 'mail' | 'aVerifier'>;
+
+/** Note d'intérêt : pastille colorée (forte, moyenne, faible). */
+export function NoteInteret({ score, grand }: { score?: number; grand?: boolean }) {
+  if (score == null) return null;
+  const niveau = score >= 70 ? 'forte' : score >= 40 ? 'moyenne' : 'faible';
+  return <span className={`note-interet ${niveau}${grand ? ' grand' : ''}`} title={`Probabilité d'intérêt : ${score}/100`}>{score}<small>/100</small></span>;
+}
+
+/** Notes de chaque pièce, côte à côte. */
+export function NotesParPiece({ scores }: { scores: { piece: string; score: number }[] }) {
+  return (
+    <div className="notes-pieces">
+      {scores.map((x) => <span key={x.piece}><NoteInteret score={x.score} /> {x.piece}</span>)}
+    </div>
+  );
+}
 
 export const dateHeure = (iso: string) => `${formatDate(iso)} à ${new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
 
@@ -18,7 +35,12 @@ export function AffichageConseil({ c, institutionId, actions = true, ajouterNote
   };
   return (
     <div>
-      <h3 style={{ margin: '0 0 .3rem' }}>Proposer « {c.piece} »</h3>
+      <div className="entete" style={{ marginBottom: '.3rem', justifyContent: 'flex-start', gap: '.8rem' }}>
+        <NoteInteret score={c.score} grand />
+        <h3 style={{ margin: 0 }}>Proposer « {c.piece} »</h3>
+      </div>
+      {(c.scores?.length ?? 0) > 1 && <NotesParPiece scores={c.scores!} />}
+      {c.raisonScore && <p className="discret" style={{ marginTop: 0 }}>Intérêt : {c.raisonScore}</p>}
       <p>{c.pourquoi}</p>
       <dl className="conseil">
         <dt>Angle</dt><dd>{c.angle}</dd>
@@ -69,9 +91,12 @@ export async function analyser(institution: Institution, consigne = '', donnees?
   const r = await rep.json().catch(() => ({}));
   if (!rep.ok) throw new Error(r.erreur ?? `Erreur ${rep.status}`);
   const c = r.conseil as Conseil;
-  // Chaque conseil est gardé : historique sur la fiche et dans l'onglet Cibles.
+  // Chaque conseil est gardé : historique sur la fiche et dans l'onglet Cibles ; sa note devient la note d'intérêt de la fiche.
+  const interet = versInteret(c.scores, c.raisonScore);
+  if (interet) await db.institutions.update(id, { interet });
   return db.analyses.add({
     institutionId: id, date: maintenant(), consigne: consigne.trim(), par: utilisateurMemorise()?.identifiant ?? '',
+    score: interet?.score, scores: interet?.parPiece, raisonScore: c.raisonScore ?? '',
     piece: c.piece, pourquoi: c.pourquoi, angle: c.angle, cible: c.cible, moment: c.moment, financements: c.financements ?? [],
     prochaineEtape: c.prochaineEtape, objetMail: c.objetMail, mail: c.mail, aVerifier: c.aVerifier ?? [],
   });
@@ -125,7 +150,7 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
         <div className="actions" style={{ marginTop: '.6rem' }}>
           <span className="discret" style={{ alignSelf: 'center' }}>{historique.length} conseils :</span>
           <select style={{ width: 'auto' }} value={affichee?.id} onChange={(e) => setChoisie(Number(e.target.value))}>
-            {historique.map((a) => <option key={a.id} value={a.id}>{dateHeure(a.date)} · {a.piece}{a.consigne && ` · « ${a.consigne.slice(0, 40)} »`}</option>)}
+            {historique.map((a) => <option key={a.id} value={a.id}>{dateHeure(a.date)} · {a.score != null ? `${a.score}/100 · ` : ''}{a.piece}{a.consigne && ` · « ${a.consigne.slice(0, 40)} »`}</option>)}
           </select>
         </div>
       )}

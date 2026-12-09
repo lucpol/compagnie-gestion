@@ -371,3 +371,17 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .bascule-vue button { border-radius: 0; }
 .bascule-vue button:first-child { border-radius: var(--rayon-champ) 0 0 var(--rayon-champ); }
 .bascule-vue button:last-child { border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0; margin-left: -1px; }
+
+/* Note d'intérêt (0-100) */
+.note-interet { display: inline-flex; align-items: baseline; gap: 1px; padding: .1rem .5rem; border-radius: 99px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.note-interet small { font-weight: 400; font-size: .7em; opacity: .8; }
+.note-interet.grand { font-size: 1.25rem; padding: .2rem .7rem; }
+.note-interet.forte { background: #2f6b3a; color: #fff; }
+.note-interet.moyenne { background: #f4c32e; color: #16222c; }
+.note-interet.faible { background: #eceae4; color: #51606c; }
+@media (prefers-color-scheme: dark) { .note-interet.faible { background: #2c3237; color: #c9d3da; } }
+.notes-pieces { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .2rem 0 .5rem; font-size: .92rem; }
+.classement-interet { margin-top: .6rem; padding: .6rem .8rem; border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--surface); text-align: left; }
+.classement-interet ol.liste { padding-left: 0; }
+.liste li:has(.classement-interet) { flex-wrap: wrap; }
+.liste li:has(.classement-interet) > .actions { flex-basis: 100%; }
