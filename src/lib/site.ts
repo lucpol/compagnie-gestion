@@ -435,7 +435,7 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .credit-une { position: absolute; right: .8rem; bottom: .5rem; font-size: .75rem; color: #ffffffb0; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; }
 .carte-piece { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--ligne); text-decoration: none; color: var(--texte); overflow: hidden; }
-.carte-piece img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.carte-piece img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 18%; width: 100%; }
 .carte-piece .titre-affiche { background: var(--d); color: var(--t); border-bottom: 5px solid var(--a); padding: .7rem 1.2rem .5rem; }
 .carte-piece .corps { padding: 1rem 1.2rem 1.2rem; display: grid; gap: .5rem; }
 .carte-piece .infos { color: var(--doux); font-size: .92rem; }
@@ -457,7 +457,7 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .video small { font-weight: 400; opacity: .8; font-size: .8rem; }
 .extraits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
 .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
-.galerie figure { margin: 0; } .galerie img { aspect-ratio: 3 / 4; object-fit: cover; width: 100%; }
+.galerie figure { margin: 0; } .galerie img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 25%; width: 100%; }
 figcaption { font-size: .78rem; color: var(--doux); padding-top: .2rem; }
 .presse { background: var(--p); color: #fff; padding: 2rem 0; }
 .presse h2 { color: #fff; margin-top: 0; }
