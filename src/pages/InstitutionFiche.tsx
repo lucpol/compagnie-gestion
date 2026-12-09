@@ -179,6 +179,7 @@ export default function InstitutionFiche() {
           <div className="carte">
             <div className="entete"><h2 style={{ margin: 0 }}>Historique des échanges</h2>
               <div className="actions">
+                <Link className="bouton petit" to={`/ventes/nouvelle?institution=${num}`}>+ Piste de vente</Link>
                 <Link className="bouton petit" to={`/agenda/nouveau?institution=${num}`}>+ Date</Link>
                 <Link className="bouton petit" to={`/echanges/nouveau?institution=${num}`}>+ Échange</Link>
               </div></div>

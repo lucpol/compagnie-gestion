@@ -374,6 +374,52 @@ export interface Analyse {
   prochaineEtape: string; objetMail: string; mail: string; aVerifier: string[];
 }
 
+// ---------- Ventes : suivi des pistes de diffusion ----------
+
+/** Étapes d'une piste de vente et chance de signer associée (plan de diffusion 2027-28). */
+export const ETAPES_PISTE = [
+  { etape: 'Repérée', chance: 0 },
+  { etape: 'Contactée', chance: 0.05 },
+  { etape: 'Intéressée', chance: 0.15 },
+  { etape: 'Option posée', chance: 0.5 },
+  { etape: 'Devis envoyé', chance: 0.7 },
+  { etape: 'Contrat signé', chance: 1 },
+  { etape: 'Jouée', chance: 1 },
+  { etape: 'Perdue ou en veille', chance: 0 },
+] as const;
+export type EtapePiste = (typeof ETAPES_PISTE)[number]['etape'];
+export const MARCHES = ['Scènes, villes, festivals', 'Collèges, lycées, départements', 'Handicap et travail social', 'Entreprises'] as const;
+export const FORMULES = [
+  'Représentation en salle', 'Série de représentations', 'Formule établissement', 'Entreprise (représentation + débat)',
+  'Théâtre-forum', 'Atelier seul', 'Autre',
+] as const;
+
+/** Une chance de vendre une pièce à une institution, pour une période. */
+export interface Piste {
+  id?: number;
+  institutionId?: number;
+  contactId?: number;
+  pieceId?: number;
+  marche: (typeof MARCHES)[number];
+  formule: (typeof FORMULES)[number];
+  nbDates: number;
+  /** Montant total espéré (cessions), en euros. */
+  montant: number | '';
+  /** Mois où les dates seraient jouées, « AAAA-MM ». */
+  moisVise: string;
+  etape: EtapePiste;
+  prochaineAction: string;
+  prochaineActionLe: string;
+  /** Date limite de l'option posée. */
+  echeanceOption: string;
+  /** Rempli automatiquement au passage à « Contrat signé ». */
+  signeeLe: string;
+  raisonPerte: string;
+  notes: string;
+  creeLe: string;
+  modifieLe: string;
+}
+
 // ---------- Phase 3 : administration et argent ----------
 
 export type TypeFacture = 'devis' | 'facture' | 'avoir';
@@ -581,6 +627,7 @@ export class BaseCompagnie extends Dexie {
   membres!: Table<Membre, number>;
   reunions!: Table<Reunion, number>;
   obligations!: Table<Obligation, number>;
+  pistes!: Table<Piste, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -606,7 +653,7 @@ export class BaseCompagnie extends Dexie {
     this.version(5).stores({ factures: '++id, type, numero, date, statut, institutionId, projetId' });
     this.version(6).stores({ analyses: '++id, institutionId, date' });
     this.version(7).stores({ demandes: '++id, date, statut' });
-    // version 8 : table « pistes » (onglet Ventes, autre branche)
+    this.version(8).stores({ pistes: '++id, institutionId, pieceId, etape, moisVise, prochaineActionLe' });
     this.version(9).stores({
       operations: '++id, date, sens, emetteurId, projetId',
       membres: '++id, nom',
@@ -619,7 +666,7 @@ export class BaseCompagnie extends Dexie {
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'operations', 'membres', 'reunions', 'obligations',
+  'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'pistes', 'operations', 'membres', 'reunions', 'obligations',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 
@@ -731,5 +778,13 @@ export function nouvelleFacture(p: Partial<Facture> = {}): Facture {
   return {
     type: 'facture', numero: '', date: aujourdhui(), echeance: '', client: '', sirenClient: '', objet: '', lignes: [],
     statut: 'Brouillon', payeeLe: '', modePaiement: 'Virement', notes: '', creeLe: maintenant(), ...p,
+  };
+}
+
+export function nouvellePiste(p: Partial<Piste> = {}): Piste {
+  const t = maintenant();
+  return {
+    marche: 'Scènes, villes, festivals', formule: 'Représentation en salle', nbDates: 1, montant: '', moisVise: '', etape: 'Repérée',
+    prochaineAction: '', prochaineActionLe: '', echeanceOption: '', signeeLe: '', raisonPerte: '', notes: '', creeLe: t, modifieLe: t, ...p,
   };
 }

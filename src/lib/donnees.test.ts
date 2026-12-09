@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BaseCompagnie, nouvelleInstitution } from '../db';
+import { ANCIENS_MODELES } from './modelesAnciens';
+import { MODELES_PAR_DEFAUT } from './courrier';
 import { exporterTout, initialiser, institutionsDepuisCsv, lireCsv, restaurer, versCsv } from './donnees';
 
 describe('CSV', () => {
@@ -57,5 +59,17 @@ describe('identifiants', () => {
     const { nouvelId } = await import('../db');
     const ids = Array.from({ length: 20000 }, () => nouvelId());
     expect(new Set(ids).size).toBe(20000);
+  });
+
+  it('met à jour la vague 1 restée intacte, sans toucher un modèle retouché', async () => {
+    const base = new BaseCompagnie('test-maj-modeles');
+    const v1 = ANCIENS_MODELES.find((m) => m.id === 20)!;
+    const lycee = ANCIENS_MODELES.find((m) => m.id === 22)!;
+    await base.modeles.bulkPut([v1, { ...lycee, corps: lycee.corps + ' retouché' }]);
+    await base.reglages.put({ cle: 'modelesInstalles', valeur: MODELES_PAR_DEFAUT.map((m) => m.id!).filter((id) => id !== 26) });
+    await initialiser(base);
+    expect((await base.modeles.get(20))!.titre).toContain('services éducation et collèges');
+    expect((await base.modeles.get(22))!.categorie).toBe('Démarchage · vague 1');
+    expect(await base.modeles.get(26)).toBeTruthy();
   });
 });
