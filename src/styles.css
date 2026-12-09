@@ -158,3 +158,25 @@ input.retard { color: var(--alerte); }
   .nav a.seul-ordi { display: none; }
   .nav a.seul-mobile { display: flex; }
 }
+
+/* Carte des institutions */
+.carte-france { position: relative; }
+.carte-france svg { width: 100%; max-height: 70vh; display: block; margin: 0 auto; }
+.info-carte { min-height: 1.4em; margin-bottom: .4rem; }
+.dep { fill: var(--accent); stroke: #b9aea2; stroke-width: 1; cursor: pointer; transition: fill-opacity .15s; }
+.dep:hover { stroke: var(--accent); stroke-width: 2; }
+.dep.choisi { stroke: var(--accent); stroke-width: 3; fill-opacity: .35 !important; }
+.point-inst { cursor: pointer; stroke: #fff; stroke-width: 2; fill: #555; }
+.point-inst.s-contacte { fill: #2c4f86; }
+.point-inst.s-en-discussion { fill: #d49300; }
+.point-inst.s-interesse, .point-inst.s-programme { fill: var(--ok); }
+.point-inst.s-refuse { fill: var(--alerte); }
+.point-inst.s-en-sommeil { fill: #b5aca3; }
+.point-inst:hover { stroke: var(--encre); }
+.onglets { display: inline-flex; border: 1px solid var(--ligne); border-radius: 8px; overflow: hidden; }
+.onglets button { border: 0; border-radius: 0; }
+.onglets button.actif { background: var(--accent); color: #fff; }
+.barre-selection { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; background: var(--accent-doux); border: 1px solid var(--accent); border-radius: 8px; padding: .5rem .8rem; margin-bottom: 1rem; }
+.liste li input[type='checkbox'] { width: auto; flex: 0 0 auto; transform: scale(1.2); }
+.liste div.ligne { flex: 1; min-width: 0; }
+@media (max-width: 760px) { .point-inst { r: 14px; stroke-width: 3; } .dep { stroke-width: 1.5; } }

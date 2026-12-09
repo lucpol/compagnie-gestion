@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, TYPES_INSTITUTION, formatDate, maintenant, nomContact, nouvelleInstitution, type Institution, type Statut } from '../db';
 import { BadgeStatut, Champ, DateRelance, Vide } from '../components/ui';
+import { aLocaliser, localiser } from '../lib/carte';
 
 export default function InstitutionFiche() {
   const { id } = useParams();
@@ -34,7 +35,9 @@ export default function InstitutionFiche() {
 
   const enregistrer = async () => {
     if (!f.nom.trim()) { alert('Le nom est obligatoire.'); return; }
-    const donnees = { ...f, nom: f.nom.trim(), tags: tags.split(',').map((t) => t.trim()).filter(Boolean), modifieLe: maintenant() };
+    let donnees = { ...f, nom: f.nom.trim(), tags: tags.split(',').map((t) => t.trim()).filter(Boolean), modifieLe: maintenant() };
+    // Place l'institution sur la carte si sa ville ou son adresse a changé (sans bloquer hors connexion).
+    if (aLocaliser(donnees)) donnees = await localiser(donnees);
     const nid = await db.institutions.put(donnees);
     setModifie(false);
     if (nouvelle) navigate(`/institutions/${nid}`, { replace: true });
@@ -79,6 +82,7 @@ export default function InstitutionFiche() {
           </Champ>
           <Champ label="Ville"><input value={f.ville} onChange={(e) => set('ville', e.target.value)} /></Champ>
           <Champ label="Département"><input value={f.departement} onChange={(e) => set('departement', e.target.value)} /></Champ>
+          <Champ label="N° de département (carte)"><input value={f.codeDepartement ?? ''} placeholder="rempli d'après la ville" onChange={(e) => set('codeDepartement', e.target.value.trim().toUpperCase() || undefined)} /></Champ>
           <Champ label="Région"><input value={f.region} onChange={(e) => set('region', e.target.value)} /></Champ>
           <Champ label="Téléphone"><input type="tel" value={f.telephone} onChange={(e) => set('telephone', e.target.value)} /></Champ>
           <Champ label="E-mail général"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Champ>

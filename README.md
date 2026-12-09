@@ -29,6 +29,18 @@ Application web installable sur téléphone et ordinateur (PWA), qui fonctionne 
   rappel sur l'accueil quelques semaines avant.
 - L'accueil montre les dossiers à déposer bientôt et tout ce qui arrive dans les deux semaines.
 
+## Carte et envois groupés
+
+- **Carte** (Institutions → Carte) : la France métropolitaine par départements, teintée selon le nombre
+  d'institutions, avec un point par institution (couleur = statut). Un clic sur un département affiche ses
+  institutions. Les institutions sont localisées automatiquement d'après leur adresse ou leur ville
+  (Base Adresse Nationale, api-adresse.data.gouv.fr). Tracés : france-geojson (IGN / INSEE, Licence Ouverte),
+  régénérables avec `node scripts/carte-departements.mjs departements.geojson`.
+- **Envoi groupé** : cocher des institutions ou des contacts, puis écrire un message (modèle et variables). Deux modes :
+  même message pour tous en copie cachée (par lots de 40), ou un e-mail personnalisé par destinataire. Les sélections
+  peuvent être enregistrées comme **listes de diffusion**. « Noter l'envoi » ajoute l'échange à l'historique de chacun,
+  programme la relance et passe les institutions « À contacter » en « Contacté ».
+
 ## Comptes et données
 
 - Deux comptes administrateurs : `benjaminoppert` et `lucpol`. Mot de passe provisoire `1234`, à remplacer
