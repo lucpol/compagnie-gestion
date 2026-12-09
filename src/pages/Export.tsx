@@ -5,7 +5,8 @@ import { Vide, useInstitutions } from '../components/ui';
 import { cibles, type Critere } from '../lib/cibles';
 import { telecharger } from '../lib/donnees';
 import { sansAccents } from '../lib/filtres';
-import { assembler, versCsvCibles, versCsvContacts, versHtmlImprimable, versJson, versMarkdown, versVcard, type CibleComplete } from '../lib/export';
+import { TYPE_XLSX } from '../lib/xlsx';
+import { assembler, classeurCibles, classeurContacts, versHtmlImprimable, versJson, versMarkdown, versVcard, type CibleComplete } from '../lib/export';
 
 const CRITERES: { cle: Critere; libelle: string }[] = [
   { cle: 'ajoutee', libelle: 'Ajoutées à la main' },
@@ -15,10 +16,10 @@ const CRITERES: { cle: Critere; libelle: string }[] = [
 ];
 
 const FORMATS: { cle: string; titre: string; detail: string; faire: (l: CibleComplete[]) => void }[] = [
-  { cle: 'xlsx', titre: 'Tableur (Excel, LibreOffice)', detail: 'Une ligne par cible : coordonnées, statut, note d\'intérêt par pièce, listes, contacts, prochaine étape. Fichier .csv.',
-    faire: (l) => telecharger(`cibles-${aujourdhui()}.csv`, versCsvCibles(l), 'text/csv;charset=utf-8') },
-  { cle: 'contacts', titre: 'Contacts des cibles (tableur)', detail: 'Une ligne par personne, avec son institution et la note : prêt pour un publipostage. Fichier .csv.',
-    faire: (l) => telecharger(`contacts-cibles-${aujourdhui()}.csv`, versCsvContacts(l), 'text/csv;charset=utf-8') },
+  { cle: 'xlsx', titre: 'Classeur Excel', detail: 'Quatre feuilles : Cibles (une ligne par cible : coordonnées, statut, note par pièce, listes, prochaine étape), Contacts, Échanges et Approches. Fichier .xlsx.',
+    faire: (l) => telecharger(`cibles-${aujourdhui()}.xlsx`, classeurCibles(l), TYPE_XLSX) },
+  { cle: 'contacts', titre: 'Contacts des cibles (Excel)', detail: 'Une ligne par personne, avec son institution et la note : prêt pour un publipostage. Fichier .xlsx.',
+    faire: (l) => telecharger(`contacts-cibles-${aujourdhui()}.xlsx`, classeurContacts(l), TYPE_XLSX) },
   { cle: 'vcf', titre: 'Carnet d\'adresses (vCard)', detail: 'Les contacts des cibles, à importer dans Gmail, Outlook ou un téléphone. Fichier .vcf.',
     faire: (l) => telecharger(`contacts-cibles-${aujourdhui()}.vcf`, versVcard(l), 'text/vcard;charset=utf-8') },
   { cle: 'pdf', titre: 'Fiches imprimables (PDF)', detail: 'Une fiche lisible par cible. S\'ouvre dans un nouvel onglet : choisir « Enregistrer en PDF » dans la fenêtre d\'impression.',

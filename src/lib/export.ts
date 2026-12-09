@@ -1,6 +1,6 @@
 import type { Contact, Courrier, Echange } from '../db';
 import type { Cible } from './cibles';
-import { versCsv } from './donnees';
+import { versXlsx, type Feuille } from './xlsx';
 
 /** Une cible et tout ce qui la concerne, prête à exporter. */
 export interface CibleComplete {
@@ -39,44 +39,70 @@ export function versJson(liste: CibleComplete[]): string {
   }, null, 2);
 }
 
-/** Tableur (Excel, LibreOffice) : une ligne par cible. */
-export function versCsvCibles(liste: CibleComplete[]): string {
-  const lignes = liste.map(({ cible: c, contacts }) => {
-    const i = c.institution;
-    const a = c.analyses[0];
-    return {
-      nom: i.nom, type: i.type, adresse: i.adresse, ville: i.ville, departement: i.codeDepartement ?? i.departement, region: i.region,
-      email: i.email, telephone: i.telephone, site: i.siteWeb, statut: i.statut, priorite: i.priorite, etiquettes: i.tags,
-      note: i.interet?.score ?? '', pieceConseillee: i.interet?.piece ?? a?.piece ?? '', notesParPiece: noteParPiece(c), raisonNote: i.interet?.raison ?? '',
-      raisons: raisons(c), listes: c.listes.map((l) => l.nom), dernierEchange: c.dernierEchange?.date ?? '', relance: c.relance ?? '',
-      contacts: contacts.map((k) => [nomContact(k), k.fonction, k.email].filter(Boolean).join(' – ')).join(' | '),
-      prochaineEtape: a?.prochaineEtape ?? '', angle: a?.angle ?? '', notes: i.notes,
-    };
-  });
-  return versCsv(lignes, [
-    { cle: 'nom', titre: 'Nom' }, { cle: 'type', titre: 'Type' }, { cle: 'adresse', titre: 'Adresse' }, { cle: 'ville', titre: 'Ville' },
-    { cle: 'departement', titre: 'Département' }, { cle: 'region', titre: 'Région' }, { cle: 'email', titre: 'E-mail' },
-    { cle: 'telephone', titre: 'Téléphone' }, { cle: 'site', titre: 'Site web' }, { cle: 'statut', titre: 'Statut' },
-    { cle: 'priorite', titre: 'Priorité' }, { cle: 'etiquettes', titre: 'Étiquettes' }, { cle: 'note', titre: 'Note d\'intérêt' },
-    { cle: 'pieceConseillee', titre: 'Pièce conseillée' }, { cle: 'notesParPiece', titre: 'Notes par pièce' }, { cle: 'raisonNote', titre: 'Raison de la note' },
-    { cle: 'raisons', titre: 'Pourquoi ciblée' }, { cle: 'listes', titre: 'Listes' }, { cle: 'dernierEchange', titre: 'Dernier échange' },
-    { cle: 'relance', titre: 'Relance prévue' }, { cle: 'contacts', titre: 'Contacts' }, { cle: 'prochaineEtape', titre: 'Prochaine étape' },
-    { cle: 'angle', titre: 'Angle d\'approche' }, { cle: 'notes', titre: 'Notes' },
-  ]);
+/** Feuille « Cibles » : une ligne par cible. */
+export function feuilleCibles(liste: CibleComplete[]): Feuille {
+  return {
+    nom: 'Cibles',
+    colonnes: [
+      { titre: 'Nom', largeur: 32 }, { titre: 'Type', largeur: 22 }, { titre: 'Adresse', largeur: 26 }, { titre: 'Ville' }, { titre: 'Département', largeur: 12 },
+      { titre: 'Région' }, { titre: 'E-mail', largeur: 28 }, { titre: 'Téléphone', largeur: 15 }, { titre: 'Site web', largeur: 26 }, { titre: 'Statut', largeur: 14 },
+      { titre: 'Priorité', largeur: 9 }, { titre: 'Étiquettes' }, { titre: 'Note d\'intérêt', largeur: 12 }, { titre: 'Pièce conseillée', largeur: 24 },
+      { titre: 'Notes par pièce', largeur: 30 }, { titre: 'Raison de la note', largeur: 50 }, { titre: 'Pourquoi ciblée', largeur: 22 }, { titre: 'Listes', largeur: 30 },
+      { titre: 'Dernier échange', largeur: 14 }, { titre: 'Relance prévue', largeur: 14 }, { titre: 'Contacts', largeur: 40 }, { titre: 'Prochaine étape', largeur: 40 },
+      { titre: 'Angle d\'approche', largeur: 50 }, { titre: 'Notes', largeur: 40 },
+    ],
+    lignes: liste.map(({ cible: c, contacts }) => {
+      const i = c.institution;
+      const a = c.analyses[0];
+      return [
+        i.nom, i.type, i.adresse, i.ville, i.codeDepartement ?? i.departement, i.region, i.email, i.telephone, i.siteWeb, i.statut, i.priorite, i.tags.join(', '),
+        i.interet?.score, i.interet?.piece ?? a?.piece, noteParPiece(c), i.interet?.raison, raisons(c).join(', '), c.listes.map((l) => l.nom).join(', '),
+        c.dernierEchange?.date, c.relance, contacts.map((k) => [nomContact(k), k.fonction, k.email].filter(Boolean).join(' – ')).join('\n'),
+        a?.prochaineEtape, a?.angle, i.notes,
+      ];
+    }),
+  };
 }
 
-/** Tableur : une ligne par contact des cibles (pour un publipostage). */
-export function versCsvContacts(liste: CibleComplete[]): string {
-  const lignes = liste.flatMap(({ cible: c, contacts }) => contacts.map((k) => ({
-    civilite: k.civilite, prenom: k.prenom, nom: k.nom, fonction: k.fonction, email: k.email, telephone: k.telephone,
-    institution: c.institution.nom, ville: c.institution.ville, note: c.institution.interet?.score ?? '', piece: c.institution.interet?.piece ?? '',
-  })));
-  return versCsv(lignes, [
-    { cle: 'civilite', titre: 'Civilité' }, { cle: 'prenom', titre: 'Prénom' }, { cle: 'nom', titre: 'Nom' }, { cle: 'fonction', titre: 'Fonction' },
-    { cle: 'email', titre: 'E-mail' }, { cle: 'telephone', titre: 'Téléphone' }, { cle: 'institution', titre: 'Institution' },
-    { cle: 'ville', titre: 'Ville' }, { cle: 'note', titre: 'Note d\'intérêt' }, { cle: 'piece', titre: 'Pièce conseillée' },
-  ]);
+/** Feuille « Contacts » : une ligne par personne (pour un publipostage). */
+export function feuilleContacts(liste: CibleComplete[]): Feuille {
+  return {
+    nom: 'Contacts',
+    colonnes: [
+      { titre: 'Civilité', largeur: 9 }, { titre: 'Prénom' }, { titre: 'Nom' }, { titre: 'Fonction', largeur: 26 }, { titre: 'E-mail', largeur: 30 },
+      { titre: 'Téléphone', largeur: 15 }, { titre: 'Institution', largeur: 32 }, { titre: 'Ville' }, { titre: 'Note d\'intérêt', largeur: 12 }, { titre: 'Pièce conseillée', largeur: 24 },
+    ],
+    lignes: liste.flatMap(({ cible: c, contacts }) => contacts.map((k) => [
+      k.civilite, k.prenom, k.nom, k.fonction, k.email, k.telephone, c.institution.nom, c.institution.ville, c.institution.interet?.score, c.institution.interet?.piece,
+    ])),
+  };
 }
+
+function feuilleEchanges(liste: CibleComplete[]): Feuille {
+  return {
+    nom: 'Échanges',
+    colonnes: [{ titre: 'Institution', largeur: 32 }, { titre: 'Date', largeur: 12 }, { titre: 'Sens', largeur: 9 }, { titre: 'Canal', largeur: 12 }, { titre: 'Objet', largeur: 30 },
+      { titre: 'Résumé', largeur: 50 }, { titre: 'Prochaine action', largeur: 30 }, { titre: 'Relance', largeur: 12 }],
+    lignes: liste.flatMap(({ cible: c, echanges }) => echanges.map((e) => [c.institution.nom, e.date, e.sens, e.canal, e.objet, e.resume, e.prochaineAction, e.relanceFaite ? '' : e.relanceLe])),
+  };
+}
+
+function feuilleApproches(liste: CibleComplete[]): Feuille {
+  return {
+    nom: 'Approches',
+    colonnes: [{ titre: 'Institution', largeur: 32 }, { titre: 'Date', largeur: 12 }, { titre: 'Note', largeur: 8 }, { titre: 'Pièce', largeur: 24 }, { titre: 'Pourquoi', largeur: 50 },
+      { titre: 'Angle', largeur: 50 }, { titre: 'Qui contacter', largeur: 30 }, { titre: 'Quand', largeur: 24 }, { titre: 'Financements', largeur: 30 },
+      { titre: 'Prochaine étape', largeur: 40 }, { titre: 'Objet du mail', largeur: 30 }, { titre: 'Mail', largeur: 60 }, { titre: 'À vérifier', largeur: 40 }, { titre: 'Circonstance', largeur: 30 }],
+    lignes: liste.flatMap(({ cible: c }) => c.analyses.map((a) => [
+      c.institution.nom, a.date.slice(0, 10), a.score, a.piece, a.pourquoi, a.angle, a.cible, a.moment, a.financements.join(', '), a.prochaineEtape, a.objetMail, a.mail, a.aVerifier.join('\n'), a.consigne,
+    ])),
+  };
+}
+
+/** Classeur Excel complet : feuilles Cibles, Contacts, Échanges, Approches. */
+export const classeurCibles = (liste: CibleComplete[]) => versXlsx([feuilleCibles(liste), feuilleContacts(liste), feuilleEchanges(liste), feuilleApproches(liste)]);
+/** Classeur Excel des seuls contacts. */
+export const classeurContacts = (liste: CibleComplete[]) => versXlsx([feuilleContacts(liste)]);
 
 const vc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
 

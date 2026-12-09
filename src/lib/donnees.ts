@@ -50,7 +50,7 @@ export async function restaurer(s: Sauvegarde, base: BaseCompagnie = db) {
   });
 }
 
-export function telecharger(nomFichier: string, contenu: string, type = 'application/json') {
+export function telecharger(nomFichier: string, contenu: BlobPart, type = 'application/json') {
   const url = URL.createObjectURL(new Blob([contenu], { type }));
   const a = document.createElement('a');
   a.href = url;
