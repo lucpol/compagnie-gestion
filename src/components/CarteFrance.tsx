@@ -7,7 +7,8 @@ import type { Institution } from '../db';
 const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]+/g, '-');
 
 /**
- * Carte de France métropolitaine par départements : teinte selon le nombre d'institutions,
+ * Carte de France métropolitaine par départements : une couleur par département (jamais la même que ses voisins),
+ * plus soutenue là où il y a des institutions,
  * un point par institution localisée (couleur = statut). Un clic sur un département le sélectionne.
  */
 export default function CarteFrance({ institutions, selection, onSelection }: {
@@ -22,7 +23,6 @@ export default function CarteFrance({ institutions, selection, onSelection }: {
     for (const i of institutions) if (i.codeDepartement) m.set(i.codeDepartement, (m.get(i.codeDepartement) ?? 0) + 1);
     return m;
   }, [institutions]);
-  const max = Math.max(1, ...parDep.values());
   const points = institutions.filter((i) => i.lat != null && i.lon != null && i.lat > 41 && i.lat < 51.5 && i.lon > -5.5 && i.lon < 10);
   const nomSel = DEPARTEMENTS.find((d) => d.code === selection)?.nom;
 
@@ -36,8 +36,7 @@ export default function CarteFrance({ institutions, selection, onSelection }: {
           const n = parDep.get(d.code) ?? 0;
           return (
             <path key={d.code} d={d.d} data-code={d.code}
-              className={`dep${d.code === selection ? ' choisi' : ''}`}
-              style={{ fillOpacity: n ? 0.15 + (0.6 * n) / max : 0 }}
+              className={`dep c${d.c}${n ? ' occupe' : ''}${d.code === selection ? ' choisi' : ''}`}
               onClick={() => onSelection(d.code === selection ? '' : d.code)}
               onMouseEnter={() => setSurvol({ texte: `${d.nom} (${d.code}) : ${n} institution(s)` })}
               onMouseLeave={() => setSurvol(null)}>

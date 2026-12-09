@@ -163,10 +163,12 @@ input.retard { color: var(--alerte); }
 .carte-france { position: relative; }
 .carte-france svg { width: 100%; max-height: 70vh; display: block; margin: 0 auto; }
 .info-carte { min-height: 1.4em; margin-bottom: .4rem; }
-.dep { fill: var(--accent); stroke: #b9aea2; stroke-width: 1; cursor: pointer; transition: fill-opacity .15s; }
-.dep:hover { stroke: var(--accent); stroke-width: 2; }
-.dep.choisi { stroke: var(--accent); stroke-width: 3; fill-opacity: .35 !important; }
-.point-inst { cursor: pointer; stroke: #fff; stroke-width: 2; fill: #555; }
+.dep { stroke: #fff; stroke-width: 1.5; cursor: pointer; fill-opacity: .45; transition: fill-opacity .15s; }
+.dep.c0 { fill: #e8a5a0; } .dep.c1 { fill: #9fc1e3; } .dep.c2 { fill: #a9d5a0; } .dep.c3 { fill: #f0cf86; } .dep.c4 { fill: #c7ade6; } .dep.c5 { fill: #92d4cd; }
+.dep.occupe { fill-opacity: .95; }
+.dep:hover { fill-opacity: 1; stroke: var(--encre); stroke-width: 2; }
+.dep.choisi { fill-opacity: 1; stroke: var(--accent); stroke-width: 4; }
+.point-inst { cursor: pointer; stroke: #fff; stroke-width: 2.5; fill: #555; }
 .point-inst.s-contacte { fill: #2c4f86; }
 .point-inst.s-en-discussion { fill: #d49300; }
 .point-inst.s-interesse, .point-inst.s-programme { fill: var(--ok); }
