@@ -10,9 +10,24 @@ const anneau = (r) => {
   const pts = r.map(pt).filter((p, i, a) => i === 0 || p[0] !== a[i - 1][0] || p[1] !== a[i - 1][1]);
   return 'M' + pts.map((p) => p.join(',')).join('L') + 'Z';
 };
+// Centre de l'étiquette : centroïde (pondéré par l'aire) du plus grand polygone du département.
+function centre(polys) {
+  let meilleur = null;
+  for (const p of polys) {
+    const r = p[0].map(([lon, lat]) => PROJ(lon, lat));
+    let a = 0, cx = 0, cy = 0;
+    for (let i = 0; i < r.length - 1; i++) {
+      const f = r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1];
+      a += f; cx += (r[i][0] + r[i + 1][0]) * f; cy += (r[i][1] + r[i + 1][1]) * f;
+    }
+    if (!meilleur || Math.abs(a) > Math.abs(meilleur.a)) meilleur = { a, x: cx / (3 * a), y: cy / (3 * a) };
+  }
+  return [Math.round(meilleur.x * 10) / 10, Math.round(meilleur.y * 10) / 10];
+}
 const deps = geo.features.map((f) => {
   const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-  return { code: f.properties.code, nom: f.properties.nom, d: polys.map((p) => p.map(anneau).join('')).join('') };
+  const [lx, ly] = centre(polys);
+  return { code: f.properties.code, nom: f.properties.nom, d: polys.map((p) => p.map(anneau).join('')).join(''), lx, ly };
 }).sort((a, b) => a.code.localeCompare(b.code));
 
 // Coloration : deux départements voisins (qui partagent un point de frontière) n'ont jamais la même couleur.
@@ -40,7 +55,7 @@ console.log('couleurs utilisées :', Math.max(...couleur.values()) + 1);
 writeFileSync('src/data/departements.ts',
   '// Fichier généré par scripts/carte-departements.mjs — ne pas modifier à la main.\n' +
   '// Source : france-geojson (IGN / INSEE, Licence Ouverte).\n' +
-  `export const DEPARTEMENTS: { code: string; nom: string; d: string; c: number }[] = ${JSON.stringify(deps)};\n`);
+  `export const DEPARTEMENTS: { code: string; nom: string; d: string; c: number; lx: number; ly: number }[] = ${JSON.stringify(deps)};\n`);
 writeFileSync('src/data/noms-departements.ts',
   '// Fichier généré par scripts/carte-departements.mjs — ne pas modifier à la main.\n' +
   `export const NOMS_DEPARTEMENTS: [string, string][] = ${JSON.stringify(deps.map((d) => [d.code, d.nom]))};\n`);
