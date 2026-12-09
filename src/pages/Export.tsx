@@ -6,7 +6,7 @@ import { cibles, type Critere } from '../lib/cibles';
 import { telecharger } from '../lib/donnees';
 import { sansAccents } from '../lib/filtres';
 import { TYPE_XLSX } from '../lib/xlsx';
-import { assembler, classeurCibles, classeurContacts, versHtmlImprimable, versJson, versMarkdown, versVcard, type CibleComplete } from '../lib/export';
+import { assembler, classeurCibles, classeurContacts, definitionPdf, versJson, versMarkdown, versVcard, type CibleComplete } from '../lib/export';
 
 const CRITERES: { cle: Critere; libelle: string }[] = [
   { cle: 'ajoutee', libelle: 'Ajoutées à la main' },
@@ -15,15 +15,19 @@ const CRITERES: { cle: Critere; libelle: string }[] = [
   { cle: 'analysee', libelle: 'Avec un conseil d\'approche' },
 ];
 
-const FORMATS: { cle: string; titre: string; detail: string; faire: (l: CibleComplete[]) => void }[] = [
+const FORMATS: { cle: string; titre: string; detail: string; faire: (l: CibleComplete[]) => void | Promise<void> }[] = [
   { cle: 'xlsx', titre: 'Classeur Excel', detail: 'Quatre feuilles : Cibles (une ligne par cible : coordonnées, statut, note par pièce, listes, prochaine étape), Contacts, Échanges et Approches. Fichier .xlsx.',
     faire: (l) => telecharger(`cibles-${aujourdhui()}.xlsx`, classeurCibles(l), TYPE_XLSX) },
   { cle: 'contacts', titre: 'Contacts des cibles (Excel)', detail: 'Une ligne par personne, avec son institution et la note : prêt pour un publipostage. Fichier .xlsx.',
     faire: (l) => telecharger(`contacts-cibles-${aujourdhui()}.xlsx`, classeurContacts(l), TYPE_XLSX) },
   { cle: 'vcf', titre: 'Carnet d\'adresses (vCard)', detail: 'Les contacts des cibles, à importer dans Gmail, Outlook ou un téléphone. Fichier .vcf.',
     faire: (l) => telecharger(`contacts-cibles-${aujourdhui()}.vcf`, versVcard(l), 'text/vcard;charset=utf-8') },
-  { cle: 'pdf', titre: 'Fiches imprimables (PDF)', detail: 'Une fiche lisible par cible. S\'ouvre dans un nouvel onglet : choisir « Enregistrer en PDF » dans la fenêtre d\'impression.',
-    faire: (l) => { const w = window.open(URL.createObjectURL(new Blob([versHtmlImprimable(l)], { type: 'text/html' })), '_blank'); if (!w) alert('Autorisez les fenêtres surgissantes pour ce site.'); } },
+  { cle: 'pdf', titre: 'Fiches (PDF)', detail: 'Une fiche lisible par cible : coordonnées, note d\'intérêt, contacts, échanges et dernière approche conseillée. Fichier .pdf.',
+    faire: async (l) => {
+      const [{ default: pdfMake }, { default: vfs }] = await Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts')]);
+      pdfMake.addVirtualFileSystem(vfs);
+      await pdfMake.createPdf(definitionPdf(l)).download(`cibles-${aujourdhui()}.pdf`);
+    } },
   { cle: 'md', titre: 'Texte (Markdown)', detail: 'Les mêmes fiches en texte simple : à relire, coller dans un mail ou donner à un assistant. Fichier .md.',
     faire: (l) => telecharger(`cibles-${aujourdhui()}.md`, versMarkdown(l), 'text/markdown;charset=utf-8') },
   { cle: 'json', titre: 'Données complètes (JSON)', detail: 'Tout : fiche, contacts, échanges, courriers, note d\'intérêt et historique des approches. Pour un autre logiciel ou une archive.',
@@ -60,8 +64,8 @@ export default function Export() {
     setAttente(f.cle);
     try {
       const contacts = await db.contacts.toArray();
-      f.faire(assembler(choisies, contacts, echanges, courriers));
-    } finally { setAttente(''); }
+      await f.faire(assembler(choisies, contacts, echanges, courriers));
+    } catch (x) { alert(`Export impossible : ${(x as Error).message}`); } finally { setAttente(''); }
   };
 
   return (

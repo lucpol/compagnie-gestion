@@ -1,5 +1,6 @@
 import type { Contact, Courrier, Echange } from '../db';
 import type { Cible } from './cibles';
+import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces';
 import { versXlsx, type Feuille } from './xlsx';
 
 /** Une cible et tout ce qui la concerne, prête à exporter. */
@@ -146,24 +147,44 @@ export function versMarkdown(liste: CibleComplete[]): string {
   return [`# Cibles (${liste.length}), exportées le ${new Date().toLocaleDateString('fr-FR')}`, '', ...blocs].join('\n\n');
 }
 
-const h = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-/** Page imprimable (Imprimer → Enregistrer en PDF) : une fiche par cible. */
-export function versHtmlImprimable(liste: CibleComplete[], titre = 'Cibles'): string {
-  const md = versMarkdown(liste).split('\n');
-  const corps = md.map((ligne) => {
-    let t = h(ligne).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/_(.+)_/g, '<em>$1</em>');
-    if (t.startsWith('# ')) return `<h1>${t.slice(2)}</h1>`;
-    if (t.startsWith('## ')) return `</section><section><h2>${t.slice(3)}</h2>`;
-    if (t.startsWith('- ')) return `<div class="puce">• ${t.slice(2)}</div>`;
-    return t ? `<p>${t}</p>` : '';
-  }).join('\n');
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${h(titre)}</title><style>
-@page { size: A4; margin: 16mm; }
-body { font-family: 'Alegreya Sans', 'Segoe UI', sans-serif; color: #16222c; font-size: 10.5pt; line-height: 1.4; }
-h1 { font-family: Alegreya, Georgia, serif; color: #2a546c; font-size: 18pt; }
-h2 { font-family: Alegreya, Georgia, serif; color: #2a546c; font-size: 13pt; margin: 0 0 4px; border-bottom: 1px solid #c8a96b; }
-section { break-inside: avoid; margin-bottom: 14px; }
-p { margin: 4px 0; } .puce { margin: 1px 0 1px 8px; }
-</style></head><body><section>${corps}</section><script>window.onload = () => window.print();</script></body></html>`;
+/** Document PDF (définition pdfmake) : une fiche par cible, aux couleurs de la charte. */
+export function definitionPdf(liste: CibleComplete[]): TDocumentDefinitions {
+  const NUIT = '#2a546c', LAITON = '#c8a96b', ARDOISE = '#56697e';
+  const puce = (libelle: string, texte?: string): Content | null => texte ? { text: [{ text: `${libelle} : `, bold: true }, texte], margin: [0, 1, 0, 1] } : null;
+  const fiches: Content[] = liste.map(({ cible: c, contacts, echanges }) => {
+    const i = c.institution;
+    const a = c.analyses[0];
+    const bloc: (Content | null)[] = [
+      { text: i.nom, style: 'h2' },
+      { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1, lineColor: LAITON }], margin: [0, 0, 0, 6] },
+      { text: [i.type, i.ville, i.codeDepartement && `(${i.codeDepartement})`].filter(Boolean).join(' · '), color: ARDOISE },
+      i.email || i.telephone ? { text: [i.email, i.telephone].filter(Boolean).join(' · '), color: ARDOISE } : null,
+      { text: `Statut : ${i.statut} · ciblée : ${raisons(c).join(', ')}`, margin: [0, 4, 0, 0] },
+      c.listes.length ? { text: `Listes : ${c.listes.map((x) => x.nom).join(', ')}` } : null,
+      i.interet ? { margin: [0, 6, 0, 0], text: [{ text: `Intérêt ${i.interet.score}/100`, bold: true, color: NUIT }, { text: `  (${noteParPiece(c)})`, color: ARDOISE }, `\n${i.interet.raison}`] } : null,
+      contacts.length ? { stack: [{ text: 'Contacts', style: 'h3' }, { ul: contacts.map((k) => [nomContact(k), k.fonction, k.email, k.telephone].filter(Boolean).join(' · ')) }] } : null,
+      echanges.length ? { stack: [{ text: 'Échanges', style: 'h3' }, { ul: echanges.slice(0, 10).map((e) => `${e.date} · ${e.sens} · ${e.canal} · ${e.objet || e.resume}`) }] } : null,
+      a ? { stack: [
+        { text: `Approche conseillée (${a.date.slice(0, 10)}) : « ${a.piece} »`, style: 'h3' },
+        { text: a.pourquoi, margin: [0, 0, 0, 4] },
+        puce('Angle', a.angle), puce('Qui contacter', a.cible), puce('Quand', a.moment), puce('Prochaine étape', a.prochaineEtape),
+        puce('Financements', a.financements.join(' · ')),
+      ].filter(Boolean) as Content[] } : null,
+      i.notes ? { text: `Notes : ${i.notes}`, italics: true, color: ARDOISE, margin: [0, 6, 0, 0] } : null,
+    ];
+    return { stack: bloc.filter(Boolean) as Content[], margin: [0, 0, 0, 18], unbreakable: false };
+  });
+  return {
+    pageSize: 'A4',
+    pageMargins: [40, 50, 40, 50],
+    info: { title: 'Cibles – Mauteurs' },
+    defaultStyle: { fontSize: 10, lineHeight: 1.2, color: '#16222c' },
+    styles: {
+      h1: { fontSize: 18, bold: true, color: NUIT, margin: [0, 0, 0, 14] },
+      h2: { fontSize: 13, bold: true, color: NUIT, margin: [0, 0, 0, 3] },
+      h3: { fontSize: 10.5, bold: true, color: NUIT, margin: [0, 8, 0, 3] },
+    },
+    footer: (page: number, total: number) => ({ text: `Mauteurs · Cibles · ${page} / ${total}`, alignment: 'center', fontSize: 8, color: ARDOISE }),
+    content: [{ text: `Cibles (${liste.length}), exportées le ${new Date().toLocaleDateString('fr-FR')}`, style: 'h1' }, ...fiches],
+  };
 }
