@@ -85,6 +85,8 @@ export default function PieceFiche() {
           <Champ label="Prix de cession indicatif (espace pro)" large><input value={f.prixIndicatif ?? ''} placeholder="À partir de … € HT, une représentation ; tarif dégressif à partir de deux" onChange={(e) => set('prixIndicatif', e.target.value)} /></Champ>
           <Champ label="Autour du spectacle (ateliers, rencontres)" large><textarea rows={3} value={f.ateliers ?? ''} onChange={(e) => set('ateliers', e.target.value)} /></Champ>
           <Champ label="Soutiens et partenaires" large><textarea rows={2} value={f.soutiens ?? ''} onChange={(e) => set('soutiens', e.target.value)} /></Champ>
+          <Champ label="Pour qui (à qui s'adresse la pièce)" large><textarea rows={2} value={f.pourQui ?? ''} onChange={(e) => set('pourQui', e.target.value)} /></Champ>
+          <Champ label="Pourquoi la programmer (espace pro, un argument par ligne : titre | texte)" large><textarea rows={3} value={f.argumentsPro ?? ''} placeholder="Une pièce éprouvée | 20 représentations au Off d'Avignon 2025" onChange={(e) => set('argumentsPro', e.target.value)} /></Champ>
         </div>
         <div className="actions">
           <button className="principal" onClick={enregistrer}>Enregistrer</button>

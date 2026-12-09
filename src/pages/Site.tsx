@@ -92,8 +92,10 @@ export default function Site() {
       <div className="carte">
         <h2 style={{ marginTop: 0 }}>Textes du site</h2>
         <div className="formulaire">
+          <Champ label="Surtitre de la page d'accueil (catégorie et publics)" large><input value={reglages.surtitre ?? ''} onChange={(e) => set('surtitre', e.target.value)} /></Champ>
           <Champ label="Accroche de la page d'accueil" large><input value={reglages.accroche} onChange={(e) => set('accroche', e.target.value)} /></Champ>
           <Champ label="Introduction de la page d'accueil" large><textarea rows={3} value={reglages.introduction} onChange={(e) => set('introduction', e.target.value)} /></Champ>
+          <Champ label="Un chemin par public (un par ligne : titre | texte | page | libellé du lien)" large><textarea rows={5} value={reglages.publics ?? ''} onChange={(e) => set('publics', e.target.value)} /></Champ>
           <Champ label="Photo de l'accueil (fichier ou lien | crédit)" large><input value={reglages.photoAccueil} onChange={(e) => set('photoAccueil', e.target.value)} /></Champ>
           <Champ label="Présentation de la compagnie (vide : celle de la charte)" large><textarea rows={5} value={reglages.presentation} onChange={(e) => set('presentation', e.target.value)} /></Champ>
           <Champ label="L'auteur" large><textarea rows={4} value={reglages.auteur} onChange={(e) => set('auteur', e.target.value)} /></Champ>
