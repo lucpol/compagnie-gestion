@@ -50,7 +50,7 @@ function CarteCible({ c }: { c: Cible }) {
         </div>
       )}
       <div className="actions">
-        <button className="petit principal" onClick={lancer} disabled={attente}>{attente ? 'Réflexion…' : a ? 'Proposer une autre approche' : 'Proposer une approche'}</button>
+        <button className="petit principal" onClick={lancer} disabled={attente}>{attente ? 'Réflexion…' : 'Proposer une approche'}</button>
         {a && <button className="petit" onClick={() => setVoir(!voir)}>{voir ? 'Masquer le conseil' : 'Voir le conseil'}</button>}
         <Link className="bouton petit" to={`/institutions/${i.id}`}>Ouvrir la fiche</Link>
         {i.email && <a className="bouton petit" href={`mailto:${i.email}`}>✉ {i.email}</a>}

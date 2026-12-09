@@ -104,7 +104,7 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
       <p className="discret">Claude lit cette fiche, ses contacts (noms et fonctions), l'historique des échanges et vos pièces, et propose une approche sur mesure avec un brouillon de mail. Rien n'est envoyé : vous relisez tout. Chaque conseil est gardé (onglet Cibles).</p>
       <div className="actions" style={{ alignItems: 'stretch' }}>
         <input style={{ flex: 1, minWidth: 220 }} value={consigne} onChange={(e) => setConsigne(e.target.value)} placeholder="Précision facultative (ex. : viser la saison 2027-2028, proposer aussi l'atelier)" />
-        <button className="principal" onClick={demander} disabled={attente}>{attente ? 'Réflexion…' : affichee ? 'Proposer une autre approche' : 'Proposer une approche'}</button>
+        <button className="principal" onClick={demander} disabled={attente}>{attente ? 'Réflexion…' : 'Proposer une approche'}</button>
       </div>
       {erreur && <div className="avertissement">{erreur}</div>}
       {historique.length > 1 && (
