@@ -335,3 +335,14 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .bandeau-piece { margin: -1rem -1.2rem 1rem; padding: 1.1rem 1.2rem; background: var(--dominante); color: var(--texte-piece, #fff); border-radius: var(--rayon) var(--rayon) 0 0; border-bottom: 4px solid var(--accent-piece); }
 .bandeau-piece .titre-affiche { color: inherit; font-size: 2.4rem; }
 .univers-presets { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+
+/* Filtre des types (cases à cocher) */
+.filtre-types { position: relative; flex: 1 1 200px; }
+.filtre-types > summary { list-style: none; cursor: pointer; padding: .5rem .6rem; border: 1px solid var(--ligne); border-radius: var(--rayon-champ); background: var(--surface); }
+.filtre-types > summary::-webkit-details-marker { display: none; }
+.filtre-types > summary::after { content: '▾'; float: right; color: var(--encre-douce); }
+.filtre-types[open] > summary { border-color: var(--accent); }
+.filtre-types-panneau { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 300px; max-height: 60vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: .8rem 1rem .4rem; box-shadow: 0 8px 24px rgba(22, 34, 44, .15); }
+.filtre-types-panneau .actions { margin-bottom: .6rem; }
+.filtre-types-panneau label.coche { margin-bottom: .35rem; }
+.bandeau-filtres { font-size: .9rem; color: var(--encre-douce); margin: -.4rem 0 .8rem; }

@@ -1,6 +1,8 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { STATUTS, TYPES_INSTITUTION } from '../db';
+import { STATUTS } from '../db';
+import FiltreTypes from '../components/FiltreTypes';
+import { filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
 import { BadgeStatut, Vide, useInstitutions } from '../components/ui';
 import BandeauLocalisation from '../components/Localisation';
 import { dansZone } from '../lib/carte';
@@ -16,8 +18,7 @@ const nomZone = (code: string) =>
 export default function Carte() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const statut = params.get('statut') ?? '';
-  const type = params.get('type') ?? '';
+  const filtres = useFiltres();
   const dep = params.get('dep') ?? '';
   const institutions = useInstitutions();
   const [choix, setChoix] = useState<Set<number>>(new Set());
@@ -26,7 +27,7 @@ export default function Carte() {
     if (val) p.set(cle, val); else p.delete(cle);
     setParams(p, { replace: true });
   };
-  const filtrees = useMemo(() => institutions.filter((i) => (!statut || i.statut === statut) && (!type || i.type === type)), [institutions, statut, type]);
+  const filtrees = useMemo(() => filtrer(institutions, filtres), [institutions, filtres]);
   const liste = useMemo(() => (dep ? filtrees.filter((i) => dansZone(i, dep)).sort((a, b) => a.nom.localeCompare(b.nom)) : []), [filtrees, dep]);
   const basculer = (id: number) => setChoix((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
@@ -37,15 +38,14 @@ export default function Carte() {
         <div className="actions"><Link className="bouton" to="/institutions">Voir la liste des institutions</Link></div>
       </div>
       <div className="filtres">
-        <select value={statut} onChange={(e) => maj('statut', e.target.value)}>
+        <input type="search" placeholder="Rechercher (nom, ville, étiquette…)" value={filtres.q} onChange={(e) => majFiltres({ q: e.target.value })} />
+        <select value={filtres.statut} onChange={(e) => majFiltres({ statut: e.target.value })}>
           <option value="">Tous les statuts</option>
           {STATUTS.map((s) => <option key={s}>{s}</option>)}
         </select>
-        <select value={type} onChange={(e) => maj('type', e.target.value)}>
-          <option value="">Tous les types</option>
-          {TYPES_INSTITUTION.map((s) => <option key={s}>{s}</option>)}
-        </select>
+        <FiltreTypes institutions={institutions} />
       </div>
+      <p className="bandeau-filtres">{filtrees.length} institution{filtrees.length > 1 ? 's' : ''} sur {institutions.length} (mêmes filtres que la liste des institutions){filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres({ q: '', statut: '', typesExclus: [] })}>retirer les filtres</button></>}</p>
       <BandeauLocalisation institutions={institutions} />
       <div className="carte">
         <Suspense fallback={<p className="discret">Chargement de la carte…</p>}>
