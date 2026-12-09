@@ -17,6 +17,19 @@ export const PIECES_MAUTEURS: Piece[] = [
     statut: 'Disponible en diffusion',
     surLeSite: true,
     univers: { dominante: '#489890', accent: '#f4c32e' },
+    accroche: "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Vingt personnages, joués par quatre comédiens, remontent le fil du harcèlement, de la cour de récréation au monde du travail.",
+    theme: "le harcèlement, de l'école au travail",
+    ageMin: 10,
+    citations:
+      "L'art de raconter le monde ! Une pièce qui fait mouche, prend à la gorge et nous fait respirer, entre espoir et humour ! (RFI)\n" +
+      'Rythme soutenu avec brio et justesse ! Des scènes inspirées des méthodes du cinéma ! (Movifax)\n' +
+      'Texte percutant qui interroge avec justesse et nuance les rouages de la violence. Bouleversant et nécessaire ! (Avignon-et-moi.fr)',
+    photos:
+      'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
+      'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
+    ateliers:
+      "Ateliers d'écriture et de théâtre sur le harcèlement, pour élèves, adultes et familles, et théâtre-forum en collège et lycée : les participants rejouent des situations et cherchent ensemble comment en sortir.",
+    soutiens: "Région Île-de-France, Spedidam, Association Traits d'Union, Théâtre Le Hublot, Fonds Émergence & création du Festival Off Avignon",
     resume:
       "Vingt personnages, joués par quatre comédiens, se croisent dans des intrigues entremêlées avec une enquête en fil rouge : une personne a disparu. A-t-elle été effacée ou s'est-elle fait disparaître ?\n\n" +
       "La pièce aborde tous les types de harcèlement (physique, moral, verbal, sexuel, cyberharcèlement), de l'enfance au monde du travail. Elle pose le débat sans pathos ni manichéisme : comment devient-on harceleur ? Pourquoi se fait-on harceler ? Entre messages de fond et respirations humoristiques, elle ouvre des chemins pour dépasser collectivement un traumatisme.\n\n" +
@@ -53,6 +66,16 @@ export const PIECES_MAUTEURS: Piece[] = [
     statut: 'Disponible en diffusion',
     surLeSite: true,
     univers: { dominante: '#2f84b3', accent: '#f1803c' },
+    accroche: "Dans une société au bord du précipice, deux autistes sont propulsés à la tête du gouvernement. Une farce sociale et surréaliste pour changer le regard sur l'autisme et la différence.",
+    theme: "l'autisme, le handicap et la différence",
+    citations:
+      'Écriture à la Ionesco, décor à la Dalí ! (Le Point)\n' +
+      'Surréaliste, humoristique, onirique ! (Sud Ouest)\n' +
+      'Éblouissant, bouleversant ! (La Montagne)\n' +
+      "Une farce sociale d'un burlesque grinçant, qui a de la verve, de la drôlerie, une force de frappe ! (Gilles Costaz)",
+    photos: 'je-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    ateliers: "Rencontres avec l'équipe après les représentations, journées de sensibilisation à l'autisme (2 avril, semaine du handicap) avec les associations partenaires.",
+    soutiens: 'Fondation ANAIS, Fondation Savart, Fondation Delta Plus, ADAPEI des Landes, ADAPEI des Pyrénées-Atlantiques, ADAPEI 63, APEI d\'Arras, APEI de Montreuil-sur-Mer, APEI des 2 vallées, ALSEA, Autisme et Familles Hauts-de-France, ALGEEI, La Vie Active',
     resume:
       "Dans une société au bord du précipice, deux autistes sont propulsés à la tête d'un gouvernement. Comment réagira le Peuple ? Quelles vont être ses relations avec deux autistes ? Arriveront-ils à se comprendre ? Et l'amour dans tout ça ?\n\n" +
       "Une pièce pleine d'inventivité et d'humour pour mettre en avant les thèmes de la différence, du handicap et de l'autisme, dans un objectif de partage avec le grand public.\n\n" +
@@ -79,6 +102,24 @@ export const PIECES_MAUTEURS: Piece[] = [
 ];
 
 const cle = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+
+const CHAMPS_SITE = ['accroche', 'theme', 'ageMin', 'citations', 'photos', 'ateliers', 'soutiens'] as const;
+
+/**
+ * Pour les pièces de Mauteurs déjà au catalogue : les champs du site encore vides, à remplir d'après les dossiers.
+ * Ne remplace jamais ce qui a été saisi.
+ */
+export function complementsSite(catalogue: Piece[]): { id: number; changements: Partial<Piece> }[] {
+  const res: { id: number; changements: Partial<Piece> }[] = [];
+  for (const p of catalogue) {
+    const modele = PIECES_MAUTEURS.find((m) => cle(m.titre) === cle(p.titre));
+    if (!modele || p.id == null) continue;
+    const changements: Partial<Piece> = {};
+    for (const c of CHAMPS_SITE) if ((p[c] === undefined || p[c] === '') && modele[c] !== undefined && modele[c] !== '') (changements as Record<string, unknown>)[c] = modele[c];
+    if (Object.keys(changements).length) res.push({ id: p.id, changements });
+  }
+  return res;
+}
 
 /** Pièces de Mauteurs pas encore présentes au catalogue (comparaison sur le titre, sans accents ni #). */
 export const piecesManquantes = (catalogue: Pick<Piece, 'titre'>[]) => {

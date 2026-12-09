@@ -72,6 +72,19 @@ export default function PieceFiche() {
           <div className="large univers-presets discret">Univers de la charte :{UNIVERS_PREDEFINIS.map((x) => <button key={x.nom} type="button" className="petit" onClick={() => set('univers', x.univers)}>{x.nom}</button>)}</div>
           <Champ label="Lien vers le dossier (Drive, site…)" large><input value={f.lienDossier} onChange={(e) => set('lienDossier', e.target.value)} /></Champ>
           <Champ label="Notes" large><textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Champ>
+          <h2 className="large" style={{ marginBottom: 0 }}>Pour le site internet</h2>
+          <p className="large discret" style={{ marginTop: 0 }}>Ces champs alimentent la page de la pièce et l'espace programmateurs du <Link to="/site">site</Link>.</p>
+          <Champ label="Accroche (une ou deux phrases)" large><textarea rows={2} value={f.accroche ?? ''} onChange={(e) => set('accroche', e.target.value)} /></Champ>
+          <Champ label="Thème (pour Google)"><input value={f.theme ?? ''} placeholder="le harcèlement scolaire…" onChange={(e) => set('theme', e.target.value)} /></Champ>
+          <Champ label="Âge minimum conseillé"><input type="number" min={0} value={f.ageMin ?? ''} onChange={(e) => set('ageMin', nombre(e.target.value))} /></Champ>
+          <Champ label="Teaser (lien YouTube)" large><input value={f.teaser ?? ''} placeholder="https://youtu.be/…" onChange={(e) => set('teaser', e.target.value)} /></Champ>
+          <Champ label="Extraits vidéo (un par ligne : lien | titre)" large><textarea rows={3} value={f.extraits ?? ''} placeholder="https://youtu.be/… | La scène du préau" onChange={(e) => set('extraits', e.target.value)} /></Champ>
+          <Champ label="Captation intégrale (lien privé, jamais publié)" large><input value={f.captation ?? ''} placeholder="https://vimeo.com/…" onChange={(e) => set('captation', e.target.value)} /></Champ>
+          <Champ label="Photos (une par ligne : fichier ou lien | crédit)" large><textarea rows={4} value={f.photos ?? ''} placeholder="https://… | Photo : Prénom Nom" onChange={(e) => set('photos', e.target.value)} /></Champ>
+          <Champ label="Citations de presse (une par ligne : texte (Média))" large><textarea rows={4} value={f.citations ?? ''} onChange={(e) => set('citations', e.target.value)} /></Champ>
+          <Champ label="Prix de cession indicatif (espace pro)" large><input value={f.prixIndicatif ?? ''} placeholder="À partir de … € HT, une représentation ; tarif dégressif à partir de deux" onChange={(e) => set('prixIndicatif', e.target.value)} /></Champ>
+          <Champ label="Autour du spectacle (ateliers, rencontres)" large><textarea rows={3} value={f.ateliers ?? ''} onChange={(e) => set('ateliers', e.target.value)} /></Champ>
+          <Champ label="Soutiens et partenaires" large><textarea rows={2} value={f.soutiens ?? ''} onChange={(e) => set('soutiens', e.target.value)} /></Champ>
         </div>
         <div className="actions">
           <button className="principal" onClick={enregistrer}>Enregistrer</button>

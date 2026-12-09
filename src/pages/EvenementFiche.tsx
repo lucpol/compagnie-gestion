@@ -34,6 +34,11 @@ export default function EvenementFiche() {
           <Champ label="Fin (si plusieurs jours)"><input type="date" value={f.fin} min={f.debut} onChange={(e) => set('fin', e.target.value)} /></Champ>
           <Champ label="Heure"><input type="time" value={f.heure} onChange={(e) => set('heure', e.target.value)} /></Champ>
           <Champ label="Lieu"><input value={f.lieu} onChange={(e) => set('lieu', e.target.value)} /></Champ>
+          {f.type === 'Représentation' && <>
+            <Champ label="Public de la séance (site)"><input value={f.publicSeance ?? ''} list="publics-seance" onChange={(e) => set('publicSeance', e.target.value)} /></Champ>
+            <datalist id="publics-seance"><option>Tout public</option><option>Séance scolaire</option><option>Scolaire et tout public</option><option>Représentation privée</option></datalist>
+            <Champ label="Lien de réservation (site)"><input value={f.billetterie ?? ''} placeholder="https://…" onChange={(e) => set('billetterie', e.target.value)} /></Champ>
+          </>}
           <Champ label="Institution"><SelectInstitution valeur={f.institutionId} onChange={(v) => set('institutionId', v)} /></Champ>
           <Champ label="Projet"><SelectProjet valeur={f.projetId} onChange={(v) => set('projetId', v)} /></Champ>
           <Champ label="Pièce"><SelectPiece valeur={f.pieceId} onChange={(v) => set('pieceId', v)} /></Champ>

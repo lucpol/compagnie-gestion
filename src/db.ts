@@ -218,6 +218,29 @@ export interface Piece {
   surLeSite?: boolean;
   /** Univers visuel (charte) : couleur dominante et accent. Vide : celui prévu par la charte pour ce titre. */
   univers?: { dominante: string; accent: string };
+  // ----- Site internet (facultatif) -----
+  /** Accroche d'une ou deux phrases, en tête de la page de la pièce. */
+  accroche?: string;
+  /** Thème pour le référencement (« le harcèlement scolaire »…). */
+  theme?: string;
+  /** Âge minimum conseillé. */
+  ageMin?: number | '';
+  /** Citations de presse, une par ligne : « texte » (Média). */
+  citations?: string;
+  /** Lien YouTube du teaser. */
+  teaser?: string;
+  /** Extraits vidéo, un par ligne : lien | titre. */
+  extraits?: string;
+  /** Lien privé de la captation intégrale (Vimeo) : jamais publié sur le site. */
+  captation?: string;
+  /** Photos, une par ligne : fichier ou lien | crédit. Un nom de fichier seul désigne une image fournie avec l'outil (site-images/). */
+  photos?: string;
+  /** Prix de cession indicatif affiché dans l'espace pro (« à partir de 1 800 € HT »), vide = sur demande. */
+  prixIndicatif?: string;
+  /** Actions culturelles proposées autour de la pièce. */
+  ateliers?: string;
+  /** Partenaires et soutiens, séparés par des virgules. */
+  soutiens?: string;
 }
 
 export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;
@@ -270,6 +293,34 @@ export interface Evenement {
   projetId?: number;
   pieceId?: number;
   notes: string;
+  /** Lien de réservation chez le lieu (affiché sur le site). */
+  billetterie?: string;
+  /** Public de la séance (scolaire, tout public…), affiché sur le site. */
+  publicSeance?: string;
+}
+
+/** Demande envoyée par le formulaire du site (créée par le serveur, traitée dans l'outil). */
+export const STATUTS_DEMANDE = ['Nouvelle', 'Traitée', 'Écartée'] as const;
+export interface Demande {
+  id?: number;
+  /** Date et heure ISO de réception. */
+  date: string;
+  statut: (typeof STATUTS_DEMANDE)[number];
+  structure: string;
+  nom: string;
+  fonction: string;
+  email: string;
+  telephone: string;
+  ville: string;
+  pieces: string;
+  objet: string;
+  periode: string;
+  message: string;
+  /** Page du site d'où vient la demande. */
+  page: string;
+  institutionId?: number;
+  contactId?: number;
+  echangeId?: number;
 }
 
 export const TYPES_APPEL = ['Subvention', 'Appel à projets', 'Résidence', 'Aide à l\'écriture', 'Prix / bourse', 'Mécénat', 'Autre'] as const;
@@ -441,6 +492,7 @@ export class BaseCompagnie extends Dexie {
   oppositions!: Table<Opposition, number>;
   factures!: Table<Facture, number>;
   analyses!: Table<Analyse, number>;
+  demandes!: Table<Demande, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -465,13 +517,14 @@ export class BaseCompagnie extends Dexie {
     this.version(4).stores({ oppositions: '++id, valeur' });
     this.version(5).stores({ factures: '++id, type, numero, date, statut, institutionId, projetId' });
     this.version(6).stores({ analyses: '++id, institutionId, date' });
+    this.version(7).stores({ demandes: '++id, date, statut' });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures', 'analyses',
+  'listes', 'oppositions', 'factures', 'analyses', 'demandes',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 

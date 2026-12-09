@@ -2,12 +2,12 @@
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
-import { join, extname, normalize } from 'node:path';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { join, extname, normalize, dirname } from 'node:path';
 
 export const COLLECTIONS = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures', 'analyses',
+  'listes', 'oppositions', 'factures', 'analyses', 'demandes',
 ];
 const DUREE_SESSION = 30 * 24 * 3600 * 1000;
 const MDP_DEFAUT = '1234';
@@ -58,6 +58,12 @@ export function ouvrirBase(chemin) {
       PRIMARY KEY (collection, id)
     );
     CREATE INDEX IF NOT EXISTS idx_version ON enregistrements(version);
+    CREATE TABLE IF NOT EXISTS visites (
+      jour TEXT NOT NULL,
+      page TEXT NOT NULL,
+      n INTEGER NOT NULL,
+      PRIMARY KEY (jour, page)
+    );
   `);
   const ajouter = db.prepare('INSERT OR IGNORE INTO utilisateurs (identifiant, mdp, doit_changer, admin) VALUES (?, ?, 1, 1)');
   for (const u of UTILISATEURS_INITIAUX) ajouter.run(u, hacher(MDP_DEFAUT));
@@ -255,10 +261,33 @@ const cookies = (req) => Object.fromEntries((req.headers.cookie ?? '').split(/;\
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf',
+  '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
 };
 
-export function creerServeur({ db, dossierStatique, securise = false, assistant }) {
+// ---------- site public : demandes de devis et publication ----------
+const CHAMPS_DEMANDE = { structure: 200, nom: 120, fonction: 120, email: 200, telephone: 40, ville: 120, pieces: 200, objet: 120, periode: 200, message: 5000, page: 200 };
+
+/** Nettoie une demande venue du formulaire du site. Renvoie null si elle est invalide ou vient d'un robot. */
+export function nettoyerDemande(corps) {
+  if (!corps || typeof corps !== 'object') return null;
+  if (corps.site_web) return null; // piège à robots : champ invisible pour un humain
+  const d = {};
+  for (const [k, max] of Object.entries(CHAMPS_DEMANDE)) d[k] = String(corps[k] ?? '').trim().slice(0, max);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || !d.nom || !d.structure) return null;
+  if (corps.consentement !== true && corps.consentement !== 'on') return null;
+  return d;
+}
+
+/** Chemin de fichier autorisé dans le site publié (pas de « .. », extensions connues). */
+export const cheminSiteValide = (c) => typeof c === 'string' && c.length < 200 && /^[a-z0-9][a-z0-9_\-/]*\.(html|xml|txt|jpg|jpeg|png|webp|svg|pdf|css)$/.test(c) && !c.includes('..') && !c.includes('//');
+
+let dernierIdServeur = 0;
+const idServeur = () => (dernierIdServeur = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierIdServeur + 1));
+
+export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant }) {
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
+  const envois = new Map(); // limite des demandes du site : ip -> { n, jusqua }
 
   const cookieSession = (jeton, maxAge) =>
     `session=${jeton}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${securise ? '; Secure' : ''}`;
@@ -275,6 +304,26 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
 
   async function api(req, res, chemin) {
     const ip = req.headers['fly-client-ip'] ?? req.socket.remoteAddress;
+
+    // Formulaire du site public : ouvert à tous, limité à 5 demandes par heure et par adresse.
+    if (chemin === '/api/demande') {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' };
+      if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+      if (req.method !== 'POST') return json(res, 405, { erreur: 'Méthode non autorisée.' }, cors);
+      const e = envois.get(ip);
+      if (e && e.n >= 5 && e.jusqua > Date.now()) return json(res, 429, { erreur: 'Trop de demandes. Écrivez-nous directement par e-mail.' }, cors);
+      const d = nettoyerDemande(await lireCorps(req, 20_000));
+      if (!d) return json(res, 400, { erreur: 'Merci de remplir la structure, le nom, un e-mail valide et d\'accepter le traitement de vos données.' }, cors);
+      envois.set(ip, { n: (e && e.jusqua > Date.now() ? e.n : 0) + 1, jusqua: Date.now() + 3600 * 1000 });
+      const id = idServeur();
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        db.prepare('INSERT INTO enregistrements (collection, id, donnees, version, modifie_par) VALUES (?, ?, ?, ?, ?)')
+          .run('demandes', String(id), JSON.stringify({ id, date: new Date().toISOString(), statut: 'Nouvelle', ...d }), versionMax() + 1, 'site');
+        db.exec('COMMIT');
+      } catch (err) { db.exec('ROLLBACK'); throw err; }
+      return json(res, 200, { ok: true }, cors);
+    }
 
     if (chemin === '/api/connexion' && req.method === 'POST') {
       const e = echecs.get(ip);
@@ -340,6 +389,33 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
       });
     }
 
+    if (chemin === '/api/site/publier' && req.method === 'POST') {
+      if (!dossierSite) return json(res, 503, { erreur: 'Aucun dossier de site configuré sur le serveur.' });
+      const { fichiers = [] } = await lireCorps(req, 40 * 1024 * 1024);
+      const liste = Array.isArray(fichiers) ? fichiers : [];
+      if (!liste.length || !liste.some((f) => f.chemin === 'index.html')) return json(res, 400, { erreur: 'Le site doit contenir une page index.html.' });
+      const invalide = liste.find((f) => !cheminSiteValide(f.chemin) || typeof f.contenu !== 'string');
+      if (invalide) return json(res, 400, { erreur: `Fichier refusé : ${String(invalide.chemin).slice(0, 80)}` });
+      // Écrit la nouvelle version à côté puis l'échange d'un coup : jamais de site à moitié publié.
+      const neuf = `${dossierSite}.neuf`, ancien = `${dossierSite}.ancien`;
+      await rm(neuf, { recursive: true, force: true });
+      for (const f of liste) {
+        const cible = join(neuf, f.chemin);
+        await mkdir(dirname(cible), { recursive: true });
+        await writeFile(cible, f.base64 ? Buffer.from(f.contenu, 'base64') : f.contenu);
+      }
+      await rm(ancien, { recursive: true, force: true });
+      try { await rename(dossierSite, ancien); } catch { /* premier envoi */ }
+      await rename(neuf, dossierSite);
+      await rm(ancien, { recursive: true, force: true });
+      return json(res, 200, { ok: true, fichiers: liste.length, publieLe: new Date().toISOString() });
+    }
+
+    if (chemin === '/api/site/visites' && req.method === 'GET') {
+      const lignes = db.prepare("SELECT jour, page, n FROM visites WHERE jour >= date('now', '-90 day') ORDER BY jour DESC, n DESC").all();
+      return json(res, 200, { visites: lignes });
+    }
+
     if (chemin === '/api/assistant' && req.method === 'POST') {
       const corps = await lireCorps(req, 50_000);
       try {
@@ -390,10 +466,40 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
     res.end(await readFile(complet));
   }
 
+  const compter = db.prepare('INSERT INTO visites (jour, page, n) VALUES (?, ?, 1) ON CONFLICT (jour, page) DO UPDATE SET n = n + 1');
+
+  /** Sert une page du site public publié (adresses sans « .html » acceptées, page 404 sinon). */
+  async function pageSite(req, res, relatif, { noindex }) {
+    const r = normalize(decodeURIComponent(relatif)).replace(/^([/\\])+/, '').replace(/\/$/, '/index');
+    const essais = r === '' || r === '.' ? ['index.html'] : [r, `${r}.html`, join(r, 'index.html')];
+    const entetes = { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', ...(noindex ? { 'X-Robots-Tag': 'noindex' } : {}) };
+    for (const e of essais) {
+      const complet = join(dossierSite, e);
+      if (!complet.startsWith(dossierSite)) break;
+      try {
+        if (!(await stat(complet)).isFile()) continue;
+        const ext = extname(complet);
+        if (ext === '.html' || ext === '.pdf') compter.run(new Date().toISOString().slice(0, 10), `/${e.replace(/(index)?\.html$/, '')}`);
+        res.writeHead(200, { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', ...entetes });
+        return res.end(await readFile(complet));
+      } catch { /* essai suivant */ }
+    }
+    let page404 = null;
+    try { page404 = await readFile(join(dossierSite, '404.html')); } catch { /* pas de page */ }
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', ...entetes });
+    res.end(page404 ?? 'Page introuvable.');
+  }
+
   return createServer(async (req, res) => {
     const chemin = new URL(req.url, 'http://x').pathname;
+    const hote = String(req.headers.host ?? '').split(':')[0].toLowerCase();
     try {
       if (chemin.startsWith('/api/')) await api(req, res, chemin);
+      else if (dossierSite && hotesSite.includes(hote)) await pageSite(req, res, chemin, { noindex: false });
+      else if (dossierSite && (chemin === '/site' || chemin.startsWith('/site/'))) {
+        if (chemin === '/site') { res.writeHead(301, { Location: '/site/' }); res.end(); }
+        else await pageSite(req, res, chemin.slice('/site/'.length), { noindex: true });
+      }
       else await fichier(res, chemin);
     } catch (e) {
       if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { erreur: e.code === 413 ? e.message : 'Erreur du serveur.' });

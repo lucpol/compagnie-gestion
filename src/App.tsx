@@ -28,6 +28,7 @@ import FactureFiche from './pages/FactureFiche';
 import Pilotage from './pages/Pilotage';
 import Charte from './pages/Charte';
 import Site from './pages/Site';
+import Demandes from './pages/Demandes';
 import ImportOpenData from './pages/ImportOpenData';
 import Listes from './pages/Listes';
 import Cibles from './pages/Cibles';
@@ -56,6 +57,7 @@ export const LIENS = [
   { to: '/pilotage', ico: '◔', label: 'Pilotage' },
   { to: '/charte', ico: '✎', label: 'Charte graphique' },
   { to: '/site', ico: '⌘', label: 'Site internet' },
+  { to: '/demandes', ico: '✆', label: 'Demandes du site' },
   { to: '/rgpd', ico: '⛨', label: 'RGPD' },
   { to: '/reglages', ico: '⚙', label: 'Réglages' },
 ];
@@ -106,6 +108,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/pilotage" element={<Pilotage />} />
           <Route path="/charte" element={<Charte />} />
           <Route path="/site" element={<Site />} />
+          <Route path="/demandes" element={<Demandes />} />
           <Route path="/import" element={<ImportOpenData />} />
           <Route path="/listes" element={<Listes />} />
           <Route path="/cibles" element={<Cibles />} />
