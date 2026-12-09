@@ -1,14 +1,21 @@
 import { Link } from 'react-router-dom';
 import { Vide, usePieces } from '../components/ui';
+import { db } from '../db';
+import { piecesManquantes } from '../data/pieces-mauteurs';
 import { stylesUnivers, universDe } from '../lib/univers';
 
 export default function Catalogue() {
   const pieces = usePieces();
+  const manquantes = piecesManquantes(pieces);
+  const ajouter = async () => { await db.pieces.bulkAdd(manquantes.map((p) => ({ ...p }))); };
   return (
     <>
       <div className="entete">
         <h1>Catalogue des pièces</h1>
-        <Link className="bouton principal" to="/catalogue/nouvelle">+ Nouvelle pièce</Link>
+        <div className="actions">
+          {manquantes.length > 0 && <button onClick={ajouter}>Ajouter {manquantes.length > 1 ? 'les pièces' : 'la pièce'} de Mauteurs ({manquantes.map((p) => p.titre).join(', ')})</button>}
+          <Link className="bouton principal" to="/catalogue/nouvelle">+ Nouvelle pièce</Link>
+        </div>
       </div>
       <div className="carte">
         {pieces.length === 0 ? <Vide>Aucune pièce. Ajoutez les textes et spectacles de la compagnie.</Vide> : (
