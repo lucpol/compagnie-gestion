@@ -318,6 +318,8 @@ export interface Facture {
   notes: string;
   /** Devis d'origine d'une facture, ou facture corrigée par un avoir. */
   origineId?: number;
+  /** Structure qui émet le document (voir Réglages › Facturation). */
+  emetteurId?: string;
   creeLe: string;
 }
 
@@ -328,25 +330,63 @@ export const REGIMES_TVA = {
   assujetti: '',
 } as const;
 export type RegimeTva = keyof typeof REGIMES_TVA;
-export interface Facturation {
+/** Une structure qui émet des devis et factures (association, entreprise individuelle…), avec sa propre numérotation. */
+export const FORMES_EMETTEUR = ['Association', 'Entreprise individuelle', 'Société', 'Autre'] as const;
+export interface Emetteur {
+  id: string;
+  nom: string;
+  forme: (typeof FORMES_EMETTEUR)[number];
+  adresse: string;
+  email: string;
+  telephone: string;
+  siret: string;
+  ape: string;
+  /** Licence d'entrepreneur du spectacle (vide si sans objet). */
+  licence: string;
   regimeTva: RegimeTva;
   /** Taux par défaut des nouvelles lignes (5,5 % pour la vente de spectacles). */
   tauxDefaut: number;
-  delaiPaiementJours: number;
-  validiteDevisJours: number;
   iban: string;
   bic: string;
-  /** Texte libre ajouté en bas des factures. */
+  /** Lettre(s) ajoutée(s) aux numéros pour distinguer les séries (F-M-2026-001…) ; vide pour la série historique. */
+  prefixe: string;
+  /** Texte libre ajouté en bas des documents. */
   mentions: string;
 }
-export const FACTURATION_DEFAUT: Facturation = {
-  regimeTva: 'franchise', tauxDefaut: 5.5, delaiPaiementJours: 30, validiteDevisJours: 60, iban: '', bic: '',
-  mentions: '',
-};
-export async function lireFacturation(base: BaseCompagnie = db): Promise<Facturation> {
-  const r = await base.reglages.get('facturation');
-  return { ...FACTURATION_DEFAUT, ...((r?.valeur as Partial<Facturation>) ?? {}) };
+export interface Facturation {
+  emetteurs: Emetteur[];
+  delaiPaiementJours: number;
+  validiteDevisJours: number;
 }
+export const FACTURATION_DEFAUT: Facturation = { emetteurs: [], delaiPaiementJours: 30, validiteDevisJours: 60 };
+
+export function nouvelEmetteur(p: Partial<Emetteur> = {}): Emetteur {
+  return {
+    id: Math.random().toString(36).slice(2, 10), nom: '', forme: 'Association', adresse: '', email: '', telephone: '', siret: '', ape: '',
+    licence: '', regimeTva: 'franchise', tauxDefaut: 5.5, iban: '', bic: '', prefixe: '', mentions: '', ...p,
+  };
+}
+
+/**
+ * Lit les réglages de facturation. Les anciens réglages (un seul émetteur, la compagnie) deviennent
+ * le premier émetteur, avec la série de numéros historique (sans préfixe).
+ */
+export async function lireFacturation(base: BaseCompagnie = db): Promise<Facturation> {
+  const brut = ((await base.reglages.get('facturation'))?.valeur ?? {}) as Partial<Facturation> & Record<string, unknown>;
+  const f: Facturation = { ...FACTURATION_DEFAUT, ...brut, emetteurs: brut.emetteurs ?? [] };
+  if (!f.emetteurs.length) {
+    const c = await lireCompagnie(base);
+    f.emetteurs = [nouvelEmetteur({
+      id: 'principal', nom: c.nom, adresse: [c.adresse, c.ville].filter(Boolean).join('\n'), email: c.email, telephone: c.telephone, siret: c.siret, licence: c.licence,
+      regimeTva: (brut.regimeTva as RegimeTva) ?? 'franchise', tauxDefaut: (brut.tauxDefaut as number) ?? 5.5, iban: (brut.iban as string) ?? '', bic: (brut.bic as string) ?? '',
+      mentions: (brut.mentions as string) ?? '',
+    })];
+  }
+  return f;
+}
+
+/** L'émetteur d'un document (le premier par défaut, pour les documents créés avant les émetteurs multiples). */
+export const emetteurDe = (f: Pick<Facture, 'emetteurId'>, r: Facturation): Emetteur => r.emetteurs.find((e) => e.id === f.emetteurId) ?? r.emetteurs[0] ?? nouvelEmetteur({ id: 'principal' });
 
 export interface Reglage {
   cle: string;

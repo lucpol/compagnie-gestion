@@ -1,4 +1,4 @@
-import { REGIMES_TVA, type Compagnie, type Facturation, type Facture, type LigneBudget, type LigneFacture, type TypeFacture } from '../db';
+import { REGIMES_TVA, type Emetteur, type Facture, type LigneBudget, type LigneFacture, type TypeFacture } from '../db';
 
 const n = (v: number | '') => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 /** Arrondi au centime (les montants sont calculés ligne par ligne). */
@@ -28,9 +28,9 @@ const PREFIXES: Record<TypeFacture, string> = { devis: 'D', facture: 'F', avoir:
  * Prochain numéro, continu et sans trou au sein d'une année : F-2026-001, F-2026-002…
  * (les factures et avoirs doivent suivre une numérotation chronologique continue).
  */
-export function prochainNumero(type: TypeFacture, date: string, existants: Pick<Facture, 'type' | 'numero'>[]): string {
+export function prochainNumero(type: TypeFacture, date: string, existants: Pick<Facture, 'type' | 'numero'>[], serie = ''): string {
   const annee = date.slice(0, 4);
-  const prefixe = `${PREFIXES[type]}-${annee}-`;
+  const prefixe = `${PREFIXES[type]}-${serie ? `${serie}-` : ''}${annee}-`;
   const max = existants
     .filter((f) => f.type === type && f.numero.startsWith(prefixe))
     .reduce((m, f) => Math.max(m, Number(f.numero.slice(prefixe.length)) || 0), 0);
@@ -42,27 +42,28 @@ export const estEmise = (f: Facture) => !!f.numero;
 /** Facture émise, non payée, dont l'échéance est passée. */
 export const enRetard = (f: Facture, aujourdhui: string) => f.type === 'facture' && f.statut === 'Émise' && !!f.echeance && f.echeance < aujourdhui;
 
-/** Mentions obligatoires en bas d'une facture. */
-export function mentionsLegales(r: Facturation, c: Compagnie, type: TypeFacture): string[] {
+/** Mentions obligatoires en bas d'un document, selon l'émetteur. */
+export function mentionsLegales(e: Emetteur, type: TypeFacture, validiteDevisJours = 60): string[] {
   const m: string[] = [];
-  if (REGIMES_TVA[r.regimeTva]) m.push(REGIMES_TVA[r.regimeTva]);
+  if (REGIMES_TVA[e.regimeTva]) m.push(REGIMES_TVA[e.regimeTva]);
   if (type !== 'devis') {
     m.push("En cas de retard de paiement : pénalités au taux d'intérêt de la BCE majoré de 10 points, et indemnité forfaitaire de 40 € pour frais de recouvrement (clients professionnels). Pas d'escompte pour paiement anticipé.");
   } else {
-    m.push(`Devis valable ${r.validiteDevisJours} jours. Bon pour accord : date, signature et cachet du client.`);
+    m.push(`Devis valable ${validiteDevisJours} jours. Bon pour accord : date, signature et cachet du client.`);
   }
   m.push('Opération : prestation de services.');
-  const ids = [c.siret && `SIRET ${c.siret}`, c.licence && `Licence d'entrepreneur du spectacle ${c.licence}`].filter(Boolean).join(' · ');
+  const ids = [e.forme === 'Entreprise individuelle' && 'Entrepreneur individuel (EI)', e.siret && `SIRET ${e.siret}`, e.ape && `APE ${e.ape}`, e.licence && `Licence d'entrepreneur du spectacle ${e.licence}`].filter(Boolean).join(' · ');
   if (ids) m.push(ids);
-  if (r.iban && type !== 'devis') m.push(`Règlement par virement : IBAN ${r.iban}${r.bic ? ` · BIC ${r.bic}` : ''}`);
-  if (r.mentions.trim()) m.push(r.mentions.trim());
+  if (e.iban && type !== 'devis') m.push(`Règlement par virement : IBAN ${e.iban}${e.bic ? ` · BIC ${e.bic}` : ''}`);
+  if (e.mentions.trim()) m.push(e.mentions.trim());
   return m;
 }
 
 /** Synthèse de l'année : facturé (factures émises moins avoirs), encaissé, reste à encaisser, en retard. */
-export function syntheseAnnee(factures: Facture[], annee: string, assujetti: boolean, aujourdhui: string) {
+export function syntheseAnnee(factures: Facture[], annee: string, assujetti: boolean | ((f: Facture) => boolean), aujourdhui: string) {
+  const estAssujetti = typeof assujetti === 'function' ? assujetti : () => assujetti;
   const de = factures.filter((f) => f.numero && f.date.startsWith(annee) && f.statut !== 'Annulée');
-  const ttc = (f: Facture) => totaux(f.lignes, assujetti).ttc;
+  const ttc = (f: Facture) => totaux(f.lignes, estAssujetti(f)).ttc;
   const factures_ = de.filter((f) => f.type === 'facture');
   const avoirs = de.filter((f) => f.type === 'avoir').reduce((s, f) => s + ttc(f), 0);
   const facture = factures_.reduce((s, f) => s + ttc(f), 0) - avoirs;

@@ -59,6 +59,10 @@ Règles de la CNIL (octobre 2026) sur la reconstitution d'adresses professionnel
   pénalités de retard, indemnité de 40 €, SIRET, licence, IBAN) ; impression / PDF ; synthèse de l'année.
 - **Budget** de chaque projet (prévu / réel, dépenses et recettes par poste).
 - Modèle de **contrat de cession** dans les courriers.
+- **Plusieurs émetteurs** (Réglages > Facturation) : par exemple l'association qui facture les cessions et
+  l'entreprise individuelle de l'auteur (droits d'auteur, ateliers). Chacun a ses mentions (SIRET, APE, licence,
+  TVA, IBAN) et sa série de numéros grâce à un préfixe (F-M-2027-001, F-B-2027-001). Les réglages existants
+  deviennent le premier émetteur, sans préfixe, pour que les numéros déjà émis continuent leur série.
 - À surveiller : la facturation électronique (émission obligatoire pour les petites structures assujetties à la TVA à
   partir de septembre 2027) passera par une plateforme agréée ; l'outil produit des factures PDF.
 

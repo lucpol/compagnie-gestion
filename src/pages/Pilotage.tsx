@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { aujourdhui, db, FACTURATION_DEFAUT, lireFacturation, type Appel, type Echange, type Evenement, type Facture } from '../db';
+import { aujourdhui, db, emetteurDe, FACTURATION_DEFAUT, lireFacturation, type Appel, type Echange, type Evenement, type Facture } from '../db';
 import { useInstitutions } from '../components/ui';
 import { indicateurs } from '../lib/pilotage';
 import { euros, syntheseAnnee } from '../lib/facturation';
@@ -46,7 +46,7 @@ export default function Pilotage() {
   const reglage = useLiveQuery(() => lireFacturation(), [], FACTURATION_DEFAUT);
   const auj = aujourdhui();
   const r = indicateurs({ institutions, echanges, evenements, appels }, auj);
-  const argent = syntheseAnnee(factures, auj.slice(0, 4), reglage.regimeTva === 'assujetti', auj);
+  const argent = syntheseAnnee(factures, auj.slice(0, 4), (x) => emetteurDe(x, reglage).regimeTva === 'assujetti', auj);
   const annee = auj.slice(0, 4);
 
   return (
