@@ -367,3 +367,7 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .formulaire-approche .champ { display: flex; flex-direction: column; gap: .25rem; }
 .bouton-cible { white-space: nowrap; }
 .bouton-cible.actif { background: var(--accent-doux); color: var(--accent); border-color: var(--accent); }
+.bascule-vue { display: inline-flex; }
+.bascule-vue button { border-radius: 0; }
+.bascule-vue button:first-child { border-radius: var(--rayon-champ) 0 0 var(--rayon-champ); }
+.bascule-vue button:last-child { border-radius: 0 var(--rayon-champ) var(--rayon-champ) 0; margin-left: -1px; }

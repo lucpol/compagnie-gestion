@@ -73,7 +73,7 @@ export default function Pilotage() {
         </div>
         <div className="carte">
           <h2 style={{ marginTop: 0 }}>Départements les plus suivis</h2>
-          {r.parDepartement.length ? <Barres donnees={r.parDepartement} lien={(c) => `/carte?dep=${c}`} /> : <p className="discret">Localisez les institutions pour voir leur répartition.</p>}
+          {r.parDepartement.length ? <Barres donnees={r.parDepartement} lien={(c) => `/institutions?vue=carte&dep=${c}`} /> : <p className="discret">Localisez les institutions pour voir leur répartition.</p>}
         </div>
       </div>
     </>

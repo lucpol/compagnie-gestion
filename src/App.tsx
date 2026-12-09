@@ -41,7 +41,6 @@ export const LIENS = [
   { to: '/', ico: '◎', label: 'Accueil', mobile: true },
   { to: '/agenda', ico: '▦', label: 'Agenda', mobile: true },
   { to: '/institutions', ico: '⌂', label: 'Institutions', mobile: true },
-  { to: '/carte', ico: '⌖', label: 'Carte' },
   { to: '/contacts', ico: '☺', label: 'Contacts' },
   { to: '/echanges', ico: '⇄', label: 'Échanges' },
   { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },

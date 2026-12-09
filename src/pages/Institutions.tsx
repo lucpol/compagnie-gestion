@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { STATUTS } from '../db';
 import FiltresCoches from '../components/FiltresCoches';
@@ -6,6 +6,12 @@ import { FILTRES_VIDES, filtrer, filtresActifs, majFiltres, useFiltres } from '.
 import { BadgeStatut, BoutonCible, Tags, Vide, ajouterAuxCibles, useContacts, useInstitutions } from '../components/ui';
 import BandeauLocalisation from '../components/Localisation';
 import { dansZone } from '../lib/carte';
+import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
+
+// Les tracés des départements ne sont chargés qu'à l'ouverture de la vue carte.
+const CarteFrance = lazy(() => import('../components/CarteFrance'));
+const nomZone = (code: string) =>
+  code === 'ETR' ? "à l'étranger" : code === 'DOM' ? 'en outre-mer' : `en ${NOMS_DEPARTEMENTS.find(([c]) => c === code)?.[1] ?? 'département'} (${code})`;
 
 export default function Institutions() {
   const [params, setParams] = useSearchParams();
@@ -17,7 +23,7 @@ export default function Institutions() {
   const contacts = useContacts();
   const [choix, setChoix] = useState<Set<number>>(new Set());
   const [visibles, setVisibles] = useState(300);
-  // Ancien lien « Institutions › Carte » : la carte a maintenant son propre onglet.
+  const vue = params.get('vue') === 'carte' ? 'carte' : 'liste';
   // Liens d'autres pages (?statut=…, ?q=…) : ils deviennent les filtres partagés avec la carte.
   useEffect(() => {
     const statut = params.get('statut'); const q = params.get('q');
@@ -25,7 +31,6 @@ export default function Institutions() {
     majFiltres({ ...(statut != null && { statutsExclus: STATUTS.filter((x) => x !== statut) }), ...(q != null && { q }) });
     const p = new URLSearchParams(params); p.delete('statut'); p.delete('q'); setParams(p, { replace: true });
   }, [params, setParams]);
-  useEffect(() => { if (params.get('vue') === 'carte') navigate(`/carte${params.get('dep') ? `?dep=${params.get('dep')}` : ''}`, { replace: true }); }, [params, navigate]);
 
   const maj = (cle: string, val: string) => {
     const p = new URLSearchParams(params);
@@ -33,13 +38,14 @@ export default function Institutions() {
     setParams(p, { replace: true });
   };
 
+  const filtrees = useMemo(() => filtrer(institutions, filtres), [institutions, filtres]);
   const liste = useMemo(() => {
-    const res = filtrer(institutions, filtres).filter((i) => dansZone(i, dep));
+    const res = filtrees.filter((i) => dansZone(i, dep));
     if (tri === 'priorite') res.sort((a, b) => a.priorite - b.priorite || a.nom.localeCompare(b.nom));
     if (tri === 'ville') res.sort((a, b) => a.ville.localeCompare(b.ville) || a.nom.localeCompare(b.nom));
     if (tri === 'recent') res.sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
     return res;
-  }, [institutions, filtres, dep, tri]);
+  }, [filtrees, dep, tri]);
 
   const nbContacts = useMemo(() => { const m = new Map<number, number>(); contacts.forEach((c) => c.institutionId && m.set(c.institutionId, (m.get(c.institutionId) ?? 0) + 1)); return m; }, [contacts]);
   const basculer = (id: number) => setChoix((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -50,7 +56,10 @@ export default function Institutions() {
       <div className="entete">
         <h1>Institutions</h1>
         <div className="actions">
-          <Link className="bouton" to={`/carte${dep ? `?dep=${dep}` : ''}`}>Voir sur la carte</Link>
+          <div className="bascule-vue" role="group" aria-label="Affichage">
+            <button className={vue === 'liste' ? 'principal' : ''} onClick={() => maj('vue', '')}>☰ Liste</button>
+            <button className={vue === 'carte' ? 'principal' : ''} onClick={() => maj('vue', 'carte')}>⌖ Carte</button>
+          </div>
           <Link className="bouton" to="/import">Importer (Open Data)</Link>
           <Link className="bouton principal" to="/institutions/nouvelle">+ Nouvelle institution</Link>
         </div>
@@ -65,7 +74,7 @@ export default function Institutions() {
           <option value="recent">Modifiées récemment</option>
         </select>
       </div>
-      <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>} · la carte montre la même sélection.</p>
+      <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>}</p>
 
       <BandeauLocalisation institutions={institutions} />
 
@@ -78,11 +87,22 @@ export default function Institutions() {
         </div>
       )}
 
+      {vue === 'carte' && (
+        <div className="carte">
+          <Suspense fallback={<p className="discret">Chargement de la carte…</p>}>
+            <CarteFrance institutions={filtrees} selection={dep} onSelection={(c) => { maj('dep', c); setChoix(new Set()); }} />
+          </Suspense>
+        </div>
+      )}
+
+      {vue === 'carte' && !dep ? (
+        null
+      ) : (
       <div className="carte">
         <div className="entete" style={{ marginBottom: 0 }}>
           <div className="discret">
             {liste.length} institution{liste.length > 1 ? 's' : ''}
-            {dep && <> {dep === 'ETR' ? "à l'étranger" : dep === 'DOM' ? 'en outre-mer' : `dans le département ${dep}`} <button className="petit" onClick={() => maj('dep', '')}>✕</button></>}
+            {dep && <> {nomZone(dep)} <button className="petit" onClick={() => maj('dep', '')}>✕</button></>}
           </div>
           {liste.length > 0 && <button className="petit" onClick={toutChoisir}>{liste.every((i) => choix.has(i.id!)) ? 'Tout désélectionner' : 'Tout sélectionner'}</button>}
         </div>
@@ -112,6 +132,7 @@ export default function Institutions() {
         )}
         {liste.length > visibles && <button className="petit" onClick={() => setVisibles(visibles + 300)}>Afficher 300 de plus ({liste.length - visibles} restantes)</button>}
       </div>
+      )}
     </>
   );
 }
