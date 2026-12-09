@@ -28,6 +28,10 @@ describe('site complet', () => {
     expect(s.pages['sitemap.xml']).toContain('https://mauteurs.fr/spectacles/moustiques');
     expect(s.pages['sitemap.xml']).not.toContain('/pro');
     expect(s.images).toContain('moustiques-3.jpg');
+    expect(s.pages['index.html']).toContain('moustiques-3.jpg" style="object-position: 50% 40%"');
+    const cadre = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], photos: 'a.jpg | Jean | bas\nb.jpg | Jean | 60%' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT });
+    expect(cadre.pages['spectacles/moustiques.html']).toContain('a.jpg" style="object-position: 50% 90%"');
+    expect(cadre.pages['spectacles/moustiques.html']).toContain('b.jpg" style="object-position: 50% 60%"');
     expect(s.manques).toEqual(expect.arrayContaining(['teaser de Je rêvais d\'un autre monde', 'adresse du siège']));
     expect(s.pages['index.html']).toContain('Version de test');
     expect(s.pages['contact.html']).toContain('À compléter : adresse du siège');

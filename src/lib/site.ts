@@ -56,12 +56,22 @@ export interface SiteGenere {
 }
 
 /** Une photo de fiche : image locale (copiée dans images/) ou lien externe. */
-interface Photo { src: string; credit: string; locale: boolean }
+interface Photo { src: string; credit: string; locale: boolean; cadrage: string }
+
+/** Cadrage par défaut des photos fournies avec l'outil (position verticale des personnages). */
+const CADRAGES: Record<string, string> = { 'moustiques-3.jpg': '50% 40%', 'je-revais-1.jpg': '50% 18%' };
+const MOTS_CADRAGE: Record<string, string> = { haut: '50% 10%', centre: '50% 50%', milieu: '50% 50%', bas: '50% 90%' };
+
+/** « fichier | crédit | cadrage » : cadrage = haut, centre, bas ou un pourcentage vertical (ex. 40%). */
 const photo = (l: string): Photo | null => {
-  const [src, credit] = paire(l);
+  const [src, reste] = paire(l);
   if (!src) return null;
+  const [credit, cad] = paire(reste);
   const locale = !/^https?:\/\//.test(src);
-  return { src: locale ? src.replace(/^.*\//, '') : src, credit, locale };
+  const nomFichier = locale ? src.replace(/^.*\//, '') : src;
+  const m = cad.toLowerCase();
+  const cadrage = MOTS_CADRAGE[m] ?? (/^\d{1,3}\s*%$/.test(m) ? `50% ${m.replace(/\s/g, '')}` : CADRAGES[nomFichier] ?? '50% 25%');
+  return { src: nomFichier, credit, locale, cadrage };
 };
 
 /** Fabrique toutes les pages du site. */
@@ -218,7 +228,7 @@ ${citations(pieces.flatMap((p) => citationsDe(p).slice(0, 2).map((x) => ({ ...x,
     const u = universDe(p);
     const ph = photosDe(p)[0];
     return `<a class="carte-piece" href="${pre}spectacles/${slugPiece(p.titre)}.html" style="--d: ${u.dominante}; --a: ${u.accent}; --t: ${texteSur(u.dominante)}">
-${ph ? `<img src="${img(ph, pre)}" alt="${e(p.titre)}, photo du spectacle" loading="lazy">` : ''}
+${ph ? `<img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="${e(p.titre)}, photo du spectacle" loading="lazy">` : ''}
 <span class="titre-affiche">${e(p.titre)}</span>
 <span class="corps"><span class="accroche">${e(p.accroche || p.resume.split('\n')[0])}</span><span class="infos">${infosPiece(p).map(e).join(' · ')}</span></span></a>`;
   }
@@ -262,7 +272,7 @@ ${p.teaser ? video(p.teaser, `Teaser de ${p.titre}`, u) : manque(`teaser de ${p.
 <h2>Le spectacle</h2>${paragraphes(p.resume)}
 ${p.theme ? `<p class="discret">Thème : ${e(p.theme)}</p>` : ''}
 ${extraits.length ? `<h2>Extraits</h2><div class="extraits">${extraits.map(([l, t], i) => video(l, t || `Extrait ${i + 1}`, u)).join('')}</div>` : ''}
-${phs.length ? `<h2>En images</h2><div class="galerie">${phs.map((ph) => `<figure><img src="${img(ph, pre)}" alt="${e(p.titre)}, photo du spectacle" loading="lazy">${credit(ph)}</figure>`).join('')}</div>` : ''}
+${phs.length ? `<h2>En images</h2><div class="galerie">${phs.map((ph) => `<figure><img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="${e(p.titre)}, photo du spectacle" loading="lazy">${credit(ph)}</figure>`).join('')}</div>` : ''}
 ${p.ateliers ? `<h2>Autour du spectacle</h2>${paragraphes(p.ateliers)}` : ''}
 </div>
 <aside>
