@@ -439,3 +439,22 @@ table.tableau-ventes { width: 100%; border-collapse: collapse; font-size: .9rem;
 table.tableau-ventes th { text-align: left; font-weight: 600; color: var(--encre-douce); padding: .35rem .5rem; border-bottom: 1px solid var(--ligne); }
 table.tableau-ventes td { padding: .35rem .5rem; border-bottom: 1px solid var(--ligne); white-space: nowrap; }
 table.tableau-ventes td:first-child { white-space: normal; }
+
+/* Association : échéancier */
+.tag.etat-retard { background: #f6d9cc; color: #8a2f10; }
+.tag.etat-proche { background: #fbecd9; color: #7a4a12; }
+.tag.etat-venir { background: #e4ecf1; color: var(--nuit, #2a546c); }
+.tag.etat-faite { background: #dcefe0; color: #24572f; }
+.lien-texte { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.lien-texte:hover { text-decoration: underline; }
+@media (prefers-color-scheme: dark) {
+  .tag.etat-retard { background: #5a2a1a; color: #f6d9cc; }
+  .tag.etat-proche { background: #4f3a1c; color: #fbecd9; }
+  .tag.etat-venir { background: #24323d; color: #cfe0ea; }
+  .tag.etat-faite { background: #1f3d27; color: #dcefe0; }
+}
+.case { display: inline-flex; align-items: center; gap: .35rem; }
+.case input[type=checkbox] { width: auto; margin: 0; }
+.presences { display: grid; gap: .25rem; }
+.presence { display: flex; gap: 1.2rem; align-items: center; padding: .2rem 0; border-bottom: 1px solid var(--ligne); }
+.presence > span { min-width: 12rem; }

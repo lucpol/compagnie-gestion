@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   aujourdhui, db, FACTURATION_DEFAUT, lireFacturation, type Analyse, type Appel, type Contact, type Echange, type Evenement, type Facture,
-  type Liste, type Operation, type Piece, type Projet,
+  type Liste, type Membre, type Obligation, type Operation, type Piece, type Piste, type Projet, type Reunion,
 } from '../db';
 import { useInstitutions } from '../components/ui';
 import Graphique from '../components/Graphique';
@@ -11,7 +11,7 @@ import { svgBarres, svgColonnes } from '../lib/graphiques';
 import { calculer, indicateur, INDICATEURS, PERIODES, RAPPORTS_MODELES, resultat, type Bloc, type Contexte, type Indicateur, type Rapport, type Resultat } from '../lib/rapports';
 import { definitionRapport } from '../lib/rapportPdf';
 
-const FAMILLES: Indicateur['famille'][] = ['Démarchage', 'Institutions', 'Argent', 'Agenda', 'Financements'];
+const FAMILLES: Indicateur['famille'][] = ['Démarchage', 'Institutions', 'Ventes', 'Argent', 'Agenda', 'Financements', 'Association'];
 const TYPES: Record<Resultat['type'], string> = { tuile: 'chiffre clé', barres: 'barres', mois: 'évolution par mois', tableau: 'tableau' };
 
 function useContexte(): Contexte {
@@ -27,7 +27,11 @@ function useContexte(): Contexte {
   const analyses = useLiveQuery(() => db.analyses.toArray(), [], [] as Analyse[]);
   const pieces = useLiveQuery(() => db.pieces.toArray(), [], [] as Piece[]);
   const facturation = useLiveQuery(() => lireFacturation(), [], FACTURATION_DEFAUT);
-  return { institutions, contacts, echanges, evenements, appels, factures, operations, projets, listes, analyses, pieces, facturation, aujourdhui: aujourdhui() };
+  const pistes = useLiveQuery(() => db.pistes.toArray(), [], [] as Piste[]);
+  const membres = useLiveQuery(() => db.membres.toArray(), [], [] as Membre[]);
+  const reunions = useLiveQuery(() => db.reunions.toArray(), [], [] as Reunion[]);
+  const obligations = useLiveQuery(() => db.obligations.toArray(), [], [] as Obligation[]);
+  return { pistes, membres, reunions, obligations, institutions, contacts, echanges, evenements, appels, factures, operations, projets, listes, analyses, pieces, facturation, aujourdhui: aujourdhui() };
 }
 
 function VueBloc({ bloc, res }: { bloc: Bloc; res: Resultat | null }) {

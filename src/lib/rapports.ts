@@ -1,7 +1,9 @@
 import {
   STATUTS, type Analyse, type Appel, type Contact, type Echange, type Evenement, type Facturation, type Facture, type Institution, type Liste,
-  type Operation, type Piece, type Projet,
+  type Membre, type Obligation, type Operation, type Piece, type Piste, type Projet, type Reunion,
 } from '../db';
+import { aSurveiller, cotisations, etat } from './association';
+import { entonnoir, estOuverte, moisSuivants, prevision, SIGNEES } from './ventes';
 import { annee, dans, mouvements, parMois as moisComptes, saison, saisonDe, synthese, TOUT, type Mouvement, type Periode } from './comptes';
 import { bilan, institutionsDeListe, suivre } from './demarchage';
 import { euros, syntheseAnnee } from './facturation';
@@ -12,6 +14,7 @@ import { REGIONS } from '../data/regions';
 export interface Contexte {
   institutions: Institution[]; contacts: Contact[]; echanges: Echange[]; evenements: Evenement[]; appels: Appel[]; factures: Facture[];
   operations: Operation[]; projets: Projet[]; listes: Liste[]; analyses: Analyse[]; pieces: Piece[]; facturation: Facturation; aujourdhui: string;
+  pistes: Piste[]; membres: Membre[]; reunions: Reunion[]; obligations: Obligation[];
 }
 
 export type PeriodeCle = 'saison' | 'saison-precedente' | 'annee' | '12mois' | 'tout';
@@ -39,7 +42,7 @@ export type Resultat =
 export interface Indicateur {
   cle: string;
   titre: string;
-  famille: 'Démarchage' | 'Institutions' | 'Argent' | 'Agenda' | 'Financements';
+  famille: 'Démarchage' | 'Institutions' | 'Ventes' | 'Argent' | 'Agenda' | 'Financements' | 'Association';
   type: Resultat['type'];
   /** Ce que montre l'indicateur, en une phrase. */
   aide: string;
@@ -144,6 +147,27 @@ export const INDICATEURS: Indicateur[] = [
   { cle: 'app-echeances', titre: 'Dates limites à venir', famille: 'Financements', type: 'tableau', aide: 'Appels à projets et dossiers non encore déposés.',
     calcul: ({ ctx }) => { const t = ctx.appels.filter((x) => x.dateLimite >= ctx.aujourdhui && !['Déposé', 'Accepté', 'Refusé'].includes(x.statut)).sort((a, b) => a.dateLimite.localeCompare(b.dateLimite)).slice(0, 10);
       return { type: 'tableau', colonnes: ['Date limite', 'Dossier', 'Organisme', 'Statut'], lignes: t.map((x) => [fmt(x.dateLimite), x.titre, x.organisme, x.statut]), liens: t.map((x) => `/financements/${x.id}`) }; } },
+  // ---------- Ventes ----------
+  { cle: 'ven-ouvertes', titre: 'Pistes de vente ouvertes', famille: 'Ventes', type: 'tuile', aide: 'Pistes ni signées ni perdues, et les dates qu\'elles représentent.',
+    calcul: ({ ctx }) => { const o = ctx.pistes.filter(estOuverte); return { type: 'tuile', valeur: String(o.length), sous: `${o.reduce((s, p) => s + p.nbDates, 0)} date(s) en jeu` }; } },
+  { cle: 'ven-signees', titre: 'Dates signées', famille: 'Ventes', type: 'tuile', aide: 'Dates sous contrat ou jouées (toutes pièces).',
+    calcul: ({ ctx }) => { const s = ctx.pistes.filter((p) => SIGNEES.includes(p.etape)); return { type: 'tuile', valeur: String(s.reduce((t, p) => t + p.nbDates, 0)), sous: `${s.length} contrat(s)` }; } },
+  { cle: 'ven-entonnoir', titre: 'Entonnoir des ventes', famille: 'Ventes', type: 'barres', aide: 'Nombre de dates à chaque étape, de « Repérée » à « Jouée ».',
+    calcul: ({ ctx }) => ({ type: 'barres', unite: 'date(s)', donnees: entonnoir(ctx.pistes).filter((e) => e.dates).map((e) => ({ libelle: e.etape, valeur: e.dates })) }) },
+  { cle: 'ven-prevision', titre: 'Prévision des dates (6 mois)', famille: 'Ventes', type: 'mois', aide: 'Dates assurées et dates pondérées par la chance de signer, mois par mois.',
+    calcul: ({ ctx }) => { const pr = prevision(ctx.pistes, moisSuivants(ctx.aujourdhui.slice(0, 7), 6));
+      return { type: 'mois', periodes: pr.map((x) => new Date(`${x.mois}-15T12:00:00`).toLocaleDateString('fr-FR', { month: 'short' })), series: [{ nom: 'Assurées', valeurs: pr.map((x) => x.datesAssurees), couleur: COULEURS.nuit }, { nom: 'Pondérées', valeurs: pr.map((x) => x.datesPonderees), couleur: COULEURS.laiton }] }; } },
+  // ---------- Association ----------
+  { cle: 'asso-obligations', titre: 'Obligations en retard', famille: 'Association', type: 'tuile', aide: 'Échéances de l\'association dépassées (AG, déclarations, licence…).',
+    calcul: ({ ctx }) => { const n = ctx.obligations.filter((o) => etat(o, ctx.aujourdhui) === 'en retard').length; return { type: 'tuile', valeur: String(n), alerte: n > 0, sous: `${aSurveiller(ctx.obligations, ctx.aujourdhui, 30).length - n} dans les 30 jours` }; } },
+  { cle: 'asso-cotisations', titre: 'Cotisations de l\'année', famille: 'Association', type: 'tuile', aide: 'Membres à jour de cotisation pour l\'année civile en cours.',
+    calcul: ({ ctx }) => { const c = cotisations(ctx.membres, ctx.aujourdhui.slice(0, 4)); return { type: 'tuile', valeur: `${c.ajour} / ${c.membres}`, sous: euros(c.montant) }; } },
+  { cle: 'asso-echeances', titre: 'Échéancier de l\'association', famille: 'Association', type: 'tableau', aide: 'Les obligations des 90 prochains jours et celles en retard.',
+    calcul: ({ ctx }) => { const t = aSurveiller(ctx.obligations, ctx.aujourdhui, 90);
+      return { type: 'tableau', colonnes: ['Échéance', 'Obligation', 'Domaine', 'État'], lignes: t.map((o) => [fmt(o.echeance), o.titre, o.domaine, etat(o, ctx.aujourdhui)]), liens: t.map(() => '/association') }; } },
+  { cle: 'asso-reunions', titre: 'Réunions des instances', famille: 'Association', type: 'tableau', aide: 'AG, CA et bureau de la période, avec l\'état du PV.',
+    calcul: ({ ctx, p }) => { const t = ctx.reunions.filter((r) => dans(r.date, p)).sort((a, b) => b.date.localeCompare(a.date));
+      return { type: 'tableau', colonnes: ['Date', 'Réunion', 'Présents', 'PV'], lignes: t.map((r) => [fmt(r.date), r.type, String(r.presents.length + r.representes.length), r.pvSigneLe ? `signé le ${fmt(r.pvSigneLe)}` : 'à signer']), liens: t.map(() => '/association?onglet=reunions') }; } },
 ];
 
 export const indicateur = (cle: string) => INDICATEURS.find((i) => i.cle === cle);
@@ -156,11 +180,13 @@ const b = (indicateur: string, large = false): Bloc => ({ indicateur, large });
 export const RAPPORTS_MODELES: Rapport[] = [
   { id: 'ensemble', titre: 'Vue d\'ensemble', description: 'Démarchage, argent, agenda : l\'essentiel en un coup d\'œil.', modele: true, filtres: { periode: 'saison', emetteur: '' },
     blocs: [b('inst-total'), b('dem-contactees'), b('dem-taux'), b('dem-programmes'), b('ag-representations'), b('fin-recettes'), b('fin-resultat'), b('dem-relances'),
-      b('dem-statuts'), b('dem-envois'), b('fin-mois', true), b('inst-interet'), b('inst-pieces'), b('ag-prochaines', true)] },
+      b('dem-statuts'), b('dem-envois'), b('fin-mois', true), b('inst-interet'), b('inst-pieces'), b('ven-prevision'), b('ven-entonnoir'), b('asso-obligations'), b('ag-prochaines', true)] },
   { id: 'demarchage', titre: 'Démarchage', description: 'La vague en cours, les relances, les institutions les plus prometteuses.', modele: true, filtres: { periode: 'saison', emetteur: '' },
     blocs: [b('vague-taux'), b('dem-contactees'), b('dem-taux'), b('dem-programmes'), b('dem-relances'), b('vague-etapes'), b('dem-statuts'), b('dem-envois', true), b('vague-relancer', true), b('inst-top', true), b('inst-regions'), b('inst-types')] },
   { id: 'argent', titre: 'Argent', description: 'Recettes, dépenses, factures et financements.', modele: true, filtres: { periode: 'saison', emetteur: '' },
     blocs: [b('fin-recettes'), b('fin-depenses'), b('fin-resultat'), b('fin-encaisser'), b('app-dossiers'), b('fin-mois', true), b('fin-cat-recettes'), b('fin-cat-depenses'), b('fin-attente', true), b('app-echeances', true)] },
+  { id: 'association', titre: 'Association', description: 'Pour le bureau et le CA : obligations, cotisations, réunions, comptes.', modele: true, filtres: { periode: 'annee', emetteur: '' },
+    blocs: [b('asso-obligations'), b('asso-cotisations'), b('fin-recettes'), b('fin-resultat'), b('asso-echeances', true), b('fin-mois', true), b('asso-reunions', true), b('app-echeances', true)] },
 ];
 
 export function calculer(ctx: Contexte, f: Filtres): Calcul {

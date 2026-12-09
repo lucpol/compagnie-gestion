@@ -35,6 +35,7 @@ import Cibles from './pages/Cibles';
 import Export from './pages/Export';
 import Demarchage from './pages/Demarchage';
 import Comptes from './pages/Comptes';
+import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
 import { useEffect } from 'react';
@@ -61,6 +62,7 @@ export const LIENS = [
   { to: '/financements', ico: '€', label: 'Financements' },
   { to: '/factures', ico: '₣', label: 'Devis et factures' },
   { to: '/comptes', ico: '⚖', label: 'Comptes et budgets' },
+  { to: '/association', ico: '⚑', label: 'Association' },
   { to: '/pilotage', ico: '◔', label: 'Tableaux de bord' },
   { to: '/charte', ico: '✎', label: 'Charte graphique' },
   { to: '/site', ico: '⌘', label: 'Site internet' },
@@ -122,6 +124,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/export" element={<Export />} />
           <Route path="/demarchage" element={<Demarchage />} />
           <Route path="/comptes" element={<Comptes />} />
+          <Route path="/association" element={<Association />} />
           <Route path="/ventes" element={<Ventes />} />
           <Route path="/ventes/:id" element={<PisteFiche />} />
           <Route path="/factures" element={<Factures />} />
