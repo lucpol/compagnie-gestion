@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { aujourdhui, db, lireCompagnie, type Compagnie } from '../db';
+import { aujourdhui, db, lireCompagnie, lireFacturation, REGIMES_TVA, type Compagnie, type Facturation, type RegimeTva } from '../db';
 import { exporterTout, institutionsDepuisCsv, restaurer, telecharger, versCsv } from '../lib/donnees';
 import { Champ, useInstitutions } from '../components/ui';
 import { changerMotDePasse, memoriser, seDeconnecter, utilisateurMemorise } from '../lib/compte';
@@ -28,7 +28,9 @@ export default function Reglages() {
     echanges: await db.echanges.count(), courriers: await db.courriers.count(),
   }), []);
 
-  useEffect(() => { lireCompagnie().then(setC); }, []);
+  const [fa, setFa] = useState<Facturation | null>(null);
+  useEffect(() => { lireCompagnie().then(setC); lireFacturation().then(setFa); }, []);
+  const enregistrerFacturation = async () => { if (fa) { await db.reglages.put({ cle: 'facturation', valeur: fa }); setInfo('Réglages de facturation enregistrés.'); } };
 
   const [mdp, setMdp] = useState({ actuel: '', nouveau: '', confirmation: '' });
 
@@ -103,6 +105,7 @@ export default function Reglages() {
       { cle: 'civilite', titre: 'Civilité' }, { cle: 'prenom', titre: 'Prénom' }, { cle: 'nom', titre: 'Nom' },
       { cle: 'fonction', titre: 'Fonction' }, { cle: 'institution', titre: 'Institution' },
       { cle: 'email', titre: 'E-mail' }, { cle: 'telephone', titre: 'Téléphone' }, { cle: 'notes', titre: 'Notes' },
+      { cle: 'origineEmail', titre: "Origine de l'adresse" }, { cle: 'sourceDonnees', titre: 'Source' }, { cle: 'collecteLe', titre: 'Collectée le' },
     ]), 'text/csv');
   };
 
@@ -123,6 +126,27 @@ export default function Reglages() {
           ))}
         </div>}
         <button className="principal" onClick={enregistrer} disabled={!c}>Enregistrer</button>
+      </div>
+
+      <div className="carte">
+        <h2 style={{ marginTop: 0 }}>Facturation</h2>
+        <p className="discret">Utilisé pour les devis et factures. Le régime de TVA dépend du statut de la compagnie : en cas de doute, demandez à votre expert-comptable.</p>
+        {fa && <div className="formulaire">
+          <Champ label="Régime de TVA">
+            <select value={fa.regimeTva} onChange={(e) => setFa({ ...fa, regimeTva: e.target.value as RegimeTva })}>
+              <option value="franchise">Franchise en base (micro, petite structure) : {REGIMES_TVA.franchise}</option>
+              <option value="association">Association non lucrative : {REGIMES_TVA.association}</option>
+              <option value="assujetti">Assujettie à la TVA (TVA facturée)</option>
+            </select>
+          </Champ>
+          {fa.regimeTva === 'assujetti' && <Champ label="Taux par défaut (%)"><select value={fa.tauxDefaut} onChange={(e) => setFa({ ...fa, tauxDefaut: Number(e.target.value) })}>{[5.5, 10, 20, 2.1, 0].map((x) => <option key={x} value={x}>{String(x).replace('.', ',')} %{x === 5.5 ? ' (vente de spectacles)' : ''}</option>)}</select></Champ>}
+          <Champ label="Délai de paiement (jours)"><input type="number" value={fa.delaiPaiementJours} onChange={(e) => setFa({ ...fa, delaiPaiementJours: Number(e.target.value) })} /></Champ>
+          <Champ label="Validité des devis (jours)"><input type="number" value={fa.validiteDevisJours} onChange={(e) => setFa({ ...fa, validiteDevisJours: Number(e.target.value) })} /></Champ>
+          <Champ label="IBAN"><input value={fa.iban} onChange={(e) => setFa({ ...fa, iban: e.target.value })} /></Champ>
+          <Champ label="BIC"><input value={fa.bic} onChange={(e) => setFa({ ...fa, bic: e.target.value })} /></Champ>
+          <Champ label="Mention libre en bas des factures" large><input value={fa.mentions} onChange={(e) => setFa({ ...fa, mentions: e.target.value })} /></Champ>
+        </div>}
+        <button className="principal" onClick={enregistrerFacturation} disabled={!fa}>Enregistrer</button>
       </div>
 
       <div className="carte">

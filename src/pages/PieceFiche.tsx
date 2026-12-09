@@ -59,6 +59,11 @@ export default function PieceFiche() {
             </select>
           </Champ>
           <Champ label="N° de dépôt SACD"><input value={f.numeroSacd} disabled={!f.deposeeSacd} onChange={(e) => set('numeroSacd', e.target.value)} /></Champ>
+          <Champ label="Sur le site de la compagnie">
+            <select value={f.surLeSite ? 'oui' : 'non'} onChange={(e) => set('surLeSite', e.target.value === 'oui')}>
+              <option value="non">Non</option><option value="oui">Oui, l'afficher</option>
+            </select>
+          </Champ>
           <Champ label="Lien vers le dossier (Drive, site…)" large><input value={f.lienDossier} onChange={(e) => set('lienDossier', e.target.value)} /></Champ>
           <Champ label="Notes" large><textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Champ>
         </div>

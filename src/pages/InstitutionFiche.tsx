@@ -93,6 +93,13 @@ export default function InstitutionFiche() {
           <Champ label="Étiquettes (séparées par des virgules)" large>
             <input value={tags} placeholder="jeune public, Occitanie, saison 2027-2028" onChange={(e) => { setTags(e.target.value); setModifie(true); }} />
           </Champ>
+          <Champ label="Source des coordonnées (RGPD)"><input value={f.sourceDonnees ?? ''} placeholder="site de la structure, annuaire, salon…" onChange={(e) => set('sourceDonnees', e.target.value)} /></Champ>
+          <Champ label="Contact uniquement par formulaire ?">
+            <select value={f.formulaireSeul ? 'oui' : 'non'} onChange={(e) => set('formulaireSeul', e.target.value === 'oui')}>
+              <option value="non">Non : la structure publie des adresses</option>
+              <option value="oui">Oui : pas d'adresse nominative (ne pas en reconstituer)</option>
+            </select>
+          </Champ>
           <Champ label="Notes" large><textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Champ>
         </div>
         <div className="actions">

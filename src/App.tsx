@@ -21,6 +21,15 @@ import AppelFiche from './pages/AppelFiche';
 import Menu from './pages/Menu';
 import Envoi from './pages/Envoi';
 import Carte from './pages/Carte';
+import Rgpd from './pages/Rgpd';
+import Factures from './pages/Factures';
+import FactureFiche from './pages/FactureFiche';
+import Pilotage from './pages/Pilotage';
+import Charte from './pages/Charte';
+import Site from './pages/Site';
+import { useEffect } from 'react';
+import { appliquerCharte } from './lib/charte';
+import { useCharte } from './lib/useCharte';
 import { useCompagnie, EtatSynchro } from './components/ui';
 
 /** `mobile` : affiché dans la barre du bas sur téléphone ; les autres sont dans « Plus ». */
@@ -36,11 +45,18 @@ export const LIENS = [
   { to: '/projets', ico: '◇', label: 'Projets' },
   { to: '/catalogue', ico: '❡', label: 'Catalogue' },
   { to: '/financements', ico: '€', label: 'Financements' },
+  { to: '/factures', ico: '₣', label: 'Devis et factures' },
+  { to: '/pilotage', ico: '◔', label: 'Pilotage' },
+  { to: '/charte', ico: '✎', label: 'Charte graphique' },
+  { to: '/site', ico: '⌘', label: 'Site internet' },
+  { to: '/rgpd', ico: '⛨', label: 'RGPD' },
   { to: '/reglages', ico: '⚙', label: 'Réglages' },
 ];
 
 export default function App({ utilisateur }: { utilisateur: string }) {
   const compagnie = useCompagnie();
+  const charte = useCharte();
+  useEffect(() => appliquerCharte(charte), [charte]);
   return (
     <div className="coque">
       <nav className="nav">
@@ -78,6 +94,12 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/menu" element={<Menu />} />
           <Route path="/envoi" element={<Envoi />} />
           <Route path="/carte" element={<Carte />} />
+          <Route path="/rgpd" element={<Rgpd />} />
+          <Route path="/pilotage" element={<Pilotage />} />
+          <Route path="/charte" element={<Charte />} />
+          <Route path="/site" element={<Site />} />
+          <Route path="/factures" element={<Factures />} />
+          <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
       </main>

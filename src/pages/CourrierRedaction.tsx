@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks';
 import { aujourdhui, dansNJours, db, formatDate, maintenant, nomContact, nouvelEchange, type Courrier, type Modele } from '../db';
 import { aCompleter, genererCourrier, lienMailto } from '../lib/courrier';
-import { Champ, useCompagnie, useContacts, useInstitutions } from '../components/ui';
+import { Champ, useCompagnie, useContacts, useInstitutions, useOppositions } from '../components/ui';
+import { peutSolliciter, peutSolliciterInstitution } from '../lib/rgpd';
 
 export default function CourrierRedaction() {
   const { id } = useParams();
@@ -14,6 +15,7 @@ export default function CourrierRedaction() {
   const compagnie = useCompagnie();
   const institutions = useInstitutions();
   const contacts = useContacts();
+  const oppositions = useOppositions();
   const modeles = useLiveQuery(() => db.modeles.toArray(), [], [] as Modele[]);
   const n = (k: string) => (params.get(k) ? Number(params.get(k)) : undefined);
 
@@ -45,6 +47,7 @@ export default function CourrierRedaction() {
   const contactsFiltres = f.institutionId ? contacts.filter((c) => c.institutionId === f.institutionId) : contacts;
   const manquants = aCompleter(`${f.objet}\n${f.corps}`);
   const email = contact?.email || institution?.email || '';
+  const verdict = contact ? peutSolliciter(contact, institution, oppositions) : institution ? peutSolliciterInstitution(institution, oppositions) : { ok: true };
 
   const regenerer = () => {
     if (!modele) return;
@@ -95,6 +98,7 @@ export default function CourrierRedaction() {
         <h1>{nouveau ? 'Rédiger un courrier' : 'Courrier'}</h1>
         <span className={`badge ${f.statut === 'envoyé' ? 's-programme' : 's-a-contacter'}`}>{f.statut}</span>
       </div>
+      {!verdict.ok && <div className="alerte-rgpd">⛔ Destinataire à ne pas solliciter : {verdict.raison}.</div>}
 
       <div className="carte">
         <div className="formulaire">

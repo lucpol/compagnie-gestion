@@ -25,6 +25,9 @@ export const VARIABLES: { cle: string; aide: string }[] = [
   { cle: 'compagnie.email', aide: 'E-mail de la compagnie' },
   { cle: 'compagnie.telephone', aide: 'Téléphone de la compagnie' },
   { cle: 'compagnie.site', aide: 'Site internet de la compagnie' },
+  { cle: 'compagnie.adresse', aide: 'Adresse postale de la compagnie' },
+  { cle: 'compagnie.siret', aide: 'SIRET de la compagnie' },
+  { cle: 'compagnie.licence', aide: "Licence d'entrepreneur du spectacle" },
   { cle: 'date', aide: 'Date du jour en toutes lettres' },
 ];
 
@@ -57,6 +60,9 @@ export function valeurs(ctx: Contexte): Record<string, string> {
     'compagnie.email': k.email,
     'compagnie.telephone': k.telephone,
     'compagnie.site': k.siteWeb,
+    'compagnie.adresse': k.adresse,
+    'compagnie.siret': k.siret,
+    'compagnie.licence': k.licence,
     date: formatDate(ctx.date ?? aujourdhui()),
   };
 }
@@ -179,5 +185,55 @@ Deux places sont réservées à votre nom ; il suffit de me confirmer votre venu
 
 {{compagnie.signataire}}
 {{compagnie.nom}} – {{compagnie.telephone}}`,
+  },
+  {
+    id: 6,
+    titre: 'Contrat de cession du droit d\'exploitation d\'un spectacle',
+    categorie: 'Contrat',
+    objet: 'Contrat de cession – [titre du spectacle] – {{institution.nom}}',
+    corps: `CONTRAT DE CESSION DU DROIT D'EXPLOITATION D'UN SPECTACLE
+
+ENTRE LES SOUSSIGNÉS :
+
+{{compagnie.nom}}, {{compagnie.adresse}}
+SIRET : {{compagnie.siret}} – Licence d'entrepreneur du spectacle : {{compagnie.licence}}
+représentée par {{compagnie.signataire}}, en qualité de {{compagnie.fonction}},
+ci-après dénommée « le Producteur »,
+
+ET
+
+{{institution.nom}}, {{institution.adresse}} {{institution.ville}}
+SIRET : [SIRET de l'organisateur] – Licence : [licence de l'organisateur]
+représenté(e) par [nom et qualité du signataire],
+ci-après dénommé(e) « l'Organisateur ».
+
+ARTICLE 1 – OBJET
+Le Producteur cède à l'Organisateur le droit d'exploitation du spectacle [titre du spectacle], de [auteur], mis en scène par [metteur en scène], pour [nombre] représentation(s) :
+[date(s) et heure(s)] – [lieu, adresse].
+
+ARTICLE 2 – OBLIGATIONS DU PRODUCTEUR
+Le Producteur fournit le spectacle entièrement monté et assume la responsabilité artistique des représentations. Il assure la rémunération, les charges sociales et fiscales de son personnel (artistes et techniciens), qu'il emploie en qualité d'employeur.
+
+ARTICLE 3 – OBLIGATIONS DE L'ORGANISATEUR
+L'Organisateur fournit le lieu de représentation en ordre de marche, conforme à la fiche technique jointe, ainsi que le personnel d'accueil et de sécurité. Il assure la billetterie, déclare les recettes et acquitte les droits d'auteur auprès de la SACD [ou : les droits d'auteur sont à la charge de …].
+
+ARTICLE 4 – CONDITIONS FINANCIÈRES
+En contrepartie, l'Organisateur verse au Producteur la somme de [montant] € HT par représentation, soit [montant total] € HT, [TVA ou mention d'exonération], sur présentation d'une facture.
+S'y ajoutent les frais de transport ([montant] €), d'hébergement et de repas ([prise en charge directe / défraiement selon le barème Syndeac]).
+Règlement par virement dans les [30] jours suivant la représentation.
+
+ARTICLE 5 – ANNULATION
+Le présent contrat se trouverait suspendu ou annulé de plein droit et sans indemnité en cas de force majeure. Toute annulation du fait de l'une des parties entraîne le versement à l'autre d'une indemnité égale à [pourcentage] % du prix de cession.
+
+ARTICLE 6 – ASSURANCES
+Chaque partie déclare être assurée pour sa responsabilité civile et les biens dont elle a la charge.
+
+ARTICLE 7 – LITIGES
+En cas de litige, les parties s'engagent à rechercher une solution amiable avant toute action devant les tribunaux compétents.
+
+Fait en deux exemplaires, le {{date}}.
+
+Pour le Producteur                                   Pour l'Organisateur
+{{compagnie.signataire}}                             [nom]`,
   },
 ];

@@ -39,3 +39,15 @@ describe('sauvegarde', () => {
     await expect(restaurer({} as never, new BaseCompagnie('test-refus'))).rejects.toThrow();
   });
 });
+
+describe('liste d’opposition et restauration', () => {
+  it('une restauration ne retire jamais une opposition', async () => {
+    const { BaseCompagnie } = await import('../db');
+    const { restaurer } = await import('./donnees');
+    const base = new BaseCompagnie('test-opposition');
+    await base.oppositions.add({ valeur: 'a@b.fr', nom: '', date: '2026-12-01', canal: 'E-mail', motif: '' });
+    await restaurer({ application: 'compagnie-gestion', version: 1, exporteLe: '', donnees: { oppositions: [{ id: 5, valeur: 'c@d.fr', nom: '', date: '2026-11-01', canal: 'E-mail', motif: '' }] } }, base);
+    expect((await base.oppositions.toArray()).map((o) => o.valeur).sort()).toEqual(['a@b.fr', 'c@d.fr']);
+    base.close();
+  });
+});

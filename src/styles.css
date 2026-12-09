@@ -26,7 +26,7 @@ a { color: var(--accent); }
 .discret { color: var(--encre-douce); font-size: .9rem; }
 
 .coque { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
-.nav { background: var(--accent); color: #fff; padding: 1.2rem .8rem; position: sticky; top: 0; height: 100vh; }
+.nav { background: var(--accent); color: #fff; padding: 1.2rem .8rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .nav .marque { font-family: var(--police-titre); font-size: 1.2rem; margin: 0 .6rem 1.4rem; }
 .nav a { display: flex; gap: .6rem; align-items: center; color: #fff; text-decoration: none; padding: .55rem .7rem; border-radius: 8px; opacity: .85; }
 .nav a.active, .nav a:hover { background: rgba(255,255,255,.14); opacity: 1; }
@@ -105,7 +105,18 @@ label.champ > span { display: block; font-size: .85rem; color: var(--encre-douce
   .impression .lieu-date { text-align: right; margin-bottom: 1cm; }
   .impression .objet { font-weight: bold; margin-bottom: .8cm; }
   .impression .corps { white-space: pre-wrap; }
+  .facture-imprimee { font-family: var(--police) !important; font-size: 10.5pt !important; }
+  .fi-entete { display: flex; justify-content: space-between; gap: 1cm; }
+  .fi-titre { font-size: 16pt; font-weight: bold; margin-bottom: .2cm; }
+  .fi-lignes { width: 100%; border-collapse: collapse; margin: .6cm 0; }
+  .fi-lignes th, .fi-lignes td { border-bottom: 1px solid #999; padding: 4pt 6pt; text-align: right; }
+  .fi-lignes th:first-child, .fi-lignes td:first-child { text-align: left; }
+  .fi-totaux { text-align: right; }
+  .fi-mentions { margin-top: 1cm; font-size: 8.5pt; color: #333; }
+  .fi-mentions p { margin: 0 0 3pt; }
 }
+.impression.facture-imprimee { display: none; }
+@media print { .impression.facture-imprimee { display: block; } body { background: #fff; } }
 
 .ecran-acces { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
 .ecran-acces .carte { width: 100%; max-width: 380px; padding: 1.6rem; }
@@ -194,3 +205,58 @@ input.retard { color: var(--alerte); }
 .zone-nom { font: 600 26px var(--police); fill: var(--encre); }
 .zone-nombre { font: 20px var(--police); fill: var(--encre-douce); }
 .zone .point-inst { r: 8px; }
+
+/* RGPD */
+.alerte-rgpd { background: #fbe3e1; border: 1px solid var(--alerte); color: #7a1d14; padding: .7rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 600; }
+.encadre-rgpd { border: 1px solid var(--ligne); background: var(--accent-doux); border-radius: 10px; padding: .8rem 1rem; margin: .5rem 0 1rem; }
+.encadre-rgpd p { margin: .3rem 0 .6rem; }
+label.coche { display: flex; gap: .5rem; align-items: flex-start; margin-bottom: .6rem; cursor: pointer; }
+label.coche input { width: auto; margin-top: .25rem; flex: 0 0 auto; }
+.liste li.bloque .titre { text-decoration: line-through; color: var(--encre-douce); }
+.regles li { margin-bottom: .5rem; }
+dl.registre { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; }
+dl.registre dt { font-weight: 600; } dl.registre dd { margin: 0; }
+@media (max-width: 760px) { dl.registre { grid-template-columns: 1fr; } dl.registre dd { margin-bottom: .5rem; } }
+
+/* Devis et factures */
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.tuile { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: .8rem 1rem; display: flex; flex-direction: column; gap: .2rem; }
+.tuile span { font-size: .85rem; color: var(--encre-douce); }
+.tuile strong { font-size: 1.4rem; font-family: var(--police-titre); font-weight: normal; }
+.tuile.alerte { border-color: var(--alerte); } .tuile.alerte strong { color: var(--alerte); }
+.montant { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.liste li .montant { margin: 0 .6rem; }
+table.lignes-facture { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+table.lignes-facture th { text-align: left; font-weight: 500; font-size: .85rem; color: var(--encre-douce); padding: .2rem .3rem; }
+table.lignes-facture td { padding: .2rem .3rem; vertical-align: middle; }
+table.lignes-facture td:nth-child(2) input { max-width: 5rem; } table.lignes-facture td:nth-child(3) input { max-width: 9rem; }
+.totaux { text-align: right; margin: .8rem 0 1rem; display: flex; flex-direction: column; gap: .2rem; align-items: flex-end; }
+.totaux .ttc { font-size: 1.15rem; }
+@media (max-width: 760px) { table.lignes-facture thead { display: none; } table.lignes-facture tr { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; border-bottom: 1px solid var(--ligne); padding: .4rem 0; } table.lignes-facture td:first-child { grid-column: 1 / -1; } }
+
+/* Pilotage : une seule teinte (accent), valeurs écrites en encre */
+.tuile small { font-size: .8rem; }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 1rem; }
+.barres { display: grid; gap: 6px; }
+.barre-ligne { display: grid; grid-template-columns: 9rem 1fr 2.5rem; align-items: center; gap: .6rem; }
+.barre-libelle { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre-piste { height: 14px; }
+.barre-ligne .barre { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.barre-valeur { font-variant-numeric: tabular-nums; text-align: right; color: var(--encre); }
+.colonnes { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; align-items: end; height: 180px; }
+.colonne { display: flex; flex-direction: column; align-items: center; height: 100%; }
+.colonne-piste { flex: 1; width: 70%; display: flex; align-items: flex-end; }
+.colonne .barre { display: block; width: 100%; min-height: 0; background: var(--accent); border-radius: 4px 4px 0 0; }
+.colonne-valeur { font-size: .8rem; height: 1.1rem; font-variant-numeric: tabular-nums; }
+.colonne-libelle { font-size: .75rem; color: var(--encre-douce); border-top: 1px solid var(--ligne); width: 100%; text-align: center; padding-top: 2px; }
+
+/* Charte et site */
+.apercu-logo { max-height: 56px; max-width: 160px; border: 1px solid var(--ligne); border-radius: 6px; background: #fff; padding: 4px; }
+.choix-couleur { display: flex; gap: .4rem; } .choix-couleur input[type='color'] { width: 3rem; padding: 2px; height: 2.4rem; }
+.apercu-charte { border-radius: 12px; overflow: hidden; border: 1px solid var(--ligne); }
+.apercu-bandeau { color: #fff; padding: 1.4rem; text-align: center; }
+.apercu-bandeau img { max-height: 70px; margin-bottom: .5rem; }
+.apercu-nom { font-size: 1.8rem; }
+.apercu-pastille { display: inline-block; width: 1rem; height: 1rem; border-radius: 99px; vertical-align: middle; }
+.apercu-site { width: 100%; height: 75vh; border: 0; display: block; background: #fff; }
+.fi-logo { max-height: 2cm; max-width: 6cm; }

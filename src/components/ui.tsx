@@ -38,6 +38,10 @@ export function useInstitutions() {
   return useLiveQuery(() => db.institutions.orderBy('nom').toArray(), [], []);
 }
 
+export function useOppositions() {
+  return useLiveQuery(() => db.oppositions.toArray(), [], []);
+}
+
 export function useContacts() {
   return useLiveQuery(() => db.contacts.orderBy('nom').toArray(), [], []);
 }

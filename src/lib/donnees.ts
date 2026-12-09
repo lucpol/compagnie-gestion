@@ -13,7 +13,13 @@ export interface Sauvegarde {
 /** Au premier lancement : modèles de courriers par défaut. */
 export async function initialiser(base: BaseCompagnie = db) {
   // Identifiants fixes : si deux appareils les créent, ils se confondent au lieu de se dupliquer.
-  if ((await base.modeles.count()) === 0) await base.modeles.bulkPut(MODELES_PAR_DEFAUT);
+  // Les modèles ajoutés dans une version ultérieure (contrat de cession…) arrivent une seule fois,
+  // pour ne pas faire réapparaître un modèle que l'utilisateur a supprimé.
+  const r = await base.reglages.get('modelesInstalles');
+  const deja = new Set((r?.valeur as number[] | undefined) ?? ((await base.modeles.count()) > 0 ? [1, 2, 3, 4, 5] : []));
+  const manquants = MODELES_PAR_DEFAUT.filter((m) => !deja.has(m.id!));
+  if (manquants.length) await base.modeles.bulkPut(manquants);
+  if (manquants.length || !r) await base.reglages.put({ cle: 'modelesInstalles', valeur: MODELES_PAR_DEFAUT.map((m) => m.id!) });
 }
 
 export async function exporterTout(base: BaseCompagnie = db): Promise<Sauvegarde> {
@@ -29,6 +35,13 @@ export async function restaurer(s: Sauvegarde, base: BaseCompagnie = db) {
   }
   await base.transaction('rw', TABLES.map((t) => base.table(t)), async () => {
     for (const t of TABLES) {
+      // La liste d'opposition est permanente : une ancienne sauvegarde la complète sans jamais l'effacer.
+      if (t === 'oppositions') {
+        const deja = new Set((await base.oppositions.toArray()).map((o) => o.valeur));
+        const lignes = (s.donnees.oppositions ?? []) as { valeur: string }[];
+        for (const o of lignes) if (!deja.has(o.valeur)) { const { id: _id, ...reste } = o as { id?: number; valeur: string }; await base.table(t).add(reste); }
+        continue;
+      }
       // delete() plutôt que clear() : les suppressions doivent être vues par la synchronisation.
       await base.table(t).toCollection().delete();
       const lignes = s.donnees[t];
@@ -106,6 +119,7 @@ const ALIAS: Record<string, keyof Institution> = {
   statut: 'statut', etat: 'statut',
   tags: 'tags', etiquettes: 'tags', 'mots-cles': 'tags',
   notes: 'notes', remarques: 'notes', commentaire: 'notes', commentaires: 'notes',
+  source: 'sourceDonnees', 'source des donnees': 'sourceDonnees', provenance: 'sourceDonnees',
 };
 
 export function institutionsDepuisCsv(texte: string): Institution[] {

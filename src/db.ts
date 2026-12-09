@@ -65,6 +65,32 @@ export interface Institution {
   pays?: string;
   /** Adresse + ville au moment du géocodage : on relocalise si elles changent. */
   geocodeDe?: string;
+  /** RGPD : où les coordonnées ont été trouvées. */
+  sourceDonnees?: string;
+  /** La structure ne publie qu'un formulaire de contact, sans adresse nominative : pas de reconstitution d'adresse (CNIL). */
+  formulaireSeul?: boolean;
+}
+
+/** D'où vient l'adresse e-mail d'un contact (RGPD : la source doit être documentée). */
+export const ORIGINES_EMAIL = [
+  'Communiquée par la personne',
+  'Publiée par la structure',
+  'Publiée par la personne (site, réseau professionnel)',
+  'Reconstituée (déduite du format prenom.nom@…)',
+] as const;
+export type OrigineEmail = (typeof ORIGINES_EMAIL)[number] | '';
+export const ORIGINE_RECONSTITUEE: OrigineEmail = 'Reconstituée (déduite du format prenom.nom@…)';
+
+/** Vérification au cas par cas exigée par la CNIL avant d'utiliser une adresse reconstituée. */
+export interface VerifReconstitution {
+  /** La personne a une présence professionnelle visible en ligne (fonction publique, annuaire, réseau pro). */
+  presenceEnLigne: boolean;
+  /** La structure n'a pas pris de mesure pour limiter les contacts (formulaire seul, adresses masquées…). */
+  pasDeRestriction: boolean;
+  /** Pourquoi cette personne précisément (lien entre sa fonction et la sollicitation). */
+  justification: string;
+  /** Date de la vérification, vide tant qu'elle n'est pas faite. */
+  valideLe: string;
 }
 
 export interface Contact {
@@ -79,6 +105,24 @@ export interface Contact {
   notes: string;
   creeLe: string;
   modifieLe: string;
+  /** RGPD : origine de l'adresse e-mail. */
+  origineEmail?: OrigineEmail;
+  /** RGPD : où les coordonnées ont été trouvées (page web, salon, carte de visite…). */
+  sourceDonnees?: string;
+  /** RGPD : date de collecte (AAAA-MM-JJ). */
+  collecteLe?: string;
+  verifReconstitution?: VerifReconstitution;
+}
+
+/** Liste d'opposition permanente : adresses (ou domaines « @exemple.fr ») à ne plus jamais solliciter. */
+export interface Opposition {
+  id?: number;
+  /** Adresse en minuscules, ou « @domaine » pour toute une structure. */
+  valeur: string;
+  nom: string;
+  date: string;
+  canal: string;
+  motif: string;
 }
 
 export interface Echange {
@@ -150,6 +194,8 @@ export interface Piece {
   numeroSacd: string;
   lienDossier: string;
   notes: string;
+  /** Montrée sur le site de la compagnie. */
+  surLeSite?: boolean;
 }
 
 export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;
@@ -162,6 +208,18 @@ export interface Tache {
   /** Étape marquante (première, dépôt de dossier…), mise en avant dans l'agenda. */
   jalon: boolean;
 }
+/** Ligne du budget d'un projet (montants en euros). */
+export interface LigneBudget {
+  id: string;
+  sens: 'depense' | 'recette';
+  categorie: string;
+  libelle: string;
+  prevu: number | '';
+  reel: number | '';
+}
+export const CATEGORIES_DEPENSE = ['Salaires artistes', 'Salaires technique', 'Décor, costumes, accessoires', 'Déplacements, hébergement, repas', 'Droits d\'auteur (SACD)', 'Communication', 'Location de lieu / matériel', 'Administration, assurance', 'Autre'] as const;
+export const CATEGORIES_RECETTE = ['Cessions / ventes du spectacle', 'Subventions publiques', 'Coproductions', 'Billetterie', 'Mécénat, dons', 'Aides (SACD, Adami, Spedidam…)', 'Fonds propres', 'Autre'] as const;
+
 export interface Projet {
   id?: number;
   titre: string;
@@ -174,6 +232,7 @@ export interface Projet {
   partenaires: number[];
   taches: Tache[];
   notes: string;
+  budget?: LigneBudget[];
 }
 
 export const TYPES_EVENEMENT = ['Représentation', 'Répétition', 'Résidence', 'Écriture', 'Rendez-vous', 'Festival / salon', 'Autre'] as const;
@@ -219,6 +278,70 @@ export interface Liste {
   institutionIds: number[];
 }
 
+// ---------- Phase 3 : administration et argent ----------
+
+export type TypeFacture = 'devis' | 'facture' | 'avoir';
+export const STATUTS_DEVIS = ['Brouillon', 'Envoyé', 'Accepté', 'Refusé'] as const;
+export const STATUTS_FACTURE = ['Brouillon', 'Émise', 'Payée', 'Annulée'] as const;
+export interface LigneFacture {
+  id: string;
+  libelle: string;
+  quantite: number | '';
+  prixUnitaire: number | '';
+  /** Taux en %, ignoré si la compagnie n'est pas assujettie à la TVA. */
+  tauxTva: number;
+}
+export interface Facture {
+  id?: number;
+  type: TypeFacture;
+  /** Attribué à l'émission (numérotation continue par année), vide pour un brouillon. */
+  numero: string;
+  date: string;
+  /** Date limite de paiement (facture) ou de validité (devis). */
+  echeance: string;
+  institutionId?: number;
+  projetId?: number;
+  /** Nom et adresse du client tels qu'ils figurent sur le document (figés à l'émission). */
+  client: string;
+  sirenClient: string;
+  objet: string;
+  lignes: LigneFacture[];
+  statut: string;
+  payeeLe: string;
+  modePaiement: string;
+  notes: string;
+  /** Devis d'origine d'une facture, ou facture corrigée par un avoir. */
+  origineId?: number;
+  creeLe: string;
+}
+
+/** Régime de TVA de la compagnie : il détermine la mention portée sur les factures. */
+export const REGIMES_TVA = {
+  franchise: 'TVA non applicable, art. 293 B du CGI',
+  association: 'Association non assujettie à la TVA (art. 261-7-1° du CGI)',
+  assujetti: '',
+} as const;
+export type RegimeTva = keyof typeof REGIMES_TVA;
+export interface Facturation {
+  regimeTva: RegimeTva;
+  /** Taux par défaut des nouvelles lignes (5,5 % pour la vente de spectacles). */
+  tauxDefaut: number;
+  delaiPaiementJours: number;
+  validiteDevisJours: number;
+  iban: string;
+  bic: string;
+  /** Texte libre ajouté en bas des factures. */
+  mentions: string;
+}
+export const FACTURATION_DEFAUT: Facturation = {
+  regimeTva: 'franchise', tauxDefaut: 5.5, delaiPaiementJours: 30, validiteDevisJours: 60, iban: '', bic: '',
+  mentions: '',
+};
+export async function lireFacturation(base: BaseCompagnie = db): Promise<Facturation> {
+  const r = await base.reglages.get('facturation');
+  return { ...FACTURATION_DEFAUT, ...((r?.valeur as Partial<Facturation>) ?? {}) };
+}
+
 export interface Reglage {
   cle: string;
   valeur: unknown;
@@ -236,6 +359,8 @@ export class BaseCompagnie extends Dexie {
   evenements!: Table<Evenement, number>;
   appels!: Table<Appel, number>;
   listes!: Table<Liste, number>;
+  oppositions!: Table<Opposition, number>;
+  factures!: Table<Facture, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -257,13 +382,15 @@ export class BaseCompagnie extends Dexie {
       institutions: '++id, nom, type, statut, ville, region, priorite, *tags, codeDepartement',
       listes: '++id, nom',
     });
+    this.version(4).stores({ oppositions: '++id, valeur' });
+    this.version(5).stores({ factures: '++id, type, numero, date, statut, institutionId, projetId' });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes',
+  'listes', 'oppositions', 'factures',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 
@@ -312,6 +439,7 @@ export function nouveauContact(partiel: Partial<Contact> = {}): Contact {
   const t = maintenant();
   return {
     civilite: '', prenom: '', nom: '', fonction: '', email: '', telephone: '', notes: '',
+    origineEmail: '', sourceDonnees: '', collecteLe: aujourdhui(),
     creeLe: t, modifieLe: t, ...partiel,
   };
 }
@@ -365,3 +493,13 @@ export function nouvelAppel(p: Partial<Appel> = {}): Appel {
 }
 
 export const tacheVide = (): Tache => ({ id: Math.random().toString(36).slice(2, 10), libelle: '', echeance: '', faite: false, jalon: false });
+
+export const ligneVide = (tauxTva = 0): LigneFacture => ({ id: Math.random().toString(36).slice(2, 10), libelle: '', quantite: 1, prixUnitaire: '', tauxTva });
+export const ligneBudgetVide = (sens: LigneBudget['sens']): LigneBudget => ({ id: Math.random().toString(36).slice(2, 10), sens, categorie: sens === 'depense' ? CATEGORIES_DEPENSE[0] : CATEGORIES_RECETTE[0], libelle: '', prevu: '', reel: '' });
+
+export function nouvelleFacture(p: Partial<Facture> = {}): Facture {
+  return {
+    type: 'facture', numero: '', date: aujourdhui(), echeance: '', client: '', sirenClient: '', objet: '', lignes: [],
+    statut: 'Brouillon', payeeLe: '', modePaiement: 'Virement', notes: '', creeLe: maintenant(), ...p,
+  };
+}
