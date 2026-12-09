@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { nomContact } from '../db';
 import { Vide, useContacts, useInstitutions } from '../components/ui';
 
@@ -7,6 +7,9 @@ const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').to
 
 export default function Contacts() {
   const [q, setQ] = useState('');
+  const navigate = useNavigate();
+  const [choix, setChoix] = useState<Set<number>>(new Set());
+  const basculer = (id: number) => setChoix((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const contacts = useContacts();
   const institutions = useInstitutions();
   const inst = (id?: number) => institutions.find((i) => i.id === id);
@@ -25,11 +28,20 @@ export default function Contacts() {
       <div className="filtres">
         <input type="search" placeholder="Rechercher (nom, fonction, institution…)" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
+      {choix.size > 0 && (
+        <div className="barre-selection">
+          <strong>{choix.size} sélectionné(s)</strong>
+          <button className="principal petit" onClick={() => navigate('/envoi', { state: { contactIds: [...choix] } })}>✉ Envoi groupé</button>
+          <button className="petit" onClick={() => setChoix(new Set())}>Tout désélectionner</button>
+        </div>
+      )}
       <div className="carte">
+        {liste.length > 0 && <button className="petit" onClick={() => setChoix(liste.every((c) => choix.has(c.id!)) ? new Set() : new Set(liste.map((c) => c.id!)))}>{liste.every((c) => choix.has(c.id!)) ? 'Tout désélectionner' : 'Tout sélectionner'}</button>}
         {liste.length === 0 ? <Vide>{contacts.length ? 'Aucun résultat.' : 'Aucun contact pour l\'instant.'}</Vide> : (
           <ul className="liste">
             {liste.map((c) => (
               <li key={c.id}>
+                <input type="checkbox" checked={choix.has(c.id!)} onChange={() => basculer(c.id!)} aria-label="Sélectionner" />
                 <Link className="ligne" to={`/contacts/${c.id}`}>
                   <div className="titre">{nomContact(c) || '(sans nom)'}</div>
                   <div className="discret">{[c.fonction, inst(c.institutionId)?.nom, c.email].filter(Boolean).join(' · ')}</div>

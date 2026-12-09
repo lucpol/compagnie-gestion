@@ -21,6 +21,13 @@ describe('remplir', () => {
   });
 });
 
+describe('message commun', () => {
+  it('laisse vides les champs du destinataire mais signale ceux de la compagnie', () => {
+    expect(remplir('{{formule_appel}} {{contact.prenom}}|{{compagnie.email}}', { compagnie }, { sansDestinataire: true }))
+      .toBe('Madame, Monsieur, |[à compléter : compagnie.email]');
+  });
+});
+
 describe('formuleAppel', () => {
   it('reste neutre sans civilité', () => {
     expect(formuleAppel()).toBe('Madame, Monsieur,');

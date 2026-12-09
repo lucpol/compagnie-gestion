@@ -56,6 +56,15 @@ export interface Institution {
   notes: string;
   creeLe: string;
   modifieLe: string;
+  /** Position trouvée par géocodage (adresse ou ville), pour la carte. */
+  lat?: number;
+  lon?: number;
+  /** Code INSEE du département (« 56 », « 2A »…), rempli par le géocodage ou à la main ; « ETR » à l'étranger. */
+  codeDepartement?: string;
+  /** Vide ou « France » pour la France. */
+  pays?: string;
+  /** Adresse + ville au moment du géocodage : on relocalise si elles changent. */
+  geocodeDe?: string;
 }
 
 export interface Contact {
@@ -200,6 +209,16 @@ export interface Appel {
   notes: string;
 }
 
+/** Liste de diffusion : un ensemble de destinataires réutilisable pour les envois groupés. */
+export interface Liste {
+  id?: number;
+  nom: string;
+  /** Contacts destinataires. */
+  contactIds: number[];
+  /** Institutions dont on utilise l'e-mail général. */
+  institutionIds: number[];
+}
+
 export interface Reglage {
   cle: string;
   valeur: unknown;
@@ -216,6 +235,7 @@ export class BaseCompagnie extends Dexie {
   projets!: Table<Projet, number>;
   evenements!: Table<Evenement, number>;
   appels!: Table<Appel, number>;
+  listes!: Table<Liste, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -233,12 +253,17 @@ export class BaseCompagnie extends Dexie {
       evenements: '++id, debut, institutionId, projetId, pieceId',
       appels: '++id, dateLimite, statut, institutionId, projetId',
     });
+    this.version(3).stores({
+      institutions: '++id, nom, type, statut, ville, region, priorite, *tags, codeDepartement',
+      listes: '++id, nom',
+    });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
+  'listes',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 

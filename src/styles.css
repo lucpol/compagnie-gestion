@@ -158,3 +158,39 @@ input.retard { color: var(--alerte); }
   .nav a.seul-ordi { display: none; }
   .nav a.seul-mobile { display: flex; }
 }
+
+/* Carte des institutions */
+.carte-france { position: relative; }
+.carte-france svg { width: 100%; max-height: 70vh; display: block; margin: 0 auto; }
+.info-carte { min-height: 1.4em; margin-bottom: .4rem; }
+.dep { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; transition: filter .15s; }
+.dep.c0 { fill: #e8655c; } .dep.c1 { fill: #4f93d6; } .dep.c2 { fill: #5cb85c; } .dep.c3 { fill: #f2b632; } .dep.c4 { fill: #9b6fd6; } .dep.c5 { fill: #2fb3a6; }
+.dep:hover { filter: brightness(1.12); stroke: var(--encre); }
+.dep.choisi { stroke: var(--encre); }
+.num-dep { font-family: var(--police); font-weight: 700; fill: #1f1a17; stroke: #fff; paint-order: stroke; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.repere-idf { fill: none; stroke: var(--encre); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+.encart-cadre { fill: #fff; stroke: #c9bfb3; stroke-width: 2; }
+.point-inst { cursor: pointer; stroke: #fff; stroke-width: 2.5; fill: #555; }
+.point-inst.s-contacte { fill: #2c4f86; }
+.point-inst.s-en-discussion { fill: #d49300; }
+.point-inst.s-interesse, .point-inst.s-programme { fill: var(--ok); }
+.point-inst.s-refuse { fill: var(--alerte); }
+.point-inst.s-en-sommeil { fill: #b5aca3; }
+.point-inst:hover { stroke: var(--encre); }
+.onglets { display: inline-flex; border: 1px solid var(--ligne); border-radius: 8px; overflow: hidden; }
+.onglets button { border: 0; border-radius: 0; }
+.onglets button.actif { background: var(--accent); color: #fff; }
+.barre-selection { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; background: var(--accent-doux); border: 1px solid var(--accent); border-radius: 8px; padding: .5rem .8rem; margin-bottom: 1rem; }
+.liste li input[type='checkbox'] { width: auto; flex: 0 0 auto; transform: scale(1.2); }
+.liste div.ligne { flex: 1; min-width: 0; }
+@media (max-width: 760px) { .carte-france > svg > .point-inst { r: 14px; } }
+
+.zone { cursor: pointer; }
+.zone rect { stroke: #fff; stroke-width: 2; }
+.zone-ETR rect { fill: #4f6fc4; } .zone-DOM rect { fill: #1f9e8f; }
+.zone:hover rect { filter: brightness(1.1); }
+.zone.choisi rect { stroke: var(--encre); stroke-width: 4; }
+.zone .zone-nom, .zone .zone-nombre { fill: #fff; }
+.zone-nom { font: 600 26px var(--police); fill: var(--encre); }
+.zone-nombre { font: 20px var(--police); fill: var(--encre-douce); }
+.zone .point-inst { r: 8px; }

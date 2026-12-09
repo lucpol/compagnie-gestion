@@ -98,6 +98,7 @@ const ALIAS: Record<string, keyof Institution> = {
   ville: 'ville', commune: 'ville',
   departement: 'departement', dept: 'departement',
   region: 'region',
+  pays: 'pays',
   adresse: 'adresse',
   site: 'siteWeb', 'site web': 'siteWeb', 'site internet': 'siteWeb', siteweb: 'siteWeb',
   email: 'email', 'e-mail': 'email', mail: 'email', courriel: 'email',

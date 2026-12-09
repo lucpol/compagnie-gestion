@@ -65,11 +65,14 @@ export function valeurs(ctx: Contexte): Record<string, string> {
  * Remplace les {{variables}} d'un texte. Une variable inconnue ou vide est remplacée par
  * « [à compléter : …] » pour qu'aucun trou ne passe inaperçu avant l'envoi.
  */
-export function remplir(texte: string, ctx: Contexte): string {
+export function remplir(texte: string, ctx: Contexte, options: { sansDestinataire?: boolean } = {}): string {
   const v = valeurs(ctx);
   return texte.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, cle: string) => {
     const val = v[cle];
-    return val ? val : `[à compléter : ${cle}]`;
+    if (val) return val;
+    // Message commun (copie cachée) : les champs propres au destinataire restent simplement vides.
+    if (options.sansDestinataire && /^(contact|institution)\./.test(cle)) return '';
+    return `[à compléter : ${cle}]`;
   });
 }
 
