@@ -7,7 +7,7 @@ const inst = (id: number, p: Parameters<typeof nouvelleInstitution>[0] = {}) => 
 describe('cibles', () => {
   it('retient les institutions listées, contactées ou analysées, les plus actives d\'abord', () => {
     const r = cibles(
-      [inst(1, { nom: 'A' }), inst(2, { nom: 'B' }), inst(3, { nom: 'C', statut: 'Intéressé' }), inst(4, { nom: 'D' }), inst(5, { nom: 'E' }), inst(6, { nom: 'F', cible: true })],
+      [inst(1, { nom: 'A' }), inst(2, { nom: 'B' }), inst(3, { nom: 'C', statut: 'Intéressé' }), inst(4, { nom: 'D' }), inst(5, { nom: 'E' }), inst(6, { nom: 'F', cible: true }), inst(7, { nom: 'G', cible: false, statut: 'Intéressé' })],
       [{ id: 9, nom: 'L', contactIds: [], institutionIds: [1] }],
       [{ ...nouvelEchange({ institutionId: 2, date: '2026-12-01', relanceLe: '2026-12-20' }), id: 1 }],
       [],

@@ -77,7 +77,7 @@ export interface Institution {
   geocodeDe?: string;
   /** RGPD : où les coordonnées ont été trouvées. */
   sourceDonnees?: string;
-  /** Ajoutée à la main à l'onglet Cibles. */
+  /** Onglet Cibles : true = ajoutée à la main, false = éliminée à la main (cachée même si elle est dans une liste), absent = selon son activité. */
   cible?: boolean;
   /** Dernière probabilité d'intérêt estimée (tri d'une liste ou conseil d'approche). */
   interet?: Interet;

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, formatDate, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
-import { BadgeStatut, BoutonCible, DateRelance, Vide, useInstitutions } from '../components/ui';
+import { db, formatDate, maintenant, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
+import { BadgeStatut, DateRelance, Vide, useInstitutions } from '../components/ui';
 import { AffichageConseil, FormulaireApproche, NoteInteret, NotesParPiece, analyser, dateHeure } from '../components/ConseilApproche';
 import TriInteret from '../components/TriInteret';
 import { sansAccents } from '../lib/filtres';
@@ -56,7 +56,7 @@ function CarteCible({ c }: { c: Cible }) {
       <div className="actions">
         {a && <button className="petit" onClick={() => setVoir(!voir)}>{voir ? 'Masquer le conseil' : 'Voir le conseil'}</button>}
         <Link className="bouton petit" to={`/institutions/${i.id}`}>Ouvrir la fiche</Link>
-        {i.cible && <BoutonCible institution={i} />}
+        <button className="petit" onClick={() => db.institutions.update(i.id!, { cible: false, modifieLe: maintenant() })}>✕ Éliminer de Cibles</button>
         {i.email && <a className="bouton petit" href={`mailto:${i.email}`}>✉ {i.email}</a>}
       </div>
     </div>

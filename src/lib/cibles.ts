@@ -34,6 +34,7 @@ export function cibles(institutions: Institution[], listes: Liste[], echanges: E
 
   const res: Cible[] = [];
   for (const i of institutions) {
+    if (i.cible === false) continue;
     const id = i.id!;
     const ls = parListe.get(id) ?? [];
     const es = (ech.get(id) ?? []).slice().sort((a, b) => b.date.localeCompare(a.date));
