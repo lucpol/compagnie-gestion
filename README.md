@@ -70,6 +70,21 @@ Règles de la CNIL (octobre 2026) sur la reconstitution d'adresses professionnel
 - **Pilotage** : institutions contactées, taux de réponse, programmations, envois par mois, représentations,
   dossiers de financement, facturation.
 
+## Pré-remplissage par l'Open Data
+
+Institutions → « Importer (Open Data) » : pour toute la France, une région ou un département, l'application interroge
+depuis le navigateur des sources publiques gratuites (Licence Ouverte), montre un aperçu à cocher, écarte les doublons
+(identifiant de la source, SIRET, ou même nom dans la même ville) et crée les fiches « À contacter », étiquetées
+« open data », avec leur source et la date d'import :
+- Basilic (lieux et équipements culturels, domaine spectacle vivant) ;
+- licences PLATESV valides de catégorie 1 (exploitants de lieux) ;
+- liste des festivals (discipline spectacle vivant) ;
+- API Recherche d'entreprises (codes NAF 90.01Z, 90.02Z, 90.04Z), sans les entrepreneurs individuels ni les unités en diffusion partielle.
+
+Sur une fiche institution, « Chercher » (à côté du SIRET) interroge l'annuaire des entreprises pour reprendre SIRET,
+adresse et code NAF ; l'enregistrement signale un doublon probable. Ces sources ne donnent pas d'e-mails nominatifs :
+les contacts humains se qualifient ensuite à la main (ARTCENA, sites des structures), avec leur source.
+
 ## Comptes et données
 
 - Deux comptes administrateurs : `benjaminoppert` et `lucpol`. Mot de passe provisoire `1234`, à remplacer

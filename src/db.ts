@@ -67,6 +67,12 @@ export interface Institution {
   geocodeDe?: string;
   /** RGPD : où les coordonnées ont été trouvées. */
   sourceDonnees?: string;
+  /** SIRET (ou SIREN) de la structure, pour éviter les doublons. */
+  siret?: string;
+  /** Code d'activité (NAF / APE), ex. 90.04Z. */
+  naf?: string;
+  /** Identifiant dans le jeu de données d'origine (« basilic:… », « platesv:… »…), pour ne pas importer deux fois. */
+  idSource?: string;
   /** La structure ne publie qu'un formulaire de contact, sans adresse nominative : pas de reconstitution d'adresse (CNIL). */
   formulaireSeul?: boolean;
 }
@@ -394,14 +400,15 @@ export const TABLES_SYNCHRO = [
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 
-let compteur = 0;
+let dernierId = 0;
 /**
- * Identifiant numérique unique d'un appareil à l'autre (horodatage + aléa), pour que deux appareils
- * qui créent une fiche hors ligne ne produisent jamais le même numéro.
+ * Identifiant numérique unique d'un appareil à l'autre (horodatage en microsecondes fictives + aléa),
+ * pour que deux appareils qui créent une fiche hors ligne ne produisent jamais le même numéro.
+ * Strictement croissant sur un appareil : un import de milliers de fiches dans la même milliseconde ne crée pas de collision.
  */
 export function nouvelId(): number {
-  compteur = (compteur + 1) % 1000;
-  return Date.now() * 1000 + ((compteur * 7 + Math.floor(Math.random() * 1000)) % 1000);
+  dernierId = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierId + 1);
+  return dernierId;
 }
 
 export const db = new BaseCompagnie();

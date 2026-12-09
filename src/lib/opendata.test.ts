@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { nouvelleInstitution } from '../db';
+import { depuisBasilic, depuisEntreprise, depuisFestival, depuisPlatesv, doublon, fusionner, typeDepuis, versInstitution } from './opendata';
+
+const platesv = {
+  numero_recepisse: '1-000073', statut_recepisse: 'Valide', categorie: 1, type_declarant: 'un organisme public ou mixte',
+  raison_sociale: 'COMMUNE DE PLESCOP', code_postal_siret: '56890', siren_siret: '21560158000013', nom_lieu: 'Espace Culturel Le Poulpe',
+  code_postal_lieu: '56890', code_naf_ape: '84.11Z', geoloc_cp_siret: '47.69, -2.80', departement_siret: 'Morbihan',
+};
+
+describe('open data', () => {
+  it('lit une licence PLATESV valide de catégorie 1 et ignore les autres', () => {
+    const c = depuisPlatesv(platesv)!;
+    expect(c).toMatchObject({ nom: 'Espace Culturel Le Poulpe', codeDepartement: '56', siret: '21560158000013', type: 'Centre culturel / MJC', lat: 47.69, lon: -2.8 });
+    expect(depuisPlatesv({ ...platesv, statut_recepisse: 'Invalidé' })).toBeNull();
+    expect(depuisPlatesv({ ...platesv, categorie: 2 })).toBeNull();
+  });
+
+  it('lit un festival de spectacle vivant (colonne avec BOM) et ignore les autres disciplines', () => {
+    const f = { '﻿Nom du festival': 'Les Tombées de la nuit', 'Discipline dominante': 'Spectacle vivant', 'Commune principale de déroulement': 'Rennes',
+      'Code postal (de la commune principale de déroulement)': '35000', 'Site internet du festival': 'www.lestombeesdelanuit.com', 'Adresse e-mail': 'contact@tdn.fr',
+      Identifiant: 'FEST_1', 'Géocodage xy': '48.11, -1.68' };
+    expect(depuisFestival(f)).toMatchObject({ nom: 'Les Tombées de la nuit', type: 'Festival', codeDepartement: '35', siteWeb: 'https://www.lestombeesdelanuit.com', email: 'contact@tdn.fr' });
+    expect(depuisFestival({ ...f, 'Discipline dominante': 'Livre, littérature' })).toBeNull();
+  });
+
+  it('lit un lieu Basilic de spectacle vivant', () => {
+    const b = { Nom: 'Le Quai', Domaine: 'Spectacle vivant', 'Type équipement ou lieu': 'Théâtre', 'Label et appellation': 'Centre dramatique national',
+      libelle_geographique: 'Angers', 'Code Postal': '49100', N_Département: '49', Latitude: 47.47, Longitude: '-0.55', Identifiant_deps_a_partir_de_2022: 'X1', Adresse: 'Cale de la Savatte' };
+    expect(depuisBasilic(b)).toMatchObject({ nom: 'Le Quai', type: 'CDN', codeDepartement: '49', lat: 47.47, lon: -0.55 });
+    expect(depuisBasilic({ ...b, Domaine: 'Patrimoine', 'Type équipement ou lieu': 'Monument' })).toBeNull();
+  });
+
+  it('écarte personnes physiques et diffusion partielle dans l’annuaire des entreprises', () => {
+    const r = { siren: '123456789', nom_complet: 'COMPAGNIE DU VENT', nature_juridique: '9220', statut_diffusion: 'O', etat_administratif: 'A', activite_principale: '90.01Z', siege: { siret: '12345678900011', code_postal: '29200', libelle_commune: 'BREST', departement: '29' } };
+    expect(depuisEntreprise(r)).toMatchObject({ siret: '12345678900011', codeDepartement: '29', type: 'Compagnie / partenaire' });
+    expect(depuisEntreprise({ ...r, nature_juridique: '1000' })).toBeNull();
+    expect(depuisEntreprise({ ...r, statut_diffusion: 'P' })).toBeNull();
+  });
+
+  it('repère les doublons et documente la source', () => {
+    const c = depuisPlatesv(platesv)!;
+    expect(doublon(c, [nouvelleInstitution({ nom: 'Autre', siret: '21560158000013' })])).toBeTruthy();
+    expect(doublon(c, [nouvelleInstitution({ nom: 'Espace culturel le Poulpe' })])).toBeTruthy();
+    expect(doublon(c, [nouvelleInstitution({ nom: 'Le Poulpe bis' })])).toBeUndefined();
+    const i = versInstitution(c, '2026-12-09');
+    expect(i.sourceDonnees).toMatch(/PLATESV.*Licence Ouverte.*2026-12-09/);
+    expect(i.idSource).toBe('platesv:1-000073');
+    expect(i.geocodeDe).toBeTruthy();
+    expect(fusionner([c, { ...c, cle: 'autre' }])).toHaveLength(1);
+    expect(typeDepuis('Scène nationale de Lorient')).toBe('Scène nationale');
+  });
+});
