@@ -194,3 +194,15 @@ input.retard { color: var(--alerte); }
 .zone-nom { font: 600 26px var(--police); fill: var(--encre); }
 .zone-nombre { font: 20px var(--police); fill: var(--encre-douce); }
 .zone .point-inst { r: 8px; }
+
+/* RGPD */
+.alerte-rgpd { background: #fbe3e1; border: 1px solid var(--alerte); color: #7a1d14; padding: .7rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 600; }
+.encadre-rgpd { border: 1px solid var(--ligne); background: var(--accent-doux); border-radius: 10px; padding: .8rem 1rem; margin: .5rem 0 1rem; }
+.encadre-rgpd p { margin: .3rem 0 .6rem; }
+label.coche { display: flex; gap: .5rem; align-items: flex-start; margin-bottom: .6rem; cursor: pointer; }
+label.coche input { width: auto; margin-top: .25rem; flex: 0 0 auto; }
+.liste li.bloque .titre { text-decoration: line-through; color: var(--encre-douce); }
+.regles li { margin-bottom: .5rem; }
+dl.registre { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; }
+dl.registre dt { font-weight: 600; } dl.registre dd { margin: 0; }
+@media (max-width: 760px) { dl.registre { grid-template-columns: 1fr; } dl.registre dd { margin-bottom: .5rem; } }

@@ -65,6 +65,32 @@ export interface Institution {
   pays?: string;
   /** Adresse + ville au moment du géocodage : on relocalise si elles changent. */
   geocodeDe?: string;
+  /** RGPD : où les coordonnées ont été trouvées. */
+  sourceDonnees?: string;
+  /** La structure ne publie qu'un formulaire de contact, sans adresse nominative : pas de reconstitution d'adresse (CNIL). */
+  formulaireSeul?: boolean;
+}
+
+/** D'où vient l'adresse e-mail d'un contact (RGPD : la source doit être documentée). */
+export const ORIGINES_EMAIL = [
+  'Communiquée par la personne',
+  'Publiée par la structure',
+  'Publiée par la personne (site, réseau professionnel)',
+  'Reconstituée (déduite du format prenom.nom@…)',
+] as const;
+export type OrigineEmail = (typeof ORIGINES_EMAIL)[number] | '';
+export const ORIGINE_RECONSTITUEE: OrigineEmail = 'Reconstituée (déduite du format prenom.nom@…)';
+
+/** Vérification au cas par cas exigée par la CNIL avant d'utiliser une adresse reconstituée. */
+export interface VerifReconstitution {
+  /** La personne a une présence professionnelle visible en ligne (fonction publique, annuaire, réseau pro). */
+  presenceEnLigne: boolean;
+  /** La structure n'a pas pris de mesure pour limiter les contacts (formulaire seul, adresses masquées…). */
+  pasDeRestriction: boolean;
+  /** Pourquoi cette personne précisément (lien entre sa fonction et la sollicitation). */
+  justification: string;
+  /** Date de la vérification, vide tant qu'elle n'est pas faite. */
+  valideLe: string;
 }
 
 export interface Contact {
@@ -79,6 +105,24 @@ export interface Contact {
   notes: string;
   creeLe: string;
   modifieLe: string;
+  /** RGPD : origine de l'adresse e-mail. */
+  origineEmail?: OrigineEmail;
+  /** RGPD : où les coordonnées ont été trouvées (page web, salon, carte de visite…). */
+  sourceDonnees?: string;
+  /** RGPD : date de collecte (AAAA-MM-JJ). */
+  collecteLe?: string;
+  verifReconstitution?: VerifReconstitution;
+}
+
+/** Liste d'opposition permanente : adresses (ou domaines « @exemple.fr ») à ne plus jamais solliciter. */
+export interface Opposition {
+  id?: number;
+  /** Adresse en minuscules, ou « @domaine » pour toute une structure. */
+  valeur: string;
+  nom: string;
+  date: string;
+  canal: string;
+  motif: string;
 }
 
 export interface Echange {
@@ -236,6 +280,7 @@ export class BaseCompagnie extends Dexie {
   evenements!: Table<Evenement, number>;
   appels!: Table<Appel, number>;
   listes!: Table<Liste, number>;
+  oppositions!: Table<Opposition, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -257,13 +302,14 @@ export class BaseCompagnie extends Dexie {
       institutions: '++id, nom, type, statut, ville, region, priorite, *tags, codeDepartement',
       listes: '++id, nom',
     });
+    this.version(4).stores({ oppositions: '++id, valeur' });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes',
+  'listes', 'oppositions',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 
@@ -312,6 +358,7 @@ export function nouveauContact(partiel: Partial<Contact> = {}): Contact {
   const t = maintenant();
   return {
     civilite: '', prenom: '', nom: '', fonction: '', email: '', telephone: '', notes: '',
+    origineEmail: '', sourceDonnees: '', collecteLe: aujourdhui(),
     creeLe: t, modifieLe: t, ...partiel,
   };
 }

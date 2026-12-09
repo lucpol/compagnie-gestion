@@ -21,6 +21,7 @@ import AppelFiche from './pages/AppelFiche';
 import Menu from './pages/Menu';
 import Envoi from './pages/Envoi';
 import Carte from './pages/Carte';
+import Rgpd from './pages/Rgpd';
 import { useCompagnie, EtatSynchro } from './components/ui';
 
 /** `mobile` : affiché dans la barre du bas sur téléphone ; les autres sont dans « Plus ». */
@@ -36,6 +37,7 @@ export const LIENS = [
   { to: '/projets', ico: '◇', label: 'Projets' },
   { to: '/catalogue', ico: '❡', label: 'Catalogue' },
   { to: '/financements', ico: '€', label: 'Financements' },
+  { to: '/rgpd', ico: '⛨', label: 'RGPD' },
   { to: '/reglages', ico: '⚙', label: 'Réglages' },
 ];
 
@@ -78,6 +80,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/menu" element={<Menu />} />
           <Route path="/envoi" element={<Envoi />} />
           <Route path="/carte" element={<Carte />} />
+          <Route path="/rgpd" element={<Rgpd />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
       </main>

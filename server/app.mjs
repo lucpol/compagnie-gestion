@@ -7,7 +7,7 @@ import { join, extname, normalize } from 'node:path';
 
 export const COLLECTIONS = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes',
+  'listes', 'oppositions',
 ];
 const DUREE_SESSION = 30 * 24 * 3600 * 1000;
 const MDP_DEFAUT = '1234';

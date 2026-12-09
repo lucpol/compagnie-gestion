@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, aujourdhui, dansNJours, formatDate, nomContact, type Echange } from '../db';
-import { DateRelance, Vide, useCompagnie, useContacts, useInstitutions } from '../components/ui';
+import { DateRelance, Vide, useCompagnie, useContacts, useInstitutions, useOppositions } from '../components/ui';
+import { aRegulariser } from '../lib/rgpd';
 import { appelsARappeler } from '../lib/agenda';
 import { ListeEntrees, useEntrees } from './Agenda';
 import { Echeance } from './Financements';
@@ -27,6 +28,10 @@ export default function Accueil() {
   const cont = (id?: number) => contacts.find((c) => c.id === id);
   const enRetard = relances.filter((r) => r.relanceLe < aujourdhui()).length;
 
+  const oppositions = useOppositions();
+  const tousEchanges = useLiveQuery(() => db.echanges.toArray(), [], [] as Echange[]);
+  const rgpdBloquants = aRegulariser(contacts, institutions, tousEchanges, oppositions, aujourdhui()).filter((p) => p.gravite === 'bloquant').length;
+
   const marquerFaite = (e: Echange) => db.echanges.update(e.id!, { relanceFaite: true });
 
   return (
@@ -43,6 +48,12 @@ export default function Accueil() {
         <div className="avertissement">
           Commencez par renseigner la compagnie dans les <Link to="/reglages">Réglages</Link> : son nom et la signature
           apparaîtront dans les courriers.
+        </div>
+      )}
+
+      {rgpdBloquants > 0 && (
+        <div className="avertissement">
+          RGPD : {rgpdBloquants} point(s) à régler sur des adresses reconstituées. <Link to="/rgpd">Voir</Link>
         </div>
       )}
 

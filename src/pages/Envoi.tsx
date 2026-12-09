@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { aujourdhui, dansNJours, db, maintenant, nouvelEchange, type Liste, type Modele } from '../db';
 import { aCompleter, lienMailto, remplir } from '../lib/courrier';
 import { lots, mailtoCci, resoudreDestinataires } from '../lib/envoi';
-import { Champ, SelectInstitution, Vide, useCompagnie, useContacts, useInstitutions } from '../components/ui';
+import { Champ, SelectInstitution, Vide, useCompagnie, useContacts, useInstitutions, useOppositions } from '../components/ui';
+import { MENTION_OPPOSITION_DEFAUT, peutSolliciter, peutSolliciterInstitution } from '../lib/rgpd';
 
 const TAILLE_LOT = 40;
 
@@ -15,6 +16,9 @@ export default function Envoi() {
   const compagnie = useCompagnie();
   const modeles = useLiveQuery(() => db.modeles.toArray(), [], [] as Modele[]);
   const listes = useLiveQuery(() => db.listes.orderBy('nom').toArray(), [], [] as Liste[]);
+  const oppositions = useOppositions();
+  const mention = useLiveQuery(async () => ((await db.reglages.get('mentionRgpd'))?.valeur as string) ?? MENTION_OPPOSITION_DEFAUT, [], MENTION_OPPOSITION_DEFAUT);
+  const [avecMention, setAvecMention] = useState(true);
 
   const [sel, setSel] = useState({ institutionIds: etat.institutionIds ?? [], contactIds: etat.contactIds ?? [] });
   const [exclus, setExclus] = useState<Set<string>>(new Set());
@@ -32,14 +36,17 @@ export default function Envoi() {
   }, [modeleId]);
 
   const { destinataires, sansEmail } = useMemo(() => resoudreDestinataires(sel, institutions, contacts), [sel, institutions, contacts]);
-  const actifs = destinataires.filter((d) => !exclus.has(d.cle));
+  // RGPD : liste d'opposition et adresses reconstituées non vérifiées sont toujours écartées.
+  const bloque = (d: (typeof destinataires)[number]) => (d.contact ? peutSolliciter(d.contact, d.institution, oppositions) : peutSolliciterInstitution(d.institution!, oppositions));
+  const actifs = destinataires.filter((d) => !exclus.has(d.cle) && bloque(d).ok);
+  const corpsFinal = avecMention && mention.trim() ? `${corps.trimEnd()}\n\n${mention}` : corps;
   const flash = (t: string) => { setInfo(t); setTimeout(() => setInfo(''), 3000); };
 
   // En copie cachée, tout le monde reçoit le même texte : variables remplies sans destinataire (formule neutre).
-  const commun = { objet: remplir(objet, { compagnie }, { sansDestinataire: true }), corps: remplir(corps, { compagnie }, { sansDestinataire: true }) };
+  const commun = { objet: remplir(objet, { compagnie }, { sansDestinataire: true }), corps: remplir(corpsFinal, { compagnie }, { sansDestinataire: true }) };
   const perso = (d: (typeof actifs)[number]) => ({
     objet: remplir(objet, { compagnie, contact: d.contact, institution: d.institution }),
-    corps: remplir(corps, { compagnie, contact: d.contact, institution: d.institution }),
+    corps: remplir(corpsFinal, { compagnie, contact: d.contact, institution: d.institution }),
   });
   const manques = aCompleter(`${commun.objet}\n${commun.corps}`);
   const varsPerso = /\{\{\s*(contact|institution)\./.test(objet + corps);
@@ -100,15 +107,19 @@ export default function Envoi() {
           <Vide>Aucun destinataire. Sélectionnez des institutions (onglet Institutions) ou des contacts, ou ajoutez une liste.</Vide>
         ) : (
           <ul className="liste">
-            {destinataires.map((d) => (
-              <li key={d.cle}>
-                <input type="checkbox" checked={!exclus.has(d.cle)} onChange={() => setExclus((x) => { const n = new Set(x); if (n.has(d.cle)) n.delete(d.cle); else n.add(d.cle); return n; })} />
-                <div className="ligne">
-                  <div className="titre">{d.nom}</div>
-                  <div className="discret">{d.email}{d.contact && d.institution && ` · ${d.institution.nom}`}</div>
-                </div>
-              </li>
-            ))}
+            {destinataires.map((d) => {
+              const v = bloque(d);
+              return (
+                <li key={d.cle} className={v.ok ? undefined : 'bloque'}>
+                  <input type="checkbox" disabled={!v.ok} checked={v.ok && !exclus.has(d.cle)} onChange={() => setExclus((x) => { const n = new Set(x); if (n.has(d.cle)) n.delete(d.cle); else n.add(d.cle); return n; })} />
+                  <div className="ligne">
+                    <div className="titre">{d.nom}</div>
+                    <div className="discret">{d.email}{d.contact && d.institution && ` · ${d.institution.nom}`}</div>
+                    {!v.ok && <div className="retard">Écarté (RGPD) : {v.raison}{d.contact && <> · <Link to={`/contacts/${d.contact.id}`}>voir la fiche</Link></>}</div>}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
         {sansEmail.length > 0 && <div className="avertissement">Sans adresse e-mail, donc ignoré(s) : {sansEmail.join(', ')}.</div>}
@@ -133,6 +144,7 @@ export default function Envoi() {
           <Champ label="Objet" large><input value={objet} onChange={(e) => setObjet(e.target.value)} /></Champ>
           <Champ label="Texte (variables {{…}} acceptées)" large><textarea className="lettre" style={{ minHeight: '16rem' }} value={corps} onChange={(e) => setCorps(e.target.value)} /></Champ>
         </div>
+        <label className="coche"><input type="checkbox" checked={avecMention} onChange={(e) => setAvecMention(e.target.checked)} /> Ajouter en bas la mention « répondez STOP pour ne plus être sollicité(e) » (recommandé, modifiable dans <Link to="/rgpd">RGPD</Link>).</label>
         {mode === 'cci' && varsPerso && (
           <div className="avertissement">En copie cachée, tout le monde reçoit le même texte : la formule d'appel devient « Madame, Monsieur, » et les variables du destinataire restent vides. Choisissez « Personnalisé » pour les remplir.</div>
         )}
