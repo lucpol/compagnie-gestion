@@ -10,6 +10,7 @@ const IDF_BOITE = { x: 446, y: 188, l: 141, h: 109 }; // emprise projetée de la
 const ENCART = { x: LARGEUR + 30, y: 0, echelle: 3.2, marge: 16, titre: 44 };
 const ENCART_L = IDF_BOITE.l * ENCART.echelle + 2 * ENCART.marge;
 const ENCART_H = IDF_BOITE.h * ENCART.echelle + 2 * ENCART.marge + ENCART.titre;
+const ZONE_H = 110;
 /** Départements trop petits pour porter leur numéro sur la carte entière. */
 const PETITS = new Set(['75', '92', '93', '94']);
 
@@ -35,8 +36,8 @@ export default function CarteFrance({ institutions, selection, onSelection }: {
   const points = institutions.filter((i) => i.lat != null && i.lon != null && i.lat > 41 && i.lat < 51.5 && i.lon > -5.5 && i.lon < 10);
   const nomSel = selection === CODE_ETRANGER ? 'Étranger' : selection === CODE_OUTRE_MER ? 'Outre-mer' : DEPARTEMENTS.find((d) => d.code === selection)?.nom;
   const zones = [
-    { code: CODE_ETRANGER, nom: 'Étranger', y: 0 },
-    { code: CODE_OUTRE_MER, nom: 'Outre-mer', y: 120 },
+    { code: CODE_ETRANGER, nom: 'Étranger', y: ENCART_H + 24 },
+    { code: CODE_OUTRE_MER, nom: 'Outre-mer', y: ENCART_H + 24 + ZONE_H + 20 },
   ].map((z) => ({ ...z, liste: institutions.filter((i) => dansZone(i, z.code)) }));
   const parZone = (code: string) => (code.length === 3 && /^[A-Z]+$/.test(code) ? zones.find((z) => z.code === code)?.liste.length ?? 0 : parDep.get(code) ?? 0);
 
@@ -67,23 +68,23 @@ export default function CarteFrance({ institutions, selection, onSelection }: {
   return (
     <div className="carte-france">
       <div className="info-carte discret">
-        {survol?.texte ?? (selection ? `${nomSel}${/^[A-Z]{3}$/.test(selection) ? '' : ` (${selection})`} : ${parZone(selection)} institution(s)` : 'Cliquez sur un département, ou sur « Étranger », pour voir ses institutions.')}
+        {survol?.texte ?? (selection ? `${nomSel}${/^[A-Z]{3}$/.test(selection) ? '' : ` (${selection})`} : ${parZone(selection)} institution(s)` : 'Cliquez sur un département, ou sur « Étranger » / « Outre-mer », pour voir ses institutions.')}
       </div>
-      <svg viewBox={`-10 -10 ${ENCART.x + ENCART_L + 20} ${HAUTEUR + 20}`} role="img" aria-label="Carte des institutions par département">
+      <svg viewBox={`-10 -10 ${ENCART.x + ENCART_L + 20} ${Math.max(HAUTEUR, ENCART_H + 2 * ZONE_H + 70) + 20}`} role="img" aria-label="Carte des institutions par département">
         {DEPARTEMENTS.map((d) => dessinerDep(d, PETITS.has(d.code) ? '' : d.code, 1))}
         {/* Repère de la zone agrandie */}
         <rect className="repere-idf" x={IDF_BOITE.x} y={IDF_BOITE.y} width={IDF_BOITE.l} height={IDF_BOITE.h} rx={6} />
-        {/* Cases hors métropole, en haut à gauche (au-dessus de la mer) : toutes les institutions concernées ensemble. */}
+        {/* Cases hors métropole, sous l'encart Île-de-France : toutes les institutions concernées ensemble. */}
         {zones.map((z) => (
-          <g key={z.code} className={`zone${z.liste.length ? ' occupe' : ''}${selection === z.code ? ' choisi' : ''}`} transform={`translate(0 ${z.y})`}
+          <g key={z.code} className={`zone zone-${z.code}${selection === z.code ? ' choisi' : ''}`} transform={`translate(${ENCART.x} ${z.y})`}
             onClick={() => onSelection(selection === z.code ? '' : z.code)}
             onMouseEnter={() => setSurvol({ texte: `${z.nom} : ${z.liste.length} institution(s)` })}
             onMouseLeave={() => setSurvol(null)}>
-            <rect width={230} height={100} rx={14} />
-            <text x={16} y={38} className="zone-nom">{z.nom}</text>
-            <text x={16} y={78} className="zone-nombre">{z.liste.length}</text>
-            {z.liste.slice(0, 12).map((i, n) => (
-              <circle key={i.id} cx={92 + (n % 6) * 22} cy={62 + Math.floor(n / 6) * 22} r={7} className={`point-inst s-${slug(i.statut)}`}
+            <rect width={ENCART_L} height={ZONE_H} rx={14} />
+            <text x={18} y={42} className="zone-nom">{z.nom}</text>
+            <text x={18} y={88} className="zone-nombre">{z.liste.length} institution{z.liste.length > 1 ? 's' : ''}</text>
+            {z.liste.slice(0, 20).map((i, n) => (
+              <circle key={i.id} cx={ENCART_L - 30 - (n % 10) * 24} cy={36 + Math.floor(n / 10) * 26} r={8} className={`point-inst s-${slug(i.statut)}`}
                 onClick={(e) => { e.stopPropagation(); navigate(`/institutions/${i.id}`); }}
                 onMouseEnter={(e) => { e.stopPropagation(); setSurvol({ texte: `${i.nom} — ${[i.ville, i.pays].filter(Boolean).join(', ')} · ${i.statut}` }); }} />
             ))}

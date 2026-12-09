@@ -20,6 +20,7 @@ import Financements from './pages/Financements';
 import AppelFiche from './pages/AppelFiche';
 import Menu from './pages/Menu';
 import Envoi from './pages/Envoi';
+import Carte from './pages/Carte';
 import { useCompagnie, EtatSynchro } from './components/ui';
 
 /** `mobile` : affiché dans la barre du bas sur téléphone ; les autres sont dans « Plus ». */
@@ -27,6 +28,7 @@ export const LIENS = [
   { to: '/', ico: '◎', label: 'Accueil', mobile: true },
   { to: '/agenda', ico: '▦', label: 'Agenda', mobile: true },
   { to: '/institutions', ico: '⌂', label: 'Institutions', mobile: true },
+  { to: '/carte', ico: '⌖', label: 'Carte' },
   { to: '/contacts', ico: '☺', label: 'Contacts' },
   { to: '/echanges', ico: '⇄', label: 'Échanges' },
   { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },
@@ -75,6 +77,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/financements/:id" element={<AppelFiche />} />
           <Route path="/menu" element={<Menu />} />
           <Route path="/envoi" element={<Envoi />} />
+          <Route path="/carte" element={<Carte />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
       </main>

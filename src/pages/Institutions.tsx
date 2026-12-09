@@ -1,12 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { db, STATUTS, TYPES_INSTITUTION } from '../db';
+import { STATUTS, TYPES_INSTITUTION } from '../db';
 import { BadgeStatut, Tags, Vide, useContacts, useInstitutions } from '../components/ui';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
-
-// La carte (tracés des départements) n'est chargée que lorsqu'on l'ouvre.
-const CarteFrance = lazy(() => import('../components/CarteFrance'));
-import { aLocaliser, dansZone, localiser } from '../lib/carte';
+import BandeauLocalisation from '../components/Localisation';
+import { dansZone } from '../lib/carte';
 
 const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -18,11 +16,11 @@ export default function Institutions() {
   const type = params.get('type') ?? '';
   const dep = params.get('dep') ?? '';
   const tri = params.get('tri') ?? 'nom';
-  const vue = params.get('vue') ?? 'liste';
   const institutions = useInstitutions();
   const contacts = useContacts();
   const [choix, setChoix] = useState<Set<number>>(new Set());
-  const [localisation, setLocalisation] = useState('');
+  // Ancien lien « Institutions › Carte » : la carte a maintenant son propre onglet.
+  useEffect(() => { if (params.get('vue') === 'carte') navigate(`/carte${params.get('dep') ? `?dep=${params.get('dep')}` : ''}`, { replace: true }); }, [params, navigate]);
 
   const maj = (cle: string, val: string) => {
     const p = new URLSearchParams(params);
@@ -41,20 +39,6 @@ export default function Institutions() {
     return res;
   }, [institutions, q, statut, type, dep, tri]);
 
-  // La carte suit les filtres, sauf celui du département (pour garder la vue d'ensemble).
-  const pourCarte = useMemo(() => institutions.filter((i) => (!statut || i.statut === statut) && (!type || i.type === type)), [institutions, statut, type]);
-  const nonLocalisees = institutions.filter(aLocaliser);
-
-  const localiserTout = async () => {
-    let n = 0;
-    for (const i of nonLocalisees) {
-      setLocalisation(`Localisation ${++n}/${nonLocalisees.length}…`);
-      const l = await localiser(i);
-      await db.institutions.update(i.id!, { lat: l.lat, lon: l.lon, codeDepartement: l.codeDepartement, geocodeDe: l.geocodeDe, departement: l.departement, region: l.region });
-    }
-    setLocalisation('');
-  };
-
   const basculer = (id: number) => setChoix((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const toutChoisir = () => setChoix(liste.every((i) => choix.has(i.id!)) ? new Set() : new Set(liste.map((i) => i.id!)));
 
@@ -63,10 +47,7 @@ export default function Institutions() {
       <div className="entete">
         <h1>Institutions</h1>
         <div className="actions">
-          <div className="onglets">
-            <button className={vue === 'liste' ? 'actif' : ''} onClick={() => maj('vue', '')}>Liste</button>
-            <button className={vue === 'carte' ? 'actif' : ''} onClick={() => maj('vue', 'carte')}>Carte</button>
-          </div>
+          <Link className="bouton" to="/carte">Voir sur la carte</Link>
           <Link className="bouton principal" to="/institutions/nouvelle">+ Nouvelle institution</Link>
         </div>
       </div>
@@ -95,20 +76,7 @@ export default function Institutions() {
         </select>
       </div>
 
-      {nonLocalisees.length > 0 && (
-        <div className="avertissement">
-          {nonLocalisees.length} institution(s) pas encore placée(s) sur la carte.{' '}
-          <button className="petit" disabled={!!localisation} onClick={localiserTout}>{localisation || 'Les localiser'}</button>
-        </div>
-      )}
-
-      {vue === 'carte' && (
-        <div className="carte">
-          <Suspense fallback={<p className="discret">Chargement de la carte…</p>}>
-            <CarteFrance institutions={pourCarte} selection={dep} onSelection={(c) => maj('dep', c)} />
-          </Suspense>
-        </div>
-      )}
+      <BandeauLocalisation institutions={institutions} />
 
       {choix.size > 0 && (
         <div className="barre-selection">

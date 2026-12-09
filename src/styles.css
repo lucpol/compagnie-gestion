@@ -186,10 +186,11 @@ input.retard { color: var(--alerte); }
 @media (max-width: 760px) { .carte-france > svg > .point-inst { r: 14px; } }
 
 .zone { cursor: pointer; }
-.zone rect { fill: #fff; stroke: #c9bfb3; stroke-width: 2; stroke-dasharray: 6 4; }
-.zone.occupe rect { fill: #e9e3f3; stroke: #a99bc4; stroke-dasharray: none; }
-.zone:hover rect { stroke: var(--encre); }
-.zone.choisi rect { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.zone rect { stroke: #fff; stroke-width: 2; }
+.zone-ETR rect { fill: #4f6fc4; } .zone-DOM rect { fill: #1f9e8f; }
+.zone:hover rect { filter: brightness(1.1); }
+.zone.choisi rect { stroke: var(--encre); stroke-width: 4; }
+.zone .zone-nom, .zone .zone-nombre { fill: #fff; }
 .zone-nom { font: 600 26px var(--police); fill: var(--encre); }
-.zone-nombre { font: 32px var(--police-titre); fill: var(--encre-douce); }
-.zone .point-inst { r: 7px; }
+.zone-nombre { font: 20px var(--police); fill: var(--encre-douce); }
+.zone .point-inst { r: 8px; }
