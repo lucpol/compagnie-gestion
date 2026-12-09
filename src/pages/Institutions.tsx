@@ -73,7 +73,7 @@ export default function Institutions() {
         <div className="barre-selection">
           <strong>{choix.size} sélectionnée(s)</strong>
           <button className="principal petit" onClick={() => navigate('/envoi', { state: { institutionIds: [...choix] } })}>✉ Envoi groupé</button>
-          <button className="petit" onClick={() => ajouterAuxCibles([...choix])}>◉ Ajouter à Cibles</button>
+          <button className="petit" onClick={() => ajouterAuxCibles([...choix])}>◉ Ajouter tous les éléments sélectionnés à Cibles</button>
           <button className="petit" onClick={() => setChoix(new Set())}>Tout désélectionner</button>
         </div>
       )}
