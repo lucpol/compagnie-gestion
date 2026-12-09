@@ -418,4 +418,32 @@ Pour le Producteur                                   Pour l'Organisateur
     objet: "Les spectacles de {{compagnie.nom}} en [année]",
     corps: "{{formule_appel}}\n\n[Une phrase personnelle si vous connaissez la personne.]\n\nVoici où en sont nos deux spectacles pour [année] :\n- « #Moustiques », enquête théâtrale sur le harcèlement : [dates ou nouvelles marquantes].\n- « Je rêvais d'un autre monde », fable sur l'autisme : [dates ou nouvelles marquantes].\n\n[Une nouveauté : un atelier, une captation, une reprise, un texte édité.]\n\nToutes les dates sont sur le site : {{compagnie.site}}\n\nJe vous souhaite une belle année [année].\n\n{{compagnie.signataire}}\n{{compagnie.nom}} · {{compagnie.telephone}}\n\n[Si vous ne souhaitez plus recevoir ces nouvelles, répondez simplement « stop ».]",
   },
+  {
+    id: 47,
+    titre: "Entreprise · avant Préventica (#Moustiques)",
+    categorie: "Démarchage · entreprises",
+    objet: "Préventica : 15 minutes sur le harcèlement au travail",
+    corps: "{{formule_appel}}\n\n[Une phrase sur l'entreprise ou la personne : sa démarche de prévention des risques psychosociaux, son rôle au CSE, une action repérée…]\n\nJe serai à Préventica Paris [À CONFIRMER : dates du salon]. Si vous y venez aussi, je vous propose 15 minutes pour vous présenter « #Moustiques », une pièce de théâtre sur le harcèlement qui commence dans un couloir de collège et finit au bureau.\n\nQuatre comédiens y jouent vingt personnages. Ils montrent sans pathos comment on devient harceleur, pourquoi on se tait, et à quel moment on aurait pu agir. Créée au Off d'Avignon 2025, la pièce a été saluée par RFI. En entreprise, elle se joue suivie d'un échange avec l'équipe artistique [À CONFIRMER : format de l'échange].\n\nQuel moment du salon vous arrange ? Si vous n'y êtes pas, un appel de 20 minutes fera aussi bien l'affaire.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+  },
+  {
+    id: 48,
+    titre: "Entreprise · semaine de la QVCT, DRH (#Moustiques)",
+    categorie: "Démarchage · entreprises",
+    objet: "Et si la prévention passait par le théâtre ?",
+    corps: "{{formule_appel}}\n\n[Une phrase sur l'entreprise : son accord ou sa démarche QVCT, son plan de prévention, une action prévue pour la semaine de la QVCT…]\n\nÀ l'approche de la semaine pour la qualité de vie et des conditions de travail [À CONFIRMER : dates 2027], je vous propose une autre façon d'ouvrir la discussion sur le harcèlement : une pièce de théâtre, jouée dans vos locaux, puis un échange avec vos équipes.\n\n« #Moustiques » suit le harcèlement de l'école jusqu'au travail. Quatre comédiens, vingt personnages : les spectateurs y reconnaissent des situations vécues, sans être montrés du doigt. Créée au festival Off d'Avignon 2025, la pièce a été saluée par RFI : « une pièce qui fait mouche ».\n\nPourrions-nous en parler 20 minutes au téléphone ? Je vous envoie la captation intégrale avant, pour que vous jugiez sur pièce. [Si la semaine est trop proche : la même proposition vaut pour un séminaire, une journée sécurité ou la rentrée.]\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+  },
+  {
+    id: 49,
+    titre: "Médico-social · autour du 2 avril (Je rêvais d'un autre monde)",
+    categorie: "Démarchage · handicap",
+    objet: "2 avril : une pièce drôle et juste sur l'autisme",
+    corps: "{{formule_appel}}\n\n[Une phrase sur la structure : ce qu'elle organise pour la Journée mondiale de sensibilisation à l'autisme, ses établissements, ses familles…]\n\nPour le 2 avril, Journée mondiale de sensibilisation à l'autisme, je vous propose « Je rêvais d'un autre monde ». Dans cette farce, un pays au bord du précipice confie son gouvernement à deux autistes, Zenitha et Doubist. On rit beaucoup, et on regarde l'autisme autrement. La pièce a été travaillée avec une psychologue clinicienne spécialiste de l'autisme, et le texte est édité à L'Avant-Scène Théâtre.\n\nDepuis 2022, plusieurs associations l'ont accueillie avec leur ville, pour leurs familles, leurs équipes et le grand public : l'ADAPEI des Landes, l'ADAPEI 63, l'APEI Moselle, l'AFAPEI du Calaisis.\n\nUne date autour du 2 avril est-elle encore possible chez vous ? Sinon, gardons la piste pour la journée de l'an prochain, ou pour la semaine pour l'emploi des personnes handicapées en novembre. Un mot en réponse et je vous envoie la captation intégrale.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+  },
+  {
+    id: 50,
+    titre: "Sortie propre · dernier message, piste en veille",
+    categorie: "Relances",
+    objet: "Re : [objet du premier mail]",
+    corps: "{{formule_appel}}\n\nJe ne vous relance plus au sujet de « [titre] » : je ne veux pas encombrer votre boîte.\n\nSi le sujet revient un jour, tout est ici : [lien vers la page pro de la pièce]. Et si une autre personne de votre structure s'en occupe, son nom m'aiderait beaucoup.\n\nBelle continuation,\n\n{{compagnie.signataire}}\n{{compagnie.nom}} · {{compagnie.telephone}}",
+  },
 ];
