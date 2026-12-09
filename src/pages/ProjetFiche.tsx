@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, formatDate, nouveauProjet, STATUTS_PROJET, tacheVide, TYPES_PROJET, aujourdhui, type Projet, type Tache } from '../db';
+import { db, formatDate, nouveauProjet, STATUTS_PROJET, tacheVide, TYPES_PROJET, aujourdhui, CATEGORIES_DEPENSE, CATEGORIES_RECETTE, ligneBudgetVide, type LigneBudget, type Projet, type Tache } from '../db';
+import { bilanBudget, euros, totaux } from '../lib/facturation';
 import { Champ, SelectInstitution, SelectPiece, Vide, useFiche, useInstitutions } from '../components/ui';
 
 export default function ProjetFiche() {
@@ -12,11 +13,17 @@ export default function ProjetFiche() {
     nouveauProjet({ pieceId: params.get('piece') ? Number(params.get('piece')) : undefined }));
   const num = nouveau ? undefined : Number(id);
   const dates = useLiveQuery(async () => (num ? await db.evenements.where('projetId').equals(num).sortBy('debut') : []), [num], []);
+  const factures = useLiveQuery(async () => (num ? await db.factures.where('projetId').equals(num).toArray() : []), [num], []);
   const appels = useLiveQuery(async () => (num ? await db.appels.where('projetId').equals(num).sortBy('dateLimite') : []), [num], []);
 
   if (f === undefined) return null;
   if (!f) return <p>Projet introuvable. <Link to="/projets">Retour</Link></p>;
   const set = <K extends keyof Projet>(k: K, v: Projet[K]) => setF({ ...f, [k]: v });
+  const budget = f.budget ?? [];
+  const majLigne = (lid: string, m: Partial<LigneBudget>) => set('budget', budget.map((l) => (l.id === lid ? { ...l, ...m } : l)));
+  const bilan = bilanBudget(budget);
+  const factureProjet = factures.filter((x) => x.numero && x.type !== 'devis' && x.statut !== 'Annulée').reduce((s, x) => s + (x.type === 'avoir' ? -1 : 1) * totaux(x.lignes, false).ht, 0);
+  const montant = (v: string) => (v === '' ? '' : Number(v.replace(',', '.')));
   const majTache = (tid: string, m: Partial<Tache>) => set('taches', f.taches.map((t) => (t.id === tid ? { ...t, ...m } : t)));
 
   const enregistrer = async () => {
@@ -71,6 +78,38 @@ export default function ProjetFiche() {
           </div>
         ))}
         <button className="petit" onClick={() => set('taches', [...f.taches, tacheVide()])}>+ Ajouter une tâche</button>
+      </div>
+
+      <div className="carte">
+        <h2 style={{ marginTop: 0 }}>Budget</h2>
+        <p className="discret">Montants en euros. « Prévu » pour le budget prévisionnel (dossiers de subvention), « Réel » pour le bilan.</p>
+        {(['depense', 'recette'] as const).map((sens) => (
+          <div key={sens}>
+            <h3>{sens === 'depense' ? 'Dépenses' : 'Recettes'}</h3>
+            <table className="lignes-facture">
+              <thead><tr><th>Poste</th><th>Détail</th><th>Prévu</th><th>Réel</th><th /></tr></thead>
+              <tbody>
+                {budget.filter((l) => l.sens === sens).map((l) => (
+                  <tr key={l.id}>
+                    <td><select value={l.categorie} onChange={(e) => majLigne(l.id, { categorie: e.target.value })}>{(sens === 'depense' ? CATEGORIES_DEPENSE : CATEGORIES_RECETTE).map((c) => <option key={c}>{c}</option>)}</select></td>
+                    <td><input value={l.libelle} onChange={(e) => majLigne(l.id, { libelle: e.target.value })} /></td>
+                    <td><input inputMode="decimal" value={l.prevu} onChange={(e) => majLigne(l.id, { prevu: montant(e.target.value) })} /></td>
+                    <td><input inputMode="decimal" value={l.reel} onChange={(e) => majLigne(l.id, { reel: montant(e.target.value) })} /></td>
+                    <td><button className="petit danger" onClick={() => set('budget', budget.filter((x) => x.id !== l.id))} aria-label="Retirer">✕</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button className="petit" onClick={() => set('budget', [...budget, ligneBudgetVide(sens)])}>+ {sens === 'depense' ? 'Dépense' : 'Recette'}</button>
+          </div>
+        ))}
+        <div className="tuiles" style={{ marginTop: '1rem' }}>
+          <div className="tuile"><span>Dépenses prévues / réelles</span><strong>{euros(bilan.depensesPrevues)} / {euros(bilan.depensesReelles)}</strong></div>
+          <div className="tuile"><span>Recettes prévues / réelles</span><strong>{euros(bilan.recettesPrevues)} / {euros(bilan.recettesReelles)}</strong></div>
+          <div className={`tuile${bilan.soldePrevu < 0 ? ' alerte' : ''}`}><span>Solde prévu</span><strong>{euros(bilan.soldePrevu)}</strong></div>
+          <div className={`tuile${bilan.soldeReel < 0 ? ' alerte' : ''}`}><span>Solde réel</span><strong>{euros(bilan.soldeReel)}</strong></div>
+        </div>
+        {!nouveau && <p className="discret">Facturé sur ce projet (HT, avoirs déduits) : {euros(factureProjet)} · <Link to={`/factures/nouvelle?type=devis&projet=${num}`}>+ Devis</Link> · <Link to={`/factures/nouvelle?type=facture&projet=${num}`}>+ Facture</Link></p>}
       </div>
 
       <div className="carte">

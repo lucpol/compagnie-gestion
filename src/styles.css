@@ -26,7 +26,7 @@ a { color: var(--accent); }
 .discret { color: var(--encre-douce); font-size: .9rem; }
 
 .coque { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
-.nav { background: var(--accent); color: #fff; padding: 1.2rem .8rem; position: sticky; top: 0; height: 100vh; }
+.nav { background: var(--accent); color: #fff; padding: 1.2rem .8rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .nav .marque { font-family: var(--police-titre); font-size: 1.2rem; margin: 0 .6rem 1.4rem; }
 .nav a { display: flex; gap: .6rem; align-items: center; color: #fff; text-decoration: none; padding: .55rem .7rem; border-radius: 8px; opacity: .85; }
 .nav a.active, .nav a:hover { background: rgba(255,255,255,.14); opacity: 1; }
@@ -105,7 +105,18 @@ label.champ > span { display: block; font-size: .85rem; color: var(--encre-douce
   .impression .lieu-date { text-align: right; margin-bottom: 1cm; }
   .impression .objet { font-weight: bold; margin-bottom: .8cm; }
   .impression .corps { white-space: pre-wrap; }
+  .facture-imprimee { font-family: var(--police) !important; font-size: 10.5pt !important; }
+  .fi-entete { display: flex; justify-content: space-between; gap: 1cm; }
+  .fi-titre { font-size: 16pt; font-weight: bold; margin-bottom: .2cm; }
+  .fi-lignes { width: 100%; border-collapse: collapse; margin: .6cm 0; }
+  .fi-lignes th, .fi-lignes td { border-bottom: 1px solid #999; padding: 4pt 6pt; text-align: right; }
+  .fi-lignes th:first-child, .fi-lignes td:first-child { text-align: left; }
+  .fi-totaux { text-align: right; }
+  .fi-mentions { margin-top: 1cm; font-size: 8.5pt; color: #333; }
+  .fi-mentions p { margin: 0 0 3pt; }
 }
+.impression.facture-imprimee { display: none; }
+@media print { .impression.facture-imprimee { display: block; } body { background: #fff; } }
 
 .ecran-acces { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
 .ecran-acces .carte { width: 100%; max-width: 380px; padding: 1.6rem; }
@@ -206,3 +217,19 @@ label.coche input { width: auto; margin-top: .25rem; flex: 0 0 auto; }
 dl.registre { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; }
 dl.registre dt { font-weight: 600; } dl.registre dd { margin: 0; }
 @media (max-width: 760px) { dl.registre { grid-template-columns: 1fr; } dl.registre dd { margin-bottom: .5rem; } }
+
+/* Devis et factures */
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.tuile { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: .8rem 1rem; display: flex; flex-direction: column; gap: .2rem; }
+.tuile span { font-size: .85rem; color: var(--encre-douce); }
+.tuile strong { font-size: 1.4rem; font-family: var(--police-titre); font-weight: normal; }
+.tuile.alerte { border-color: var(--alerte); } .tuile.alerte strong { color: var(--alerte); }
+.montant { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.liste li .montant { margin: 0 .6rem; }
+table.lignes-facture { width: 100%; border-collapse: collapse; margin: .5rem 0; }
+table.lignes-facture th { text-align: left; font-weight: 500; font-size: .85rem; color: var(--encre-douce); padding: .2rem .3rem; }
+table.lignes-facture td { padding: .2rem .3rem; vertical-align: middle; }
+table.lignes-facture td:nth-child(2) input { max-width: 5rem; } table.lignes-facture td:nth-child(3) input { max-width: 9rem; }
+.totaux { text-align: right; margin: .8rem 0 1rem; display: flex; flex-direction: column; gap: .2rem; align-items: flex-end; }
+.totaux .ttc { font-size: 1.15rem; }
+@media (max-width: 760px) { table.lignes-facture thead { display: none; } table.lignes-facture tr { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; border-bottom: 1px solid var(--ligne); padding: .4rem 0; } table.lignes-facture td:first-child { grid-column: 1 / -1; } }
