@@ -1,42 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { aujourdhui, db, formatDate, maintenant, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
+import { db, formatDate, maintenant, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
 import { BadgeStatut, DateRelance, Vide, useInstitutions } from '../components/ui';
 import { AffichageConseil, FormulaireApproche, NoteInteret, NotesParPiece, analyser, dateHeure } from '../components/ConseilApproche';
 import TriInteret from '../components/TriInteret';
 import { sansAccents } from '../lib/filtres';
 import { cibles, type Cible, type Critere } from '../lib/cibles';
-import { telecharger } from '../lib/donnees';
-
-/** Export JSON des cibles affichées, avec leur fiche complète : contacts, échanges, courriers, listes, note d'intérêt et conseils d'approche. */
-async function exporterCibles(liste: Cible[]) {
-  const ids = liste.map((c) => c.institution.id!);
-  const [contacts, echanges, courriers] = await Promise.all([
-    db.contacts.where('institutionId').anyOf(ids).toArray(),
-    db.echanges.where('institutionId').anyOf(ids).toArray(),
-    db.courriers.filter((c) => c.institutionId != null && ids.includes(c.institutionId)).toArray(),
-  ]);
-  const de = <T extends { institutionId?: number }>(t: T[], id: number) => t.filter((x) => x.institutionId === id);
-  const donnees = {
-    exporteLe: new Date().toISOString(),
-    nombre: liste.length,
-    cibles: liste.map((c) => {
-      const id = c.institution.id!;
-      return {
-        fiche: c.institution,
-        raisonsCiblage: c.criteres,
-        listes: c.listes.map((l) => l.nom),
-        interet: c.institution.interet ?? null,
-        contacts: de(contacts, id),
-        echanges: de(echanges, id),
-        courriers: de(courriers, id),
-        approches: c.analyses,
-      };
-    }),
-  };
-  telecharger(`cibles-${aujourdhui()}.json`, JSON.stringify(donnees, null, 2));
-}
 
 const CRITERES: { cle: Critere; libelle: string }[] = [
   { cle: 'ajoutee', libelle: 'Ajoutées à la main' },
@@ -138,7 +108,7 @@ export default function Cibles() {
               <option value="interet">Intérêt le plus fort d'abord</option>
             </select>
             <TriInteret institutions={visibles.map((c) => c.institution)} libelle={`Noter l'intérêt des ${visibles.length} cibles affichées`} />
-            <button className="petit" disabled={!visibles.length} onClick={() => exporterCibles(visibles)}>⬇ Exporter les {visibles.length} cibles en JSON</button>
+            <Link className="bouton petit" to="/export">⬇ Exporter…</Link>
           </div>
           {visibles.length === 0 ? (
             <Vide>Aucune institution ciblée pour l'instant. Une institution apparaît ici quand vous l'ajoutez (bouton « + Cibles » dans Institutions ou Carte), dès qu'elle est dans une liste, qu'elle a été contactée ou qu'elle a reçu un conseil d'approche.</Vide>
