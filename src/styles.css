@@ -233,3 +233,19 @@ table.lignes-facture td:nth-child(2) input { max-width: 5rem; } table.lignes-fac
 .totaux { text-align: right; margin: .8rem 0 1rem; display: flex; flex-direction: column; gap: .2rem; align-items: flex-end; }
 .totaux .ttc { font-size: 1.15rem; }
 @media (max-width: 760px) { table.lignes-facture thead { display: none; } table.lignes-facture tr { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; border-bottom: 1px solid var(--ligne); padding: .4rem 0; } table.lignes-facture td:first-child { grid-column: 1 / -1; } }
+
+/* Pilotage : une seule teinte (accent), valeurs écrites en encre */
+.tuile small { font-size: .8rem; }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 1rem; }
+.barres { display: grid; gap: 6px; }
+.barre-ligne { display: grid; grid-template-columns: 9rem 1fr 2.5rem; align-items: center; gap: .6rem; }
+.barre-libelle { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barre-piste { height: 14px; }
+.barre-ligne .barre { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.barre-valeur { font-variant-numeric: tabular-nums; text-align: right; color: var(--encre); }
+.colonnes { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; align-items: end; height: 180px; }
+.colonne { display: flex; flex-direction: column; align-items: center; height: 100%; }
+.colonne-piste { flex: 1; width: 70%; display: flex; align-items: flex-end; }
+.colonne .barre { display: block; width: 100%; min-height: 0; background: var(--accent); border-radius: 4px 4px 0 0; }
+.colonne-valeur { font-size: .8rem; height: 1.1rem; font-variant-numeric: tabular-nums; }
+.colonne-libelle { font-size: .75rem; color: var(--encre-douce); border-top: 1px solid var(--ligne); width: 100%; text-align: center; padding-top: 2px; }
