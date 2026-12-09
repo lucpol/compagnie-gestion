@@ -406,3 +406,12 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
   .tag.en-retard { background: #4d2a1e; color: #f6b79c; }
   .tag.etape-répondu { background: #233b2a; color: #a8dcb3; }
 }
+.tableau { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tableau th, .tableau td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+.tableau th { font-weight: 600; color: var(--encre-douce); font-size: .82rem; }
+.tableau .nombre { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tableau .recette { color: var(--ok); } .tableau .depense { color: var(--encre); }
+.budgets { display: grid; gap: 1rem; }
+.budget-projet { border-top: 1px solid var(--ligne); padding-top: .6rem; }
+.grille-2.serre { gap: .6rem; }
+.alerte-texte { color: var(--alerte); }

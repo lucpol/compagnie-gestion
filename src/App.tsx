@@ -34,6 +34,7 @@ import Listes from './pages/Listes';
 import Cibles from './pages/Cibles';
 import Export from './pages/Export';
 import Demarchage from './pages/Demarchage';
+import Comptes from './pages/Comptes';
 import { useEffect } from 'react';
 import { appliquerCharte } from './lib/charte';
 import { useCharte } from './lib/useCharte';
@@ -56,6 +57,7 @@ export const LIENS = [
   { to: '/catalogue', ico: '❡', label: 'Catalogue' },
   { to: '/financements', ico: '€', label: 'Financements' },
   { to: '/factures', ico: '₣', label: 'Devis et factures' },
+  { to: '/comptes', ico: '⚖', label: 'Comptes et budgets' },
   { to: '/pilotage', ico: '◔', label: 'Pilotage' },
   { to: '/charte', ico: '✎', label: 'Charte graphique' },
   { to: '/site', ico: '⌘', label: 'Site internet' },
@@ -116,6 +118,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/cibles" element={<Cibles />} />
           <Route path="/export" element={<Export />} />
           <Route path="/demarchage" element={<Demarchage />} />
+          <Route path="/comptes" element={<Comptes />} />
           <Route path="/factures" element={<Factures />} />
           <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
