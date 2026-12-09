@@ -282,6 +282,21 @@ const TYPES = {
   '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
 };
 
+/**
+ * En-têtes de sécurité communs : pas d'affichage de l'appli dans un cadre d'un autre site (clic piégé),
+ * pas de devinette du type de fichier, adresse d'origine réduite au domaine, et HTTPS imposé en production.
+ */
+export function entetesSecurite(securise) {
+  return {
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Content-Security-Policy': "frame-ancestors 'self'",
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    ...(securise ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
+  };
+}
+
 // ---------- site public : demandes de devis et publication ----------
 const CHAMPS_DEMANDE = { structure: 200, nom: 120, fonction: 120, email: 200, telephone: 40, ville: 120, pieces: 200, objet: 120, periode: 200, message: 5000, page: 200 };
 
@@ -523,6 +538,8 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
   }
 
   return createServer(async (req, res) => {
+    // En-têtes de sécurité, sur toutes les réponses (appli, API et site public).
+    for (const [k, v] of Object.entries(entetesSecurite(securise))) res.setHeader(k, v);
     const chemin = new URL(req.url, 'http://x').pathname;
     const hote = String(req.headers.host ?? '').split(':')[0].toLowerCase();
     try {
@@ -534,8 +551,12 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
       }
       else await fichier(res, chemin);
     } catch (e) {
-      if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { erreur: e.code === 413 ? e.message : 'Erreur du serveur.' });
-      if (e.code !== 413) console.error(e);
+      // Adresse mal encodée (« %E0 ») ou corps JSON illisible : erreur de la requête, pas du serveur.
+      const malFormee = e instanceof URIError || e instanceof SyntaxError;
+      const code = e.code === 413 ? 413 : malFormee ? 400 : 500;
+      const message = e.code === 413 ? e.message : malFormee ? 'Requête mal formée.' : 'Erreur du serveur.';
+      if (!res.headersSent) json(res, code, { erreur: message });
+      if (code === 500) console.error(e);
     }
   });
 }

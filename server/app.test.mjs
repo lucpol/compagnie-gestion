@@ -121,3 +121,21 @@ describe('messageErreurClaude', () => {
     expect(messageErreurClaude(new Error('x'))).toMatch(/n'a pas pu répondre/);
   });
 });
+
+describe('sécurité HTTP', () => {
+  it('envoie les en-têtes de sécurité sur l\'appli et l\'API', async () => {
+    for (const chemin of ['/', '/api/moi']) {
+      const rep = await fetch(base + chemin);
+      expect(rep.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+      expect(rep.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(rep.headers.get('content-security-policy')).toBe("frame-ancestors 'self'");
+      expect(rep.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    }
+  });
+
+  it('répond 400, pas 500, à une adresse mal encodée ou un JSON illisible', async () => {
+    expect((await fetch(base + '/%E0%A4%A')).status).toBe(400);
+    const rep = await fetch(base + '/api/connexion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{pas du json' });
+    expect(rep.status).toBe(400);
+  });
+});
