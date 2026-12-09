@@ -1,4 +1,4 @@
-import { aujourdhui, nouvelleInstitution, type Institution } from '../db';
+import { aujourdhui, db, nouvelleInstitution, type BaseCompagnie, type Institution } from '../db';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 import { cleGeocodage } from './carte';
 
@@ -244,4 +244,32 @@ export function indexDoublons(institutions: Pick<Institution, 'idSource' | 'sire
 export function fusionner(candidats: Candidat[]): Candidat[] {
   const idx = indexDoublons([]);
   return candidats.filter((c) => { if (idx.connu(c)) return false; idx.ajouter(c); return true; });
+}
+
+/** Fiche venue d'un import Open Data. */
+export const estImportee = (i: Institution) => !!i.idSource || i.tags.includes('open data');
+
+/**
+ * Fiches importées, réparties en « intactes » (rien n'y a été ajouté) et « travaillées » :
+ * statut changé, ou reliées à un contact, un échange, un courrier, un événement, un appel, une liste, un projet ou une facture.
+ */
+export async function bilanImportees(base: BaseCompagnie = db) {
+  const importees = (await base.institutions.toArray()).filter(estImportee);
+  const liees = new Set<number>();
+  const ajouter = (id?: number) => { if (id != null) liees.add(id); };
+  for (const t of [base.contacts, base.echanges, base.courriers, base.evenements, base.appels, base.factures] as const) {
+    await (t as typeof base.contacts).each((x: { institutionId?: number }) => ajouter(x.institutionId));
+  }
+  await base.listes.each((l) => l.institutionIds.forEach(ajouter));
+  await base.projets.each((p) => (p.partenaires ?? []).forEach(ajouter));
+  const travaillee = (i: Institution) => liees.has(i.id!) || i.statut !== 'À contacter';
+  return { intactes: importees.filter((i) => !travaillee(i)), travaillees: importees.filter(travaillee) };
+}
+
+/** Efface des fiches par lots (la suppression part aussi sur le serveur, pour tous les appareils). */
+export async function effacerInstitutions(ids: number[], base: BaseCompagnie = db, progres?: (fait: number) => void) {
+  for (let k = 0; k < ids.length; k += 1000) {
+    await base.institutions.bulkDelete(ids.slice(k, k + 1000));
+    progres?.(Math.min(k + 1000, ids.length));
+  }
 }

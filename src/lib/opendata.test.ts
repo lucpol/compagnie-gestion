@@ -51,3 +51,23 @@ describe('open data', () => {
     expect(typeDepuis('Scène nationale de Lorient')).toBe('Scène nationale');
   });
 });
+
+describe('effacement des fiches importées', () => {
+  it('sépare les fiches intactes des fiches travaillées et ne touche pas aux saisies manuelles', async () => {
+    const { BaseCompagnie } = await import('../db');
+    const { bilanImportees, effacerInstitutions } = await import('./opendata');
+    const base = new BaseCompagnie('test-effacement');
+    await base.institutions.bulkAdd([
+      nouvelleInstitution({ id: 1, nom: 'Importée intacte', idSource: 'basilic:1', tags: ['open data'] }),
+      nouvelleInstitution({ id: 2, nom: 'Importée avec contact', idSource: 'basilic:2', tags: ['open data'] }),
+      nouvelleInstitution({ id: 3, nom: 'Importée relancée', idSource: 'platesv:3', tags: ['open data'], statut: 'Contactée' }),
+      nouvelleInstitution({ id: 4, nom: 'Saisie à la main' }),
+    ]);
+    await base.contacts.add({ id: 10, institutionId: 2, nom: 'X' } as never);
+    const { intactes, travaillees } = await bilanImportees(base);
+    expect(intactes.map((i) => i.id)).toEqual([1]);
+    expect(travaillees.map((i) => i.id).sort()).toEqual([2, 3]);
+    await effacerInstitutions(intactes.map((i) => i.id!), base);
+    expect((await base.institutions.toArray()).map((i) => i.id)).toEqual([2, 3, 4]);
+  });
+});

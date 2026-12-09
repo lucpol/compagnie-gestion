@@ -4,7 +4,7 @@ import { db } from '../db';
 import { Vide, useInstitutions } from '../components/ui';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 import { REGIONS } from '../data/regions';
-import { SOURCES, chercher, fusionner, indexDoublons, versInstitution, type Candidat, type SourceOD } from '../lib/opendata';
+import { SOURCES, bilanImportees, chercher, effacerInstitutions, estImportee, fusionner, indexDoublons, versInstitution, type Candidat, type SourceOD } from '../lib/opendata';
 
 const TOUS_DEPS = NOMS_DEPARTEMENTS.map(([c]) => c);
 const PAR_PAGE = 300;
@@ -21,6 +21,18 @@ export default function ImportOpenData() {
   const [filtre, setFiltre] = useState({ source: '', type: '', q: '' });
   const [visibles, setVisibles] = useState(PAR_PAGE);
   const arret = useRef(false);
+  const [effacement, setEffacement] = useState('');
+
+  const effacer = async () => {
+    const { intactes, travaillees } = await bilanImportees();
+    if (!intactes.length && !travaillees.length) { alert('Aucune fiche importée depuis l\'Open Data.'); return; }
+    let ids = intactes.map((i) => i.id!);
+    if (!confirm(`Effacer les ${intactes.length} fiches importées auxquelles rien n'a été ajouté ?\n\nL'effacement vaut pour tous les appareils et tous les comptes. Vous pourrez réimporter plus tard. La liste d'opposition (RGPD) n'est pas touchée.`)) return;
+    if (travaillees.length && confirm(`${travaillees.length} autres fiches importées ont été travaillées (statut changé, ou reliées à un contact, un échange, un courrier, une liste, un projet…).\n\nOK : les effacer aussi (les contacts et échanges restent, sans institution).\nAnnuler : les garder.`)) ids = ids.concat(travaillees.map((i) => i.id!));
+    setEffacement(`Effacement : 0 / ${ids.length}`);
+    await effacerInstitutions(ids, undefined, (n) => setEffacement(`Effacement : ${n} / ${ids.length}`));
+    setEffacement(`${ids.length} fiches effacées.`);
+  };
 
   const deps = zone === 'FR' ? TOUS_DEPS : zone.startsWith('R') ? REGIONS.find((r) => r.code === zone.slice(1))!.deps : [zone];
   const connu = useMemo(() => indexDoublons(institutions).connu, [institutions]);
@@ -102,6 +114,15 @@ export default function ImportOpenData() {
           <button className="principal" disabled={!!progres || !sources.size} onClick={lancer}>Chercher ({deps.length} département{deps.length > 1 ? 's' : ''})</button>
           {progres && <button onClick={() => { arret.current = true; }}>Arrêter</button>}
           {progres && <span className="discret" style={{ alignSelf: 'center' }}>{progres}</span>}
+        </div>
+      </div>
+
+      <div className="carte">
+        <h2 style={{ marginTop: 0 }}>Effacer les données importées</h2>
+        <p className="discret">Retire toutes les fiches venues de l'Open Data. Celles que vous avez complétées (statut, contact, échange…) ne sont effacées que si vous le confirmez. Vos fiches saisies à la main ne sont jamais touchées.</p>
+        <div className="actions">
+          <button className="danger" disabled={!!progres || effacement.startsWith('Effacement')} onClick={effacer}>Effacer les fiches importées ({institutions.filter(estImportee).length})</button>
+          {effacement && <span className="discret" style={{ alignSelf: 'center' }}>{effacement}</span>}
         </div>
       </div>
 
