@@ -11,17 +11,17 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: { navigateFallbackDenylist: [/^\/api\//] },
-      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
+      includeAssets: ['favicon.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Compagnie – gestion',
-        short_name: 'Compagnie',
+        name: 'Mauteurs – gestion',
+        short_name: 'Mauteurs',
         description: 'Institutions, contacts, échanges et courriers de la compagnie.',
         lang: 'fr',
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f7f3ec',
-        theme_color: '#7a1f2b',
+        background_color: '#fbfaf6',
+        theme_color: '#2a546c',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

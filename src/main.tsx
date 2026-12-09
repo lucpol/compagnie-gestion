@@ -5,6 +5,14 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import Acces from './components/Acces';
 import { brancherSuivi } from './lib/synchro';
+import '@fontsource/alegreya/latin-400.css';
+import '@fontsource/alegreya/latin-700.css';
+import '@fontsource/alegreya/latin-400-italic.css';
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/alegreya-sans/latin-400-italic.css';
+import '@fontsource/bebas-neue/latin-400.css';
 import './styles.css';
 
 registerSW({ immediate: true });

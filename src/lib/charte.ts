@@ -15,14 +15,17 @@ export interface Charte {
 }
 
 export const CHARTE_DEFAUT: Charte = {
-  baseline: '', presentation: '', couleurPrincipale: '#7a1f2b', couleurSecondaire: '#d49300', couleurFond: '#f7f3ec',
-  couleurTexte: '#2a2320', policeTitre: 'Georgia', policeTexte: 'Système', logo: '', tonEditorial: '', appliquerALApplication: false,
+  baseline: '', presentation: '', couleurPrincipale: '#2a546c', couleurSecondaire: '#c8a96b', couleurFond: '#fbfaf6',
+  couleurTexte: '#16222c', policeTitre: 'Alegreya', policeTexte: 'Alegreya Sans', logo: '', tonEditorial: '', appliquerALApplication: false,
 };
 
 /** Polices proposées : celles « google » sont chargées depuis Google Fonts sur le site public. */
 export const POLICES: { nom: string; pile: string; google?: string }[] = [
   { nom: 'Système', pile: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
   { nom: 'Georgia', pile: "Georgia, 'Times New Roman', serif" },
+  { nom: 'Alegreya', pile: "Alegreya, Georgia, 'Times New Roman', serif", google: 'Alegreya:ital,wght@0,400;0,700;1,400' },
+  { nom: 'Alegreya Sans', pile: "'Alegreya Sans', 'Segoe UI', Verdana, sans-serif", google: 'Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400' },
+  { nom: 'Bebas Neue', pile: "'Bebas Neue', Oswald, Impact, 'Arial Narrow', sans-serif", google: 'Bebas+Neue' },
   { nom: 'Playfair Display', pile: "'Playfair Display', Georgia, serif", google: 'Playfair+Display:wght@400;700' },
   { nom: 'Cormorant Garamond', pile: "'Cormorant Garamond', Georgia, serif", google: 'Cormorant+Garamond:wght@400;600' },
   { nom: 'Libre Baskerville', pile: "'Libre Baskerville', Georgia, serif", google: 'Libre+Baskerville:wght@400;700' },

@@ -1,3 +1,4 @@
+import logoM from '../assets/mauteurs-M.png';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../db';
@@ -56,6 +57,7 @@ export default function Charte() {
               {c.logo && <img src={c.logo} alt="Logo" className="apercu-logo" />}
               <button className="petit" onClick={choisirLogo}>{c.logo ? 'Changer' : 'Choisir une image…'}</button>
               {c.logo && <button className="petit danger" onClick={() => set('logo', '')}>Retirer</button>}
+              <button className="petit" onClick={async () => set('logo', await imageLegere(new File([await (await fetch(logoM)).blob()], 'mauteurs-M.png', { type: 'image/png' })))}>Utiliser le M Mauteurs</button>
             </div>
           </div>
         </div>
@@ -90,7 +92,7 @@ export default function Charte() {
       </div>
       <div className="actions">
         <button className="principal" onClick={enregistrer} disabled={!modifie}>Enregistrer la charte</button>
-        <button onClick={() => setC({ ...CHARTE_DEFAUT, presentation: c.presentation, baseline: c.baseline, logo: c.logo, tonEditorial: c.tonEditorial })}>Couleurs et polices par défaut</button>
+        <button onClick={() => setC({ ...CHARTE_DEFAUT, presentation: c.presentation, baseline: c.baseline, logo: c.logo, tonEditorial: c.tonEditorial })}>Couleurs et polices Mauteurs</button>
       </div>
     </>
   );
