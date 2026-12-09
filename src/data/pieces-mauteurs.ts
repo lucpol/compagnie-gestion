@@ -28,15 +28,15 @@ export const PIECES_MAUTEURS: Piece[] = [
       'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
       'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
     ateliers:
-      "Atelier de théâtre-forum : les élèves rejouent une scène de la pièce et cherchent ensemble comment en changer la fin.\n\n" +
-      "Ateliers d'écriture et de théâtre sur le harcèlement, pour élèves, adultes et familles.\n\n" +
+      "En classe : un atelier d'écriture sur le harcèlement, après la représentation, pour que les élèves mettent leurs propres mots sur ce qu'ils ont vu.\n\n" +
+      "Pour les départements et les collectivités : du théâtre-forum, où les participants rejouent une scène et cherchent ensemble comment en changer la fin. C'est la forme de la commande du Conseil départemental de Seine-et-Marne.\n\n" +
       "Rencontre avec l'équipe après la représentation.",
     pourQui:
       "Les collégiens, les lycéens, les parents, les adultes, les salariés et les managers. La pièce aborde aussi le harcèlement sexuel et le harcèlement au travail : pour les plus jeunes, nous conseillons de la faire suivre d'un temps d'échange.",
     argumentsPro:
       'Un sujet que vos publics vivent | Élèves, parents, salariés : chacun y reconnaît une scène.\n' +
       "Une pièce éprouvée | 20 représentations au Off d'Avignon 2025, saluée par RFI, Movifax et Avignon-et-moi.\n" +
-      "Un prolongement prêt à l'emploi | L'atelier de théâtre-forum vient de la commande du Département de Seine-et-Marne pour ses collèges.",
+      "Un prolongement prêt à l'emploi | Un atelier d'écriture en classe après la représentation ; du théâtre-forum pour les collectivités, dans la forme commandée par le Département de Seine-et-Marne.",
     soutiens: "Région Île-de-France, Spedidam, Association Traits d'Union, Théâtre Le Hublot, Fonds Émergence & création du Festival Off Avignon",
     resume:
       "Dans un couloir du collège Saint-Exupéry, Léo exige de Tom 50 € pour le lendemain. Olive passe et demande si ça va. Tom répond « oui oui, pas de problème ». Puis la scène se fige, et deux témoins la rembobinent pour trouver l'instant où tout a basculé.\n\n" +
@@ -140,7 +140,15 @@ const ANCIENS_TEXTES: Record<string, string[]> = {
       "Une pièce pleine d'inventivité et d'humour pour mettre en avant les thèmes de la différence, du handicap et de l'autisme, dans un objectif de partage avec le grand public.\n\n" +
       "Texte édité à L'Avant-Scène Théâtre, au programme d'élèves de collèges, lycées, hypokhâgne et Instituts régionaux du travail social. Création le 7 janvier 2022 à l'Espace Robert Jacobsen de Courtry (77).",
   ],
+  argumentsPro: [
+    "Un sujet que vos publics vivent | Élèves, parents, salariés : chacun y reconnaît une scène.\n" +
+    "Une pièce éprouvée | 20 représentations au Off d'Avignon 2025, saluée par RFI, Movifax et Avignon-et-moi.\n" +
+    "Un prolongement prêt à l'emploi | L'atelier de théâtre-forum vient de la commande du Département de Seine-et-Marne pour ses collèges.",
+  ],
   ateliers: [
+    "Atelier de théâtre-forum : les élèves rejouent une scène de la pièce et cherchent ensemble comment en changer la fin.\n\n" +
+    "Ateliers d'écriture et de théâtre sur le harcèlement, pour élèves, adultes et familles.\n\n" +
+    "Rencontre avec l'équipe après la représentation.",
     "Ateliers d'écriture et de théâtre sur le harcèlement, pour élèves, adultes et familles, et théâtre-forum en collège et lycée : les participants rejouent des situations et cherchent ensemble comment en sortir.",
     "Rencontres avec l'équipe après les représentations, journées de sensibilisation à l'autisme (2 avril, semaine du handicap) avec les associations partenaires.",
   ],

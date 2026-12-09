@@ -325,7 +325,7 @@ ${archives.length ? `<h2>Déjà joué</h2><details><summary>${archives.length} r
   const actions = lignes(r.actionsCulturelles).map(paire);
   page({
     chemin: 'actions-culturelles.html', titre: 'Actions culturelles', actif: 'actions-culturelles',
-    description: `Ateliers, théâtre-forum sur le harcèlement, rencontres et résidences proposés par ${nom} autour de ses spectacles.`,
+    description: `Ateliers d'écriture, théâtre-forum pour les collectivités, rencontres et résidences proposés par ${nom} autour de ses spectacles.`,
     contenu: `<section class="cadre"><h1>Actions culturelles</h1><p class="intro">Autour des spectacles, la compagnie rend les publics acteurs : élèves, adultes, familles, personnes éloignées de la culture.</p>
 <div class="cartes actions">${actions.map(([t, desc]) => `<div class="action"><h2>${e(t)}</h2><p>${e(desc)}</p></div>`).join('')}</div>
 ${manque('durée, jauge et tarif indicatif des ateliers')}
@@ -333,7 +333,7 @@ ${manque('durée, jauge et tarif indicatif des ateliers')}
   });
   page({
     chemin: 'etablissements-scolaires.html', titre: 'Établissements scolaires', actif: 'actions-culturelles',
-    description: `Spectacles et ateliers pour collèges et lycées : harcèlement, autisme et différence. Séances finançables par le pass Culture.`,
+    description: `Spectacles et ateliers pour collèges et lycées : harcèlement, autisme et différence. Référencement ADAGE et pass Culture en cours.`,
     contenu: `<section class="cadre"><h1>Pour les établissements scolaires</h1>${paragraphes(r.scolaires)}
 <div class="cartes">${pieces.map((p) => carte(p, '')).join('')}</div>
 ${manque('dossier pédagogique et référencement ADAGE / pass Culture')}
