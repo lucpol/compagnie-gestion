@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { STATUTS, TYPES_INSTITUTION, type Institution } from '../db';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 import { REGIONS } from '../data/regions';
@@ -12,10 +12,23 @@ function FiltreCoches({ tout, unite, options, exclus, comptes, onChange, extra, 
   onChange: (exclus: string[]) => void; extra?: ReactNode;
 }) {
   const e = new Set(exclus);
+  const ref = useRef<HTMLDetailsElement>(null);
+  // Se referme au clic à l'extérieur, avec Échap, et quand un autre menu s'ouvre.
+  useEffect(() => {
+    const fermer = (ev: Event) => {
+      const d = ref.current;
+      if (!d?.open) return;
+      if (ev instanceof KeyboardEvent) { if (ev.key === 'Escape') { d.open = false; d.querySelector('summary')?.focus(); } return; }
+      if (!d.contains(ev.target as Node)) d.open = false;
+    };
+    document.addEventListener('pointerdown', fermer);
+    document.addEventListener('keydown', fermer);
+    return () => { document.removeEventListener('pointerdown', fermer); document.removeEventListener('keydown', fermer); };
+  }, []);
   const coches = options.filter((o) => !e.has(o.valeur)).length;
   const basculer = (v: string) => onChange(e.has(v) ? exclus.filter((x) => x !== v) : [...exclus, v]);
   return (
-    <details className={`filtre-types${droite ? ' a-droite' : ''}`}>
+    <details ref={ref} className={`filtre-types${droite ? ' a-droite' : ''}`}>
       <summary>{coches === options.length ? tout : `${unite} : ${coches} sur ${options.length}`}</summary>
       <div className="filtre-types-panneau">
         <div className="actions">
