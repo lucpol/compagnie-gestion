@@ -59,7 +59,7 @@ export interface SiteGenere {
 interface Photo { src: string; credit: string; locale: boolean; cadrage: string }
 
 /** Cadrage par défaut des photos fournies avec l'outil (position verticale des personnages). */
-const CADRAGES: Record<string, string> = { 'moustiques-3.jpg': '50% 40%', 'je-revais-1.jpg': '50% 18%' };
+const CADRAGES: Record<string, string> = { 'moustiques-3.jpg': '50% 55%', 'je-revais-1.jpg': '50% 18%' };
 const MOTS_CADRAGE: Record<string, string> = { haut: '50% 10%', centre: '50% 50%', milieu: '50% 50%', bas: '50% 90%' };
 
 /** « fichier | crédit | cadrage » : cadrage = haut, centre, bas ou un pourcentage vertical (ex. 40%). */
