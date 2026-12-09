@@ -71,10 +71,8 @@ export default function Institutions() {
       <div className="entete">
         <h1>Institutions</h1>
         <div className="actions">
-          <div className="bascule-vue" role="group" aria-label="Vue">
-            <button type="button" className={vue === 'liste' ? 'actif' : ''} aria-pressed={vue === 'liste'} onClick={() => choisirVue('liste')}>☰ Liste</button>
-            <button type="button" className={vue === 'carte' ? 'actif' : ''} aria-pressed={vue === 'carte'} onClick={() => choisirVue('carte')}>◍ Carte</button>
-          </div>
+          <button type="button" className={vue === 'carte' ? 'bascule-carte actif' : 'bascule-carte'} aria-pressed={vue === 'carte'}
+            onClick={() => choisirVue(vue === 'carte' ? 'liste' : 'carte')}>◍ {vue === 'carte' ? 'Masquer la carte' : 'Afficher la carte'}</button>
           <Link className="bouton" to="/import">Importer (Open Data)</Link>
           <Link className="bouton principal" to="/institutions/nouvelle">+ Nouvelle institution</Link>
         </div>
