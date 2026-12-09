@@ -1,17 +1,31 @@
 import { Link } from 'react-router-dom';
-import { LIENS } from '../App';
+import { CATEGORIES, PLUS_MOBILE, REGLAGES, TOUTES } from '../lib/navigation';
+import { useNouvellesDemandes } from '../components/Navigation';
 
-/** Sur téléphone : toutes les rubriques, y compris celles absentes de la barre du bas. */
+/** Sur téléphone, « Plus » : les catégories absentes de la barre du bas, avec leurs onglets en pastilles. */
 export default function Menu() {
+  const nouvelles = useNouvellesDemandes();
+  const categories = TOUTES.filter((c) => PLUS_MOBILE.includes(c.cle));
   return (
     <>
-      <h1>Toutes les rubriques</h1>
-      <div className="grille-menu">
-        {LIENS.map((l) => (
-          <Link key={l.to} to={l.to} className="carte">
-            <span className="ico" aria-hidden>{l.ico}</span>{l.label}
-          </Link>
+      <h1>Plus</h1>
+      <div className="feuille-plus">
+        {categories.map((c) => (
+          <section key={c.cle}>
+            <h2 className="surtitre">{c.label}</h2>
+            <div className="pastilles">
+              {c.onglets.map((o) => (
+                <Link key={o.to} to={o.to} className="pastille-lien">{o.label}{o.to === '/demandes' && nouvelles > 0 && <span className="compteur">{nouvelles}</span>}</Link>
+              ))}
+            </div>
+          </section>
         ))}
+        <section>
+          <h2 className="surtitre">Toutes les catégories</h2>
+          <div className="pastilles">
+            {[...CATEGORIES, REGLAGES].map((c) => <Link key={c.cle} to={c.onglets[0].to} className="pastille-lien discret">{c.ico} {c.label}</Link>)}
+          </div>
+        </section>
       </div>
     </>
   );

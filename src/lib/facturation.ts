@@ -4,7 +4,7 @@ const n = (v: number | '') => (typeof v === 'number' && Number.isFinite(v) ? v :
 /** Arrondi au centime (les montants sont calculés ligne par ligne). */
 export const centimes = (v: number) => Math.round(v * 100) / 100;
 
-export const euros = (v: number) => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+export const euros = (v: number) => (v === 0 ? 0 : v).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
 
 export interface Totaux { ht: number; tva: { taux: number; base: number; montant: number }[]; totalTva: number; ttc: number }
 
