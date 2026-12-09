@@ -57,7 +57,7 @@ export function ouvrirBase(chemin) {
 // ---------- assistant de listes (API Claude) ----------
 // Seule la phrase tapée et le vocabulaire de l'appli (types, statuts, régions) partent chez Anthropic :
 // jamais les fiches. L'appli applique ensuite les critères sur les données de l'appareil.
-const MODELE = process.env.MODELE_ASSISTANT || 'claude-opus-5-5';
+const MODELE = process.env.MODELE_ASSISTANT || 'claude-sonnet-5-5';
 
 const chaines = (x, max = 60) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && v.length < 120).slice(0, max) : []);
 

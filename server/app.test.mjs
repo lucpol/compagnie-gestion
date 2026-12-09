@@ -72,7 +72,7 @@ describe('assistants (API Claude simulée)', () => {
     const r = await assistantListes({ demande: 'scènes conventionnées d\'Occitanie jeune public', types: ['Scène conventionnée'], statuts: ['À contacter'], regions: ['Occitanie'] },
       faux({ nomListe: 'Occitanie JP', types: ['Scène conventionnée'], regions: ['Occitanie'], departements: [], statuts: [], motsCles: ['jeune public'], motsExclus: [], avecEmail: false, max: 0, explication: '' }));
     expect(r.criteres.motsCles).toEqual(['jeune public']);
-    expect(faux.derniere.model).toBe('claude-opus-5-5');
+    expect(faux.derniere.model).toBe('claude-sonnet-5-5');
     expect(faux.derniere.output_config.format.schema.properties.types.items.enum).toEqual(['Scène conventionnée']);
     expect(JSON.stringify(faux.derniere.messages)).not.toContain('@');
     await expect(assistantListes({ demande: ' ' }, faux({}))).rejects.toThrow('Écrivez');
