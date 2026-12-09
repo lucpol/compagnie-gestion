@@ -60,7 +60,7 @@ describe('effacement des fiches importées', () => {
     await base.institutions.bulkAdd([
       nouvelleInstitution({ id: 1, nom: 'Importée intacte', idSource: 'basilic:1', tags: ['open data'] }),
       nouvelleInstitution({ id: 2, nom: 'Importée avec contact', idSource: 'basilic:2', tags: ['open data'] }),
-      nouvelleInstitution({ id: 3, nom: 'Importée relancée', idSource: 'platesv:3', tags: ['open data'], statut: 'Contactée' }),
+      nouvelleInstitution({ id: 3, nom: 'Importée relancée', idSource: 'platesv:3', tags: ['open data'], statut: 'Contacté' }),
       nouvelleInstitution({ id: 4, nom: 'Saisie à la main' }),
     ]);
     await base.contacts.add({ id: 10, institutionId: 2, nom: 'X' } as never);
