@@ -391,3 +391,9 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 
 .filtres-modeles { display: grid; gap: .5rem; margin: .8rem 0 .4rem; }
 .filtres-modeles .actions { flex-wrap: wrap; margin: 0; }
+
+/* Ventes : tableaux de prévision et d'objectifs */
+table.tableau-ventes { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.tableau-ventes th { text-align: left; font-weight: 600; color: var(--encre-douce); padding: .35rem .5rem; border-bottom: 1px solid var(--ligne); }
+table.tableau-ventes td { padding: .35rem .5rem; border-bottom: 1px solid var(--ligne); white-space: nowrap; }
+table.tableau-ventes td:first-child { white-space: normal; }
