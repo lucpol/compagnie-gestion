@@ -68,7 +68,7 @@ describe('identifiants', () => {
     await base.modeles.bulkPut([v1, { ...lycee, corps: lycee.corps + ' retouché' }]);
     await base.reglages.put({ cle: 'modelesInstalles', valeur: MODELES_PAR_DEFAUT.map((m) => m.id!).filter((id) => id !== 26) });
     await initialiser(base);
-    expect((await base.modeles.get(20))!.titre).toContain('services éducation');
+    expect((await base.modeles.get(20))!.titre).toContain('services éducation et collèges');
     expect((await base.modeles.get(22))!.categorie).toBe('Démarchage · vague 1');
     expect(await base.modeles.get(26)).toBeTruthy();
   });

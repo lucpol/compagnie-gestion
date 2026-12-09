@@ -238,10 +238,10 @@ Pour le Producteur                                   Pour l'Organisateur
   },
   {
     id: 20,
-    titre: "Vague 1 · A · Département, services éducation (#Moustiques)",
+    titre: "Vague 1 · Département, services éducation et collèges (#Moustiques)",
     categorie: "Démarchage · vague 1",
-    objet: "Théâtre-forum sur le harcèlement : la commande de Seine-et-Marne",
-    corps: "{{formule_appel}}\n\n[Une phrase sur le département : son plan de lutte contre le harcèlement, son catalogue d'actions éducatives pour les collèges, un appel à projets citoyenneté…]\n\nLe Conseil départemental de Seine-et-Marne m'a commandé une pièce sur le harcèlement, pour du théâtre-forum dans ses collèges. C'est devenu « #Moustiques » : quatre comédiens, vingt personnages, une enquête qui remonte le fil du harcèlement, de la cour de récréation jusqu'au travail. La pièce a ensuite été créée au festival Off d'Avignon 2025, pour 20 représentations.\n\nAu collège, le théâtre-forum se déroule ainsi : les comédiens jouent une scène de harcèlement, puis les élèves montent sur scène pour la rejouer et chercher comment en changer la fin. [À CONFIRMER : durée, nombre d'élèves par séance, besoins techniques.] Le dispositif peut tourner dans plusieurs collèges du département sur une même période, ou entrer dans votre offre d'actions éducatives pour l'année 2027-2028.\n\nPourrions-nous en parler 20 minutes au téléphone ? Je vous envoie la captation intégrale avant notre échange. Dites-moi simplement quel créneau vous convient dans les deux semaines qui viennent.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+    objet: "Une pièce commandée par un département pour ses collèges",
+    corps: "{{formule_appel}}\n\n[Une phrase sur le département : son plan de lutte contre le harcèlement, son offre d'actions éducatives pour les collèges, un appel à projets citoyenneté…]\n\n[Si la Seine-et-Marne a donné son accord : Le Conseil départemental de Seine-et-Marne nous a commandé une pièce sur le harcèlement pour ses collèges.] [Sinon : Un conseil départemental nous a commandé une pièce sur le harcèlement pour ses collèges.] Nous proposons la même formule aux vôtres.\n\nLa pièce s'appelle « #Moustiques » : quatre comédiens, vingt personnages, une enquête qui remonte le fil du harcèlement, de la cour de récréation jusqu'au travail. Elle a été créée au festival Off d'Avignon 2025, pour 20 représentations.\n\nAu collège, c'est du théâtre-forum : les comédiens jouent une scène de harcèlement, puis les élèves montent la rejouer et cherchent comment en changer la fin. En option, une représentation de la pièce. [À CONFIRMER : format, prix, classes concernées.]\n\nPourrions-nous en parler 20 minutes au téléphone ? Si vous le souhaitez, je vous envoie la captation intégrale avant notre échange. Dites-moi quel créneau vous convient dans les deux semaines qui viennent.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}\n\n[Envoi au service éducation et collèges, copie au service prévention ou jeunesse. Test A/B de l'objet : la moitié de la liste reçoit « Vos collégiens face au harcèlement : ils rejouent la scène ». Avec l'accord de la Seine-et-Marne, l'objet A devient « La Seine-et-Marne nous a commandé une pièce pour ses collèges ».]",
   },
   {
     id: 21,
@@ -266,24 +266,24 @@ Pour le Producteur                                   Pour l'Organisateur
   },
   {
     id: 24,
-    titre: "Vague 1 · Relance J+7, départements (#Moustiques)",
+    titre: "Vague 1 · Relance J+7, département (#Moustiques)",
     categorie: "Démarchage · vague 1",
     objet: "Re : [objet du premier mail]",
     corps: "{{formule_appel}}\n\nJe me permets de revenir vers vous avec le teaser de « #Moustiques » : [lien du teaser].\n\nUne scène, pour le ton. Dans un couloir de collège, Léo bloque Tom : « C'est partout ma place ici. » En théâtre-forum, c'est ce moment que les élèves reprennent, pour trouver où quelqu'un aurait pu intervenir.\n\nJe reste disponible pour un appel de 20 minutes, à l'heure qui vous arrange. [Élu·e : si le sujet relève de vos services, dites-moi simplement à qui m'adresser.]\n\n{{compagnie.signataire}}",
   },
   {
     id: 25,
-    titre: "Vague 1 · Relance J+21, départements, dernier message (#Moustiques)",
+    titre: "Vague 1 · Relance J+21, département, dernier message (#Moustiques)",
     categorie: "Démarchage · vague 1",
     objet: "Re : [objet du premier mail]",
     corps: "{{formule_appel}}\n\nUne proposition concrète, et ce sera mon dernier message sur « #Moustiques ». Pour une série de séances de théâtre-forum dans plusieurs collèges du département, nous proposons [À FOURNIR : tarif pour une série de séances]. [Si une date est prévue près de chez vous : Nous jouerons à [lieu] le [date] ; vos équipes y sont invitées.]\n\nSi je ne m'adresse pas à la bonne personne, dites-moi à qui écrire : je vous en serais reconnaissant.\n\n{{compagnie.signataire}}",
   },
   {
     id: 26,
-    titre: "Vague 1 · A · Département, élu·e éducation et collèges (#Moustiques)",
+    titre: "Vague 1 · Option · Département, élu·e éducation et collèges (#Moustiques)",
     categorie: "Démarchage · vague 1",
     objet: "Le harcèlement au collège, mis en jeu par les élèves",
-    corps: "{{formule_appel}}\n\n[Une phrase sur l'engagement de l'élu·e ou du département : un plan voté, une prise de parole, une action menée dans les collèges…]\n\nJe suis l'auteur et le metteur en scène de « #Moustiques », une pièce sur le harcèlement que le Conseil départemental de Seine-et-Marne m'a commandée pour du théâtre-forum dans ses collèges. Les élèves y rejouent les scènes et cherchent eux-mêmes le moment où l'on aurait pu arrêter l'engrenage. Créée ensuite au festival Off d'Avignon 2025, la pièce a été saluée par RFI : « une pièce qui fait mouche ».\n\nJe serais heureux de vous présenter ce dispositif, ou de le présenter aux services qui suivent les collèges, pour voir s'il peut servir la politique de prévention du département. [Si une date est prévue : Je vous invite aussi à la représentation du [date], à [lieu].]\n\nJe vous prie d'agréer, [Madame la Vice-présidente / Monsieur le Vice-président], l'expression de ma haute considération.\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+    corps: "{{formule_appel}}\n\n[Une phrase sur l'engagement de l'élu·e ou du département : un plan voté, une prise de parole, une action menée dans les collèges…]\n\nJe suis l'auteur et le metteur en scène de « #Moustiques », une pièce sur le harcèlement qu'[un conseil départemental / avec son accord : le Conseil départemental de Seine-et-Marne] nous a commandée pour du théâtre-forum dans ses collèges. Les élèves y rejouent les scènes et cherchent eux-mêmes le moment où l'on aurait pu arrêter l'engrenage. Créée au festival Off d'Avignon 2025, la pièce a été saluée par RFI : « une pièce qui fait mouche ».\n\nJe serais heureux de vous présenter ce dispositif, ou de le présenter aux services qui suivent les collèges, pour voir s'il peut servir la politique de prévention du département. [Si une date est prévue : Je vous invite aussi à la représentation du [date], à [lieu].]\n\nJe vous prie d'agréer, [Madame la Vice-présidente / Monsieur le Vice-président], l'expression de ma haute considération.\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
   },
   {
     id: 27,
