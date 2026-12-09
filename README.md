@@ -105,6 +105,12 @@ les contacts humains se qualifient ensuite à la main (ARTCENA, sites des struct
   chaque appareil, ce qui permet de travailler hors connexion. La synchronisation se fait toutes les 20 secondes et
   après chaque modification ; en cas de modification simultanée d'une même fiche, la dernière envoyée l'emporte.
 - La sauvegarde (Réglages) reste disponible ; restaurer une sauvegarde remplace les données pour tout le monde.
+- **Sauvegarde hebdomadaire hors de Fly** : `GET /api/sauvegarde` renvoie toutes les données partagées au format
+  « Restaurer » de l'appli. Accès par session ou par le jeton `SAUVEGARDE_JETON` (secret Fly, 32 caractères au moins).
+  Sur le poste d'administration, `scripts/installer-sauvegarde.ps1` (à lancer une fois) crée le jeton, installe la
+  tâche planifiée du lundi 9 h (`scripts/sauvegarde-hebdo.ps1`, 12 sauvegardes gardées, journal.txt) et affiche la
+  commande `flyctl secrets set` à lancer soi-même. Pour une copie sur Google Drive, installer Google Drive pour
+  ordinateur et relancer l'installation avec `-Dossier "G:\Mon Drive\Mauteurs\5. Sauvegardes"`.
 
 ## Développement
 

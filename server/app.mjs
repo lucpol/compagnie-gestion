@@ -70,6 +70,23 @@ export function ouvrirBase(chemin) {
   return db;
 }
 
+// ---------- sauvegarde ----------
+/** Toutes les données partagées, au format des sauvegardes de l'appli (restaurables par Réglages > Restaurer). */
+export function exporterSauvegarde(db) {
+  const donnees = Object.fromEntries(COLLECTIONS.map((c) => [c, []]));
+  for (const l of db.prepare('SELECT collection, donnees FROM enregistrements WHERE donnees IS NOT NULL ORDER BY collection, version').all()) {
+    if (donnees[l.collection]) donnees[l.collection].push(JSON.parse(l.donnees));
+  }
+  return { application: 'compagnie-gestion', version: 1, exporteLe: new Date().toISOString(), source: 'serveur', donnees };
+}
+
+/** Compare le jeton reçu au jeton de sauvegarde (32 caractères au moins), en temps constant. */
+export function jetonValide(recu, attendu) {
+  if (!attendu || attendu.length < 32 || typeof recu !== 'string') return false;
+  const a = Buffer.from(recu), b = Buffer.from(attendu);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 // ---------- assistant de listes (API Claude) ----------
 // Seule la phrase tapée et le vocabulaire de l'appli (types, statuts, régions) partent chez Anthropic :
 // jamais les fiches. L'appli applique ensuite les critères sur les données de l'appareil.
@@ -285,7 +302,7 @@ export const cheminSiteValide = (c) => typeof c === 'string' && c.length < 200 &
 let dernierIdServeur = 0;
 const idServeur = () => (dernierIdServeur = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierIdServeur + 1));
 
-export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant }) {
+export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '' }) {
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
   const envois = new Map(); // limite des demandes du site : ip -> { n, jusqua }
 
@@ -340,6 +357,21 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
       db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(jeton, u.identifiant, Date.now() + DUREE_SESSION);
       db.prepare('DELETE FROM sessions WHERE expire < ?').run(Date.now());
       return json(res, 200, { identifiant: u.identifiant, doitChanger: !!u.doit_changer }, { 'Set-Cookie': cookieSession(jeton, DUREE_SESSION / 1000) });
+    }
+
+    // Sauvegarde hebdomadaire : téléchargée par la tâche planifiée du poste d'administration avec un jeton
+    // (secret SAUVEGARDE_JETON sur Fly), ou par un compte connecté.
+    if (chemin === '/api/sauvegarde' && req.method === 'GET') {
+      const e = echecs.get(ip);
+      if (e && e.n >= 5 && e.jusqua > Date.now()) return json(res, 429, { erreur: 'Trop de tentatives. Réessayez dans quelques minutes.' });
+      const entete = String(req.headers.authorization ?? '');
+      const parJeton = entete.startsWith('Bearer ') && jetonValide(entete.slice(7), jetonSauvegarde);
+      if (!parJeton && !utilisateurCourant(req)) {
+        if (entete) { const n = (e && e.jusqua > Date.now() ? e.n : 0) + 1; echecs.set(ip, { n, jusqua: Date.now() + 10 * 60 * 1000 }); }
+        return json(res, 401, { erreur: 'Non autorisé.' });
+      }
+      const jour = new Date().toISOString().slice(0, 10);
+      return json(res, 200, exporterSauvegarde(db), { 'Content-Disposition': `attachment; filename="sauvegarde-compagnie-${jour}.json"` });
     }
 
     const moi = utilisateurCourant(req);
