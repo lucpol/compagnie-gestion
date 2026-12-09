@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { aujourdhui, db, formatDate, maintenant, nomContact, type Analyse, type Contact, type Echange, type Institution } from '../db';
+import { aujourdhui, db, formatDate, lireCompagnie, maintenant, nomContact, type Analyse, type Compagnie, type Contact, type Echange, type Institution, type Piece } from '../db';
 import { utilisateurMemorise } from '../lib/compte';
 import { useCompagnie, usePieces } from './ui';
 
@@ -43,7 +43,7 @@ export function AffichageConseil({ c, institutionId, actions = true, ajouterNote
 }
 
 /** Ce qui part chez Claude : la fiche, ses contacts (sans e-mail ni téléphone), l'historique, les pièces, la compagnie. */
-export function donneesConseil(i: Institution, contacts: Contact[], echanges: Echange[], pieces: ReturnType<typeof usePieces>, compagnie: ReturnType<typeof useCompagnie>) {
+export function donneesConseil(i: Institution, contacts: Contact[], echanges: Echange[], pieces: Piece[], compagnie: Compagnie) {
   return {
     institution: { nom: i.nom, type: i.type, ville: i.ville, departement: i.departement || i.codeDepartement, region: i.region, statut: i.statut, siteWeb: i.siteWeb, etiquettes: i.tags, notes: i.notes },
     contacts: contacts.map((c) => ({ nom: nomContact(c), civilite: c.civilite, fonction: c.fonction })),
@@ -51,6 +51,30 @@ export function donneesConseil(i: Institution, contacts: Contact[], echanges: Ec
     pieces: pieces.filter((p) => p.statut !== 'Archivée').map((p) => ({ titre: p.titre, genre: p.genre, public: p.public, dureeMinutes: p.dureeMinutes, nbInterpretes: p.nbInterpretes, distribution: p.distribution, resume: p.resume, ficheTechnique: p.ficheTechnique, notes: p.notes, lienDossier: p.lienDossier })),
     compagnie: { nom: compagnie.nom, signataire: compagnie.signataire, fonction: compagnie.fonctionSignataire, email: compagnie.email, telephone: compagnie.telephone, siteWeb: compagnie.siteWeb },
   };
+}
+
+/** Demande un conseil à Claude pour cette institution et l'enregistre ; retourne l'identifiant de l'analyse. */
+export async function analyser(institution: Institution, consigne = '', donnees?: { contacts: Contact[]; echanges: Echange[]; pieces: Piece[]; compagnie: Compagnie }): Promise<number> {
+  const id = institution.id!;
+  const d = donnees ?? {
+    contacts: await db.contacts.where('institutionId').equals(id).toArray(),
+    echanges: (await db.echanges.where('institutionId').equals(id).sortBy('date')).reverse(),
+    pieces: await db.pieces.toArray(),
+    compagnie: await lireCompagnie(),
+  };
+  const rep = await fetch('api/conseil', {
+    method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...donneesConseil(institution, d.contacts, d.echanges, d.pieces, d.compagnie), consigne }),
+  });
+  const r = await rep.json().catch(() => ({}));
+  if (!rep.ok) throw new Error(r.erreur ?? `Erreur ${rep.status}`);
+  const c = r.conseil as Conseil;
+  // Chaque conseil est gardé : historique sur la fiche et dans l'onglet Cibles.
+  return db.analyses.add({
+    institutionId: id, date: maintenant(), consigne: consigne.trim(), par: utilisateurMemorise()?.identifiant ?? '',
+    piece: c.piece, pourquoi: c.pourquoi, angle: c.angle, cible: c.cible, moment: c.moment, financements: c.financements ?? [],
+    prochaineEtape: c.prochaineEtape, objetMail: c.objetMail, mail: c.mail, aVerifier: c.aVerifier ?? [],
+  });
 }
 
 export default function ConseilApproche({ institution, contacts, echanges, ajouterNote }: {
@@ -69,19 +93,7 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
   const demander = async () => {
     setAttente(true); setErreur('');
     try {
-      const rep = await fetch('api/conseil', {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...donneesConseil(institution, contacts, echanges, pieces, compagnie), consigne }),
-      });
-      const r = await rep.json().catch(() => ({}));
-      if (!rep.ok) throw new Error(r.erreur ?? `Erreur ${rep.status}`);
-      const c = r.conseil as Conseil;
-      // Chaque conseil est gardé : historique sur la fiche et dans l'onglet Cibles.
-      const id = await db.analyses.add({
-        institutionId: institution.id!, date: maintenant(), consigne: consigne.trim(), par: utilisateurMemorise()?.identifiant ?? '',
-        piece: c.piece, pourquoi: c.pourquoi, angle: c.angle, cible: c.cible, moment: c.moment, financements: c.financements ?? [],
-        prochaineEtape: c.prochaineEtape, objetMail: c.objetMail, mail: c.mail, aVerifier: c.aVerifier ?? [],
-      });
+      const id = await analyser(institution, consigne, { contacts, echanges, pieces, compagnie });
       setChoisie(id);
     } catch (x) { setErreur((x as Error).message); } finally { setAttente(false); }
   };

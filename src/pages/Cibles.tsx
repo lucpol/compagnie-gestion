@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, formatDate, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
 import { BadgeStatut, DateRelance, Vide, useInstitutions } from '../components/ui';
-import { AffichageConseil, dateHeure } from '../components/ConseilApproche';
+import { AffichageConseil, analyser, dateHeure } from '../components/ConseilApproche';
 import { sansAccents } from '../lib/filtres';
 import { cibles, type Cible, type Critere } from '../lib/cibles';
 
@@ -16,6 +16,13 @@ const CRITERES: { cle: Critere; libelle: string }[] = [
 function CarteCible({ c }: { c: Cible }) {
   const i = c.institution;
   const a = c.analyses[0];
+  const [attente, setAttente] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [voir, setVoir] = useState(false);
+  const lancer = async () => {
+    setAttente(true); setErreur('');
+    try { await analyser(i); setVoir(true); } catch (x) { setErreur((x as Error).message); } finally { setAttente(false); }
+  };
   return (
     <div className="carte carte-cible">
       <div className="entete" style={{ marginBottom: '.3rem' }}>
@@ -35,7 +42,16 @@ function CarteCible({ c }: { c: Cible }) {
         {c.relance && <><dt>Relance</dt><dd><DateRelance date={c.relance} /></dd></>}
         {a && <><dt>Pièce conseillée</dt><dd>{a.piece}</dd><dt>Prochaine étape</dt><dd>{a.prochaineEtape}</dd></>}
       </dl>
+      {erreur && <div className="avertissement">{erreur}</div>}
+      {voir && a && (
+        <div className="encadre-conseil">
+          <p className="discret" style={{ margin: '0 0 .4rem' }}>Conseil du {dateHeure(a.date)}</p>
+          <AffichageConseil c={a} institutionId={i.id} />
+        </div>
+      )}
       <div className="actions">
+        <button className="petit principal" onClick={lancer} disabled={attente}>{attente ? 'Analyse…' : a ? 'Nouvelle analyse' : 'Analyser'}</button>
+        {a && <button className="petit" onClick={() => setVoir(!voir)}>{voir ? 'Masquer le conseil' : 'Voir le conseil'}</button>}
         <Link className="bouton petit" to={`/institutions/${i.id}`}>Ouvrir la fiche</Link>
         {i.email && <a className="bouton petit" href={`mailto:${i.email}`}>✉ {i.email}</a>}
       </div>
