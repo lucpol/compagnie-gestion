@@ -81,7 +81,6 @@ export default function Institutions() {
         <div className="barre-selection">
           <strong>{choix.size} sélectionnée(s)</strong>
           <button className="principal petit" onClick={() => navigate('/envoi', { state: { institutionIds: [...choix] } })}>✉ Envoi groupé</button>
-          <TriInteret institutions={institutions.filter((i) => choix.has(i.id!))} libelle="Noter l'intérêt de la sélection" />
           <button className="petit" onClick={() => setChoix(new Set())}>Tout désélectionner</button>
         </div>
       )}
@@ -101,6 +100,7 @@ export default function Institutions() {
           <div className="actions">
             {liste.length > 0 && <button className="petit" onClick={toutChoisir}>{liste.every((i) => choix.has(i.id!)) ? 'Tout désélectionner' : 'Tout sélectionner'}</button>}
             <button className="petit principal" disabled={!choix.size} onClick={() => ajouterAuxCibles([...choix])}>◉ Ajouter tous les éléments sélectionnés à Cibles{choix.size ? ` (${choix.size})` : ''}</button>
+            <TriInteret institutions={choix.size ? liste.filter((i) => choix.has(i.id!)) : []} libelle={choix.size ? `Noter l'intérêt par pièce (${choix.size})` : "Noter l'intérêt par pièce (cochez des lignes)"} />
           </div>
         </div>
         {liste.length === 0 ? (
