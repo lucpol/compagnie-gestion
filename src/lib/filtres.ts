@@ -4,21 +4,26 @@ import type { Institution } from '../db';
 /**
  * Filtres des institutions, partagés entre l'onglet Institutions et la Carte (et gardés sur l'appareil) :
  * ce qui est sélectionné dans la liste est exactement ce que montre la carte.
+ * Chaque liste garde ce qui est décoché : une valeur nouvelle apparaît donc cochée d'office.
  */
 export interface FiltresInstitutions {
   q: string;
-  statut: string;
-  /** Types décochés. Un nouveau type apparaît donc coché d'office. */
+  statutsExclus: string[];
   typesExclus: string[];
+  /** Codes de département décochés ; « ETR » pour l'étranger, « » pour les fiches sans département. */
+  depsExclus: string[];
 }
 
 const CLE = 'filtres-institutions';
-const VIDE: FiltresInstitutions = { q: '', statut: '', typesExclus: [] };
+export const FILTRES_VIDES: FiltresInstitutions = { q: '', statutsExclus: [], typesExclus: [], depsExclus: [] };
 const abonnes = new Set<() => void>();
 let courant: FiltresInstitutions = lire();
 
 function lire(): FiltresInstitutions {
-  try { return { ...VIDE, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }; } catch { return VIDE; }
+  try {
+    const brut = JSON.parse(localStorage.getItem(CLE) ?? '{}');
+    return { q: brut.q ?? '', statutsExclus: brut.statutsExclus ?? [], typesExclus: brut.typesExclus ?? [], depsExclus: brut.depsExclus ?? [] };
+  } catch { return FILTRES_VIDES; }
 }
 
 export function majFiltres(m: Partial<FiltresInstitutions>) {
@@ -31,17 +36,14 @@ export const useFiltres = () => useSyncExternalStore((f) => { abonnes.add(f); re
 
 export const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-/** L'institution passe-t-elle les filtres (recherche, statut, types cochés) ? */
-export function passeFiltres(i: Institution, f: FiltresInstitutions, exclus = new Set(f.typesExclus)): boolean {
-  if (f.statut && i.statut !== f.statut) return false;
-  if (exclus.has(i.type)) return false;
+/** Département (ou zone) d'une institution, tel que le filtre le connaît. */
+export const zoneDe = (i: Pick<Institution, 'codeDepartement'>) => i.codeDepartement ?? '';
+
+export function filtrer(liste: Institution[], f: FiltresInstitutions): Institution[] {
+  const statuts = new Set(f.statutsExclus), types = new Set(f.typesExclus), deps = new Set(f.depsExclus);
   const r = sansAccents(f.q);
-  return !r || sansAccents([i.nom, i.ville, i.departement, i.region, i.tags.join(' '), i.notes].join(' ')).includes(r);
+  return liste.filter((i) => !statuts.has(i.statut) && !types.has(i.type) && !deps.has(zoneDe(i)) &&
+    (!r || sansAccents([i.nom, i.ville, i.departement, i.region, i.tags.join(' '), i.notes].join(' ')).includes(r)));
 }
 
-export const filtrer = (liste: Institution[], f: FiltresInstitutions) => {
-  const exclus = new Set(f.typesExclus);
-  return liste.filter((i) => passeFiltres(i, f, exclus));
-};
-
-export const filtresActifs = (f: FiltresInstitutions) => !!(f.q || f.statut || f.typesExclus.length);
+export const filtresActifs = (f: FiltresInstitutions) => !!(f.q || f.statutsExclus.length || f.typesExclus.length || f.depsExclus.length);

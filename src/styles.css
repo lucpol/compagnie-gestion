@@ -346,3 +346,4 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .filtre-types-panneau .actions { margin-bottom: .6rem; }
 .filtre-types-panneau label.coche { margin-bottom: .35rem; }
 .bandeau-filtres { font-size: .9rem; color: var(--encre-douce); margin: -.4rem 0 .8rem; }
+.filtre-types.a-droite .filtre-types-panneau { left: auto; right: 0; }

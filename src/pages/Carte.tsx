@@ -1,8 +1,7 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { STATUTS } from '../db';
-import FiltreTypes from '../components/FiltreTypes';
-import { filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
+import FiltresCoches from '../components/FiltresCoches';
+import { FILTRES_VIDES, filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
 import { BadgeStatut, Vide, useInstitutions } from '../components/ui';
 import BandeauLocalisation from '../components/Localisation';
 import { dansZone } from '../lib/carte';
@@ -39,13 +38,9 @@ export default function Carte() {
       </div>
       <div className="filtres">
         <input type="search" placeholder="Rechercher (nom, ville, étiquette…)" value={filtres.q} onChange={(e) => majFiltres({ q: e.target.value })} />
-        <select value={filtres.statut} onChange={(e) => majFiltres({ statut: e.target.value })}>
-          <option value="">Tous les statuts</option>
-          {STATUTS.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <FiltreTypes institutions={institutions} />
+        <FiltresCoches institutions={institutions} />
       </div>
-      <p className="bandeau-filtres">{filtrees.length} institution{filtrees.length > 1 ? 's' : ''} sur {institutions.length} (mêmes filtres que la liste des institutions){filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres({ q: '', statut: '', typesExclus: [] })}>retirer les filtres</button></>}</p>
+      <p className="bandeau-filtres">{filtrees.length} institution{filtrees.length > 1 ? 's' : ''} sur {institutions.length} (mêmes filtres que la liste des institutions){filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>}</p>
       <BandeauLocalisation institutions={institutions} />
       <div className="carte">
         <Suspense fallback={<p className="discret">Chargement de la carte…</p>}>

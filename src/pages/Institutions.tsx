@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { STATUTS } from '../db';
-import FiltreTypes from '../components/FiltreTypes';
-import { filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
+import FiltresCoches from '../components/FiltresCoches';
+import { FILTRES_VIDES, filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
 import { BadgeStatut, Tags, Vide, useContacts, useInstitutions } from '../components/ui';
-import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 import BandeauLocalisation from '../components/Localisation';
 import { dansZone } from '../lib/carte';
 
@@ -23,7 +22,7 @@ export default function Institutions() {
   useEffect(() => {
     const statut = params.get('statut'); const q = params.get('q');
     if (statut == null && q == null) return;
-    majFiltres({ ...(statut != null && { statut }), ...(q != null && { q }) });
+    majFiltres({ ...(statut != null && { statutsExclus: STATUTS.filter((x) => x !== statut) }), ...(q != null && { q }) });
     const p = new URLSearchParams(params); p.delete('statut'); p.delete('q'); setParams(p, { replace: true });
   }, [params, setParams]);
   useEffect(() => { if (params.get('vue') === 'carte') navigate(`/carte${params.get('dep') ? `?dep=${params.get('dep')}` : ''}`, { replace: true }); }, [params, navigate]);
@@ -58,18 +57,7 @@ export default function Institutions() {
       </div>
       <div className="filtres">
         <input type="search" placeholder="Rechercher (nom, ville, étiquette…)" value={filtres.q} onChange={(e) => majFiltres({ q: e.target.value })} />
-        <select value={filtres.statut} onChange={(e) => majFiltres({ statut: e.target.value })}>
-          <option value="">Tous les statuts</option>
-          {STATUTS.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <FiltreTypes institutions={institutions} />
-        <select value={dep} onChange={(e) => maj('dep', e.target.value)}>
-          <option value="">Tous les départements</option>
-          {NOMS_DEPARTEMENTS.map(([code, nom]) => <option key={code} value={code}>{code} – {nom}</option>)}
-          <option value="DOM">Outre-mer (tous)</option>
-          {['971', '972', '973', '974', '976'].map((c) => <option key={c} value={c}>{c} – Outre-mer</option>)}
-          <option value="ETR">Étranger</option>
-        </select>
+        <FiltresCoches institutions={institutions} />
         <select value={tri} onChange={(e) => maj('tri', e.target.value)}>
           <option value="nom">Trier par nom</option>
           <option value="priorite">Trier par priorité</option>
@@ -77,7 +65,7 @@ export default function Institutions() {
           <option value="recent">Modifiées récemment</option>
         </select>
       </div>
-      <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres({ q: '', statut: '', typesExclus: [] })}>retirer les filtres</button></>} · la carte montre la même sélection.</p>
+      <p className="bandeau-filtres">{liste.length} institution{liste.length > 1 ? 's' : ''} sur {institutions.length}{filtresActifs(filtres) && <> · <button type="button" className="lien-bouton" style={{ width: 'auto', display: 'inline' }} onClick={() => majFiltres(FILTRES_VIDES)}>retirer les filtres</button></>} · la carte montre la même sélection.</p>
 
       <BandeauLocalisation institutions={institutions} />
 
