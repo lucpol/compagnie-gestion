@@ -11,7 +11,7 @@ import { svgBarres, svgColonnes } from '../lib/graphiques';
 import { calculer, indicateur, INDICATEURS, PERIODES, RAPPORTS_MODELES, resultat, type Bloc, type Contexte, type Indicateur, type Rapport, type Resultat } from '../lib/rapports';
 import { definitionRapport } from '../lib/rapportPdf';
 
-const FAMILLES: Indicateur['famille'][] = ['Démarchage', 'Institutions', 'Ventes', 'Argent', 'Agenda', 'Financements', 'Association'];
+const FAMILLES: Indicateur['famille'][] = ['Démarchage', 'Institutions', 'Ventes', 'Finances', 'Agenda', 'Financements', 'Association'];
 const TYPES: Record<Resultat['type'], string> = { tuile: 'chiffre clé', barres: 'barres', mois: 'évolution par mois', tableau: 'tableau' };
 
 function useContexte(): Contexte {

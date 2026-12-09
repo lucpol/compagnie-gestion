@@ -42,7 +42,7 @@ export type Resultat =
 export interface Indicateur {
   cle: string;
   titre: string;
-  famille: 'Démarchage' | 'Institutions' | 'Ventes' | 'Argent' | 'Agenda' | 'Financements' | 'Association';
+  famille: 'Démarchage' | 'Institutions' | 'Ventes' | 'Finances' | 'Agenda' | 'Financements' | 'Association';
   type: Resultat['type'];
   /** Ce que montre l'indicateur, en une phrase. */
   aide: string;
@@ -118,19 +118,19 @@ export const INDICATEURS: Indicateur[] = [
   { cle: 'inst-top', titre: 'Les plus prometteuses', famille: 'Institutions', type: 'tableau', aide: 'Les quinze meilleures notes d\'intérêt.',
     calcul: ({ ctx }) => { const t = ctx.institutions.filter((i) => i.interet).sort((a, b) => b.interet!.score - a.interet!.score).slice(0, 15);
       return { type: 'tableau', colonnes: ['Institution', 'Ville', 'Note', 'Pièce', 'Statut'], lignes: t.map((i) => [i.nom, i.ville, String(i.interet!.score), i.interet!.piece, i.statut]), liens: t.map((i) => `/institutions/${i.id}`) }; } },
-  // ---------- Argent ----------
-  { cle: 'fin-recettes', titre: 'Recettes', famille: 'Argent', type: 'tuile', aide: 'Factures payées et recettes saisies sur la période.', calcul: ({ m, p }) => ({ type: 'tuile', valeur: euros(synthese(m, p).recettes), sous: p.libelle }) },
-  { cle: 'fin-depenses', titre: 'Dépenses', famille: 'Argent', type: 'tuile', aide: 'Dépenses saisies sur la période.', calcul: ({ m, p }) => ({ type: 'tuile', valeur: euros(synthese(m, p).depenses), sous: p.libelle }) },
-  { cle: 'fin-resultat', titre: 'Résultat', famille: 'Argent', type: 'tuile', aide: 'Recettes moins dépenses.', calcul: ({ m, p }) => { const s = synthese(m, p).solde; return { type: 'tuile', valeur: euros(s), alerte: s < 0, sous: p.libelle }; } },
-  { cle: 'fin-encaisser', titre: 'Factures à encaisser', famille: 'Argent', type: 'tuile', aide: 'Factures émises non payées.',
+  // ---------- Finances ----------
+  { cle: 'fin-recettes', titre: 'Recettes', famille: 'Finances', type: 'tuile', aide: 'Factures payées et recettes saisies sur la période.', calcul: ({ m, p }) => ({ type: 'tuile', valeur: euros(synthese(m, p).recettes), sous: p.libelle }) },
+  { cle: 'fin-depenses', titre: 'Dépenses', famille: 'Finances', type: 'tuile', aide: 'Dépenses saisies sur la période.', calcul: ({ m, p }) => ({ type: 'tuile', valeur: euros(synthese(m, p).depenses), sous: p.libelle }) },
+  { cle: 'fin-resultat', titre: 'Résultat', famille: 'Finances', type: 'tuile', aide: 'Recettes moins dépenses.', calcul: ({ m, p }) => { const s = synthese(m, p).solde; return { type: 'tuile', valeur: euros(s), alerte: s < 0, sous: p.libelle }; } },
+  { cle: 'fin-encaisser', titre: 'Factures à encaisser', famille: 'Finances', type: 'tuile', aide: 'Factures émises non payées.',
     calcul: ({ ctx, f }) => { const fs = ctx.factures.filter((x) => !f.emetteur || (x.emetteurId ?? ctx.facturation.emetteurs[0]?.id) === f.emetteur); const s = syntheseAnnee(fs, '', false, ctx.aujourdhui);
       return { type: 'tuile', valeur: euros(s.aEncaisser), sous: s.enRetard.length ? `${s.enRetard.length} en retard` : undefined, alerte: s.enRetard.length > 0 }; } },
-  { cle: 'fin-mois', titre: 'Recettes et dépenses par mois', famille: 'Argent', type: 'mois', aide: 'Sur la période choisie.',
+  { cle: 'fin-mois', titre: 'Recettes et dépenses par mois', famille: 'Finances', type: 'mois', aide: 'Sur la période choisie.',
     calcul: ({ ctx, m, p }) => { const mm = moisComptes(m, p.debut === TOUT.debut ? periode('12mois', ctx.aujourdhui) : p, ctx.aujourdhui);
       return { type: 'mois', unite: '€', periodes: mm.map((x) => x.libelle), series: [{ nom: 'Recettes', valeurs: mm.map((x) => x.recettes), couleur: COULEURS.nuit }, { nom: 'Dépenses', valeurs: mm.map((x) => x.depenses), couleur: COULEURS.laiton }] }; } },
-  { cle: 'fin-cat-recettes', titre: 'Recettes par catégorie', famille: 'Argent', type: 'barres', aide: 'Cessions, subventions, cotisations…', calcul: ({ m, p }) => ({ type: 'barres', unite: '€', donnees: synthese(m, p).parCategorieRecettes }) },
-  { cle: 'fin-cat-depenses', titre: 'Dépenses par catégorie', famille: 'Argent', type: 'barres', aide: 'Salaires, déplacements, communication…', calcul: ({ m, p }) => ({ type: 'barres', unite: '€', couleur: COULEURS.laiton, donnees: synthese(m, p).parCategorieDepenses }) },
-  { cle: 'fin-attente', titre: 'Factures en attente de paiement', famille: 'Argent', type: 'tableau', aide: 'Les factures émises non payées, les plus anciennes d\'abord.',
+  { cle: 'fin-cat-recettes', titre: 'Recettes par catégorie', famille: 'Finances', type: 'barres', aide: 'Cessions, subventions, cotisations…', calcul: ({ m, p }) => ({ type: 'barres', unite: '€', donnees: synthese(m, p).parCategorieRecettes }) },
+  { cle: 'fin-cat-depenses', titre: 'Dépenses par catégorie', famille: 'Finances', type: 'barres', aide: 'Salaires, déplacements, communication…', calcul: ({ m, p }) => ({ type: 'barres', unite: '€', couleur: COULEURS.laiton, donnees: synthese(m, p).parCategorieDepenses }) },
+  { cle: 'fin-attente', titre: 'Factures en attente de paiement', famille: 'Finances', type: 'tableau', aide: 'Les factures émises non payées, les plus anciennes d\'abord.',
     calcul: ({ ctx }) => { const t = ctx.factures.filter((x) => x.type === 'facture' && x.statut === 'Émise').sort((a, b) => (a.echeance || a.date).localeCompare(b.echeance || b.date));
       return { type: 'tableau', colonnes: ['Numéro', 'Client', 'Échéance', 'Objet'], lignes: t.map((x) => [x.numero, x.client.split('\n')[0], fmt(x.echeance), x.objet]), liens: t.map((x) => `/factures/${x.id}`) }; } },
   // ---------- Agenda ----------
@@ -178,12 +178,12 @@ export interface Rapport { id: string; titre: string; description: string; blocs
 const b = (indicateur: string, large = false): Bloc => ({ indicateur, large });
 /** Tableaux de bord proposés par défaut (on peut les dupliquer pour les modifier). */
 export const RAPPORTS_MODELES: Rapport[] = [
-  { id: 'ensemble', titre: 'Vue d\'ensemble', description: 'Démarchage, argent, agenda : l\'essentiel en un coup d\'œil.', modele: true, filtres: { periode: 'saison', emetteur: '' },
+  { id: 'ensemble', titre: 'Vue d\'ensemble', description: 'Démarchage, finances, agenda : l\'essentiel en un coup d\'œil.', modele: true, filtres: { periode: 'saison', emetteur: '' },
     blocs: [b('inst-total'), b('dem-contactees'), b('dem-taux'), b('dem-programmes'), b('ag-representations'), b('fin-recettes'), b('fin-resultat'), b('dem-relances'),
       b('dem-statuts'), b('dem-envois'), b('fin-mois', true), b('inst-interet'), b('inst-pieces'), b('ven-prevision'), b('ven-entonnoir'), b('asso-obligations'), b('ag-prochaines', true)] },
   { id: 'demarchage', titre: 'Démarchage', description: 'La vague en cours, les relances, les institutions les plus prometteuses.', modele: true, filtres: { periode: 'saison', emetteur: '' },
     blocs: [b('vague-taux'), b('dem-contactees'), b('dem-taux'), b('dem-programmes'), b('dem-relances'), b('vague-etapes'), b('dem-statuts'), b('dem-envois', true), b('vague-relancer', true), b('inst-top', true), b('inst-regions'), b('inst-types')] },
-  { id: 'argent', titre: 'Argent', description: 'Recettes, dépenses, factures et financements.', modele: true, filtres: { periode: 'saison', emetteur: '' },
+  { id: 'argent', titre: 'Finances', description: 'Recettes, dépenses, factures et financements.', modele: true, filtres: { periode: 'saison', emetteur: '' },
     blocs: [b('fin-recettes'), b('fin-depenses'), b('fin-resultat'), b('fin-encaisser'), b('app-dossiers'), b('fin-mois', true), b('fin-cat-recettes'), b('fin-cat-depenses'), b('fin-attente', true), b('app-echeances', true)] },
   { id: 'association', titre: 'Association', description: 'Pour le bureau et le CA : obligations, cotisations, réunions, comptes.', modele: true, filtres: { periode: 'annee', emetteur: '' },
     blocs: [b('asso-obligations'), b('asso-cotisations'), b('fin-recettes'), b('fin-resultat'), b('asso-echeances', true), b('fin-mois', true), b('asso-reunions', true), b('app-echeances', true)] },
