@@ -415,3 +415,18 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .budget-projet { border-top: 1px solid var(--ligne); padding-top: .6rem; }
 .grille-2.serre { gap: .6rem; }
 .alerte-texte { color: var(--alerte); }
+.onglets-rapports { display: flex; gap: .3rem; flex-wrap: wrap; border-bottom: 2px solid var(--ligne); margin-bottom: .8rem; }
+.onglets-rapports button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: .5rem .9rem; margin-bottom: -2px; color: var(--encre-douce); font-family: var(--police-titre); font-size: 1.05rem; }
+.onglets-rapports button.actif { border-bottom-color: var(--laiton); color: var(--accent); font-weight: 700; }
+.filtres-rapport { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.filtres-rapport .espace { flex: 1; }
+.grille-rapport { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1rem; align-items: start; }
+.bloc-rapport { margin: 0; }
+.bloc-rapport.large { grid-column: 1 / -1; }
+.bloc-rapport h2 { margin: 0 0 .6rem; font-size: 1.15rem; }
+.tuiles .tuile { border-top: 3px solid var(--laiton); }
+.modal.large { width: min(820px, 100%); }
+.blocs-edition { padding-left: 1.2rem; display: grid; gap: .35rem; }
+.blocs-edition li { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.blocs-edition li input:not([type]) { flex: 1; min-width: 200px; }
+@media (max-width: 700px) { .grille-rapport { grid-template-columns: 1fr; } }

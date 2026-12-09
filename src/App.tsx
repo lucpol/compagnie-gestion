@@ -58,7 +58,7 @@ export const LIENS = [
   { to: '/financements', ico: '€', label: 'Financements' },
   { to: '/factures', ico: '₣', label: 'Devis et factures' },
   { to: '/comptes', ico: '⚖', label: 'Comptes et budgets' },
-  { to: '/pilotage', ico: '◔', label: 'Pilotage' },
+  { to: '/pilotage', ico: '◔', label: 'Tableaux de bord' },
   { to: '/charte', ico: '✎', label: 'Charte graphique' },
   { to: '/site', ico: '⌘', label: 'Site internet' },
   { to: '/demandes', ico: '✆', label: 'Demandes du site' },
