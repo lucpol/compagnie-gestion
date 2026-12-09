@@ -1,11 +1,46 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, STATUTS, TYPES_INSTITUTION, type Liste } from '../db';
+import { db, STATUTS, TYPES_INSTITUTION, type Institution, type Liste } from '../db';
 import { REGIONS } from '../data/regions';
-import { Vide, useInstitutions } from '../components/ui';
+import { BadgeStatut, BoutonCible, Vide, useInstitutions } from '../components/ui';
+import { NoteInteret } from '../components/ConseilApproche';
+import { sansAccents } from '../lib/filtres';
 import TriInteret from '../components/TriInteret';
 import { SEGMENTS_PLAN, creerListesPlan, enregistrerListe, nettoyerCriteres, selectionner, type Criteres } from '../lib/segments';
+
+/** Contenu d'une liste : ses institutions, les mieux notées d'abord, avec lien vers la fiche, ajout à Cibles et retrait de la liste. */
+function DetailListe({ liste, parId }: { liste: Liste; parId: Map<number, Institution> }) {
+  const [q, setQ] = useState('');
+  const r = sansAccents(q);
+  const membres = liste.institutionIds.map((id) => parId.get(id)).filter((i): i is Institution => !!i)
+    .filter((i) => !r || sansAccents(`${i.nom} ${i.ville} ${i.type}`).includes(r))
+    .sort((a, b) => (b.interet?.score ?? -1) - (a.interet?.score ?? -1) || a.nom.localeCompare(b.nom, 'fr'));
+  const disparues = liste.institutionIds.filter((id) => !parId.has(id)).length;
+  const retirer = (id: number) => db.listes.update(liste.id!, { institutionIds: liste.institutionIds.filter((x) => x !== id) });
+  return (
+    <div className="detail-liste">
+      {liste.institutionIds.length > 8 && <input style={{ maxWidth: 280, marginBottom: '.4rem' }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher dans la liste…" />}
+      {membres.length === 0 ? <p className="discret">Aucune institution{r ? ' ne correspond' : ' dans cette liste'}.</p> : (
+        <ul className="liste">
+          {membres.map((i) => (
+            <li key={i.id}>
+              <Link className="ligne" to={`/institutions/${i.id}`}>
+                <div className="titre">{i.nom}</div>
+                <div className="discret">{[i.type, i.ville, i.codeDepartement && `(${i.codeDepartement})`, i.email || 'sans e-mail'].filter(Boolean).join(' · ')}</div>
+              </Link>
+              {i.interet && <span title={`${i.interet.piece} · ${i.interet.raison}`}><NoteInteret score={i.interet.score} /></span>}
+              <BadgeStatut statut={i.statut} />
+              <BoutonCible institution={i} />
+              <button className="petit" title="Retirer de cette liste (la fiche reste)" onClick={() => retirer(i.id!)}>✕</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {disparues > 0 && <p className="discret">{pluriel(disparues, 'fiche supprimée')} depuis la création de la liste.</p>}
+    </div>
+  );
+}
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
@@ -43,6 +78,7 @@ export default function Listes() {
   const [erreur, setErreur] = useState('');
   const [prop, setProp] = useState<Proposition | null>(null);
   const [info, setInfo] = useState('');
+  const [ouverte, setOuverte] = useState<number>();
 
   const apercu = useMemo(() => (prop ? selectionner(institutions, prop.criteres) : []), [prop, institutions]);
   const avecEmail = apercu.filter((i) => i.email.trim()).length;
@@ -121,16 +157,17 @@ export default function Listes() {
             {listes.map((l) => {
               const sansEmail = l.institutionIds.filter((id) => !nomsInst.get(id)?.email.trim()).length;
               return (
-                <li key={l.id}>
-                  <div className="ligne">
-                    <div className="titre">{l.nom}</div>
+                <li key={l.id} style={{ flexWrap: 'wrap' }}>
+                  <button className="ligne lien-bouton" style={{ flex: 1, width: 'auto' }} onClick={() => setOuverte(ouverte === l.id ? undefined : l.id)} aria-expanded={ouverte === l.id}>
+                    <div className="titre">{ouverte === l.id ? '▾' : '▸'} {l.nom}</div>
                     <div className="discret">{pluriel(l.institutionIds.length, 'structure')}{l.contactIds.length ? `, ${pluriel(l.contactIds.length, 'contact')}` : ''}{sansEmail ? ` · ${sansEmail} sans e-mail` : ''}</div>
-                  </div>
+                  </button>
                   <div className="actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     <TriInteret institutions={l.institutionIds.map((id) => nomsInst.get(id)).filter((i): i is NonNullable<typeof i> => !!i)} />
                     <button className="petit" onClick={() => naviguer('/envoi', { state: { institutionIds: l.institutionIds, contactIds: l.contactIds } })}>Envoyer</button>
                     <button className="petit" onClick={async () => { if (confirm(`Supprimer la liste « ${l.nom} » ? Les fiches restent.`)) await db.listes.delete(l.id!); }}>Supprimer</button>
                   </div>
+                  {ouverte === l.id && <DetailListe liste={l} parId={nomsInst} />}
                 </li>
               );
             })}
