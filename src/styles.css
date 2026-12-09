@@ -4,7 +4,7 @@
   --surface: #ffffff;
   --surface-teinte: #eef2f4; /* papier-teinte */
   --encre: #16222c;
-  --encre-douce: #51606c;
+  --encre-douce: #56697e;  /* ardoise */
   --ligne: #dde3e7;
   --accent: #2a546c;        /* nuit */
   --accent-doux: #e3edf2;
@@ -14,15 +14,15 @@
   --acier: #9cc8d8;
   --ok: #2f6b3a;
   --alerte: #b0451b;
-  --rayon: 10px;            /* arrondi-2 : cartes */
+  --rayon: 6px;             /* cartes (piste A « sobre ») */
   --rayon-champ: 4px;       /* arrondi-1 : boutons et champs */
   --police: 'Alegreya Sans', 'Segoe UI', Verdana, sans-serif;
   --police-titre: Alegreya, Georgia, 'Times New Roman', serif;
   --police-affiche: 'Bebas Neue', Oswald, Impact, 'Arial Narrow', sans-serif;
   color-scheme: light;
   font-family: var(--police);
-  font-size: 17px;
-  font-variant-numeric: lining-nums;
+  font-size: 15px;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--encre);
   background: var(--fond);
   -webkit-text-size-adjust: 100%;
@@ -60,7 +60,11 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-h1, h2, h3 { font-family: var(--police-titre); font-weight: 700; margin: 0 0 .6em; color: var(--accent); }
+h1, h2, h3 { font-family: var(--police); font-weight: 700; margin: 0 0 .6em; color: var(--encre); }
+/* Piste A : Alegreya (empattements) seulement pour le titre de la page et le nom de la compagnie. */
+h1 { font-family: var(--police-titre); color: var(--accent); }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
 h2, h3 { color: var(--encre); }
 h1 { font-size: 1.7rem; }
 h2 { font-size: 1.25rem; margin-top: 1.4em; }
@@ -92,12 +96,12 @@ main { padding: 1.6rem 2rem 5rem; max-width: 1100px; width: 100%; min-width: 0; 
 
 .entete { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .entete h1 { margin: 0; }
-.entete::after { content: ''; flex-basis: 100%; height: 1px; background: var(--laiton); opacity: .8; }
+.entete::after { content: ''; flex-basis: 100%; height: 1px; background: var(--ligne); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 .carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 1rem 1.2rem; margin-bottom: 1rem; }
 .grille { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.chiffre { font-size: 2rem; font-family: var(--police-titre); }
+.chiffre { font-size: 1.9rem; font-family: var(--police); font-weight: 700; color: var(--encre); }
 
 button, .bouton {
   font: inherit; cursor: pointer; border: 1px solid var(--ligne); background: var(--surface); color: var(--encre);
@@ -274,7 +278,7 @@ dl.registre dt { font-weight: 600; } dl.registre dd { margin: 0; }
 .tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
 .tuile { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: .8rem 1rem; display: flex; flex-direction: column; gap: .2rem; }
 .tuile span { font-size: .85rem; color: var(--encre-douce); }
-.tuile strong { font-size: 1.4rem; font-family: var(--police-titre); font-weight: 700; color: var(--accent); }
+.tuile strong { font-size: 1.45rem; font-family: var(--police); font-weight: 700; color: var(--encre); }
 .tuile.alerte { border-color: var(--alerte); } .tuile.alerte strong { color: var(--alerte); }
 .montant { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .liste li .montant { margin: 0 .6rem; }
@@ -416,7 +420,7 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .grille-2.serre { gap: .6rem; }
 .alerte-texte { color: var(--alerte); }
 .onglets-rapports { display: flex; gap: .3rem; flex-wrap: wrap; border-bottom: 2px solid var(--ligne); margin-bottom: .8rem; }
-.onglets-rapports button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: .5rem .9rem; margin-bottom: -2px; color: var(--encre-douce); font-family: var(--police-titre); font-size: 1.05rem; }
+.onglets-rapports button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: .5rem .9rem; margin-bottom: -2px; color: var(--encre-douce); font-family: var(--police); font-weight: 600; font-size: 1rem; }
 .onglets-rapports button.actif { border-bottom-color: var(--laiton); color: var(--accent); font-weight: 700; }
 .filtres-rapport { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
 .filtres-rapport .espace { flex: 1; }
@@ -424,7 +428,7 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .bloc-rapport { margin: 0; }
 .bloc-rapport.large { grid-column: 1 / -1; }
 .bloc-rapport h2 { margin: 0 0 .6rem; font-size: 1.15rem; }
-.tuiles .tuile { border-top: 3px solid var(--laiton); }
+.tuiles .tuile { border-top: 1px solid var(--ligne); }
 .modal.large { width: min(820px, 100%); }
 .blocs-edition { padding-left: 1.2rem; display: grid; gap: .35rem; }
 .blocs-edition li { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
@@ -477,7 +481,7 @@ table.tableau-ventes td:first-child { white-space: normal; }
 .sous-onglets a { padding: .85rem .8rem .7rem; color: var(--encre); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; font-size: 1rem; }
 .sous-onglets a:hover { color: var(--accent); }
 .sous-onglets a.actif { border-bottom-color: var(--laiton); color: var(--accent); font-weight: 700; }
-.surtitre { font-family: var(--police-affiche); color: var(--laiton-fonce); letter-spacing: .08em; font-size: 1.05rem; font-weight: 400; text-transform: uppercase; margin: 0; }
+.surtitre { font-family: var(--police); color: var(--encre-douce); letter-spacing: .07em; font-size: .75rem; font-weight: 700; text-transform: uppercase; margin: 0; }
 .entete-categorie .surtitre { padding: 1.3rem 2rem 0; }
 
 .bascule-vue { display: inline-flex; border: 1px solid var(--ligne); border-radius: var(--rayon-champ); overflow: hidden; }
@@ -511,3 +515,14 @@ table.tableau-ventes td:first-child { white-space: normal; }
   .sous-onglets .libelle-long { display: none; }
   .sous-onglets .libelle-court { display: inline; }
 }
+
+/* ---------- Piste A « sobre » (choisie le 9 décembre 2026) ---------- */
+.onglets-rapports button { border-bottom-width: 2px; }
+.onglets-rapports button.actif { border-bottom-color: var(--accent); }
+.sous-onglets a { font-weight: 600; color: var(--encre-douce); font-size: .95rem; }
+@media (min-width: 761px) { .sous-onglets a.actif { border-bottom: 2px solid var(--accent); color: var(--accent); } }
+.tuile > span { font-size: .85rem; color: var(--encre-douce); }
+.tag { font-size: .72rem; padding: .05rem .45rem; }
+.liste li > a, .liste li .ligne { padding-top: .4rem; padding-bottom: .4rem; }
+.nav a { padding: .42rem .7rem; }
+button:not(.principal):not(.danger), a.bouton:not(.principal) { background: transparent; }
