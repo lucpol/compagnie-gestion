@@ -77,6 +77,25 @@ export async function analyser(institution: Institution, consigne = '', donnees?
   });
 }
 
+/** Bas de fiche : circonstance particulière à prendre en compte, puis « Proposer » ou « Refaire l'approche ». */
+export function FormulaireApproche({ consigne, setConsigne, onLancer, attente, existe, erreur }: {
+  consigne: string; setConsigne: (v: string) => void; onLancer: () => void; attente: boolean; existe: boolean; erreur: string;
+}) {
+  return (
+    <div className="formulaire-approche">
+      <label className="champ large">
+        <span>Circonstance particulière à prendre en compte (facultatif)</span>
+        <textarea rows={2} value={consigne} onChange={(e) => setConsigne(e.target.value)}
+          placeholder="Ex. : nouvelle directrice depuis septembre ; ils ont vu la pièce à Avignon ; budget serré cette année ; proposer aussi l'atelier…" />
+      </label>
+      {erreur && <div className="avertissement">{erreur}</div>}
+      <div className="actions">
+        <button className="principal" onClick={onLancer} disabled={attente}>{attente ? 'Réflexion…' : existe ? 'Refaire l\'approche' : 'Proposer une approche'}</button>
+      </div>
+    </div>
+  );
+}
+
 export default function ConseilApproche({ institution, contacts, echanges, ajouterNote }: {
   institution: Institution; contacts: Contact[]; echanges: Echange[]; ajouterNote: (t: string) => void;
 }) {
@@ -101,12 +120,7 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
   return (
     <div className="carte">
       <h2 style={{ marginTop: 0 }}>Conseil d'approche</h2>
-      <p className="discret">Claude lit cette fiche, ses contacts (noms et fonctions), l'historique des échanges et vos pièces, et propose une approche sur mesure avec un brouillon de mail. Rien n'est envoyé : vous relisez tout. Chaque conseil est gardé (onglet Cibles).</p>
-      <div className="actions" style={{ alignItems: 'stretch' }}>
-        <input style={{ flex: 1, minWidth: 220 }} value={consigne} onChange={(e) => setConsigne(e.target.value)} placeholder="Précision facultative (ex. : viser la saison 2027-2028, proposer aussi l'atelier)" />
-        <button className="principal" onClick={demander} disabled={attente}>{attente ? 'Réflexion…' : 'Proposer une approche'}</button>
-      </div>
-      {erreur && <div className="avertissement">{erreur}</div>}
+      <p className="discret">Claude lit cette fiche, ses contacts (noms et fonctions), l'historique des échanges et vos pièces, et propose une approche sur mesure avec un brouillon de mail. Rien n'est envoyé : vous relisez tout. Chaque approche est gardée (onglet Cibles).</p>
       {historique.length > 1 && (
         <div className="actions" style={{ marginTop: '.6rem' }}>
           <span className="discret" style={{ alignSelf: 'center' }}>{historique.length} conseils :</span>
@@ -121,6 +135,7 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
           <AffichageConseil c={affichee} institutionId={institution.id} ajouterNote={ajouterNote} />
         </div>
       )}
+      <FormulaireApproche consigne={consigne} setConsigne={setConsigne} onLancer={demander} attente={attente} existe={!!affichee} erreur={erreur} />
     </div>
   );
 }

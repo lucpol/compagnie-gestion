@@ -155,9 +155,6 @@ export default function InstitutionFiche() {
 
       {!nouvelle && (
         <>
-          <ConseilApproche institution={f} contacts={contacts} echanges={echanges}
-            ajouterNote={(t) => set('notes', f.notes.trim() ? `${f.notes.trimEnd()}\n\n${t}` : t)} />
-
           <div className="carte">
             <div className="entete"><h2 style={{ margin: 0 }}>Contacts</h2>
               <Link className="bouton petit" to={`/contacts/nouveau?institution=${num}`}>+ Contact</Link></div>
@@ -226,6 +223,9 @@ export default function InstitutionFiche() {
               </ul>
             )}
           </div>
+
+          <ConseilApproche institution={f} contacts={contacts} echanges={echanges}
+            ajouterNote={(t) => set('notes', f.notes.trim() ? `${f.notes.trimEnd()}\n\n${t}` : t)} />
         </>
       )}
     </>
