@@ -1,0 +1,114 @@
+/* Charte provisoire : remplacée en phase 4 (identité de la compagnie). Tout passe par ces variables. */
+:root {
+  --fond: #f7f3ec;
+  --surface: #ffffff;
+  --encre: #2a2320;
+  --encre-douce: #6d625b;
+  --ligne: #e4dcd0;
+  --accent: #7a1f2b;
+  --accent-doux: #f3e3e3;
+  --ok: #2f6b3a;
+  --alerte: #b0451b;
+  --rayon: 10px;
+  --police: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police-titre: Georgia, 'Times New Roman', serif;
+  font-family: var(--police);
+  color: var(--encre);
+  background: var(--fond);
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { font-family: var(--police-titre); font-weight: normal; margin: 0 0 .6em; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.25rem; margin-top: 1.4em; }
+a { color: var(--accent); }
+.discret { color: var(--encre-douce); font-size: .9rem; }
+
+.coque { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.nav { background: var(--accent); color: #fff; padding: 1.2rem .8rem; position: sticky; top: 0; height: 100vh; }
+.nav .marque { font-family: var(--police-titre); font-size: 1.2rem; margin: 0 .6rem 1.4rem; }
+.nav a { display: flex; gap: .6rem; align-items: center; color: #fff; text-decoration: none; padding: .55rem .7rem; border-radius: 8px; opacity: .85; }
+.nav a.active, .nav a:hover { background: rgba(255,255,255,.14); opacity: 1; }
+.nav .ico { width: 1.3em; text-align: center; }
+main { padding: 1.6rem 2rem 5rem; max-width: 1100px; width: 100%; }
+
+@media (max-width: 760px) {
+  .coque { grid-template-columns: 1fr; }
+  .nav { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: auto; z-index: 10; display: flex; justify-content: space-around; padding: .3rem .2rem calc(.3rem + env(safe-area-inset-bottom)); }
+  .nav .marque { display: none; }
+  .nav a { flex-direction: column; gap: .1rem; font-size: .68rem; padding: .35rem .3rem; }
+  .nav .ico { font-size: 1.2rem; }
+  main { padding: 1rem 1rem 6rem; }
+}
+
+.entete { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.entete h1 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 1rem 1.2rem; margin-bottom: 1rem; }
+.grille { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.chiffre { font-size: 2rem; font-family: var(--police-titre); }
+
+button, .bouton {
+  font: inherit; cursor: pointer; border: 1px solid var(--ligne); background: var(--surface); color: var(--encre);
+  padding: .5rem .9rem; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+}
+button.principal, .bouton.principal { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.danger { color: var(--alerte); }
+button.petit, .bouton.petit { padding: .25rem .6rem; font-size: .85rem; }
+button:disabled { opacity: .5; cursor: default; }
+
+input, select, textarea { font: inherit; width: 100%; padding: .5rem .6rem; border: 1px solid var(--ligne); border-radius: 8px; background: #fff; color: var(--encre); }
+textarea { min-height: 6rem; resize: vertical; }
+textarea.lettre { min-height: 26rem; font-family: var(--police-titre); line-height: 1.5; }
+label.champ { display: block; margin-bottom: .8rem; }
+label.champ > span { display: block; font-size: .85rem; color: var(--encre-douce); margin-bottom: .2rem; }
+.formulaire { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.formulaire .large { grid-column: 1 / -1; }
+.filtres { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.filtres > * { width: auto; flex: 1 1 160px; }
+
+.liste { list-style: none; padding: 0; margin: 0; }
+.liste li { border-bottom: 1px solid var(--ligne); padding: .7rem .2rem; display: flex; gap: .8rem; justify-content: space-between; align-items: center; }
+.liste li:last-child { border-bottom: 0; }
+.liste a.ligne { text-decoration: none; color: inherit; flex: 1; min-width: 0; }
+.liste .titre { font-weight: 600; }
+.vide { color: var(--encre-douce); font-style: italic; padding: .6rem 0; }
+
+.badge { display: inline-block; padding: .1rem .55rem; border-radius: 99px; font-size: .78rem; background: var(--accent-doux); color: var(--accent); white-space: nowrap; }
+.badge.s-a-contacter { background: #eee; color: #555; }
+.badge.s-contacte { background: #e6eefa; color: #2c4f86; }
+.badge.s-en-discussion { background: #fff2d9; color: #8a5a00; }
+.badge.s-interesse { background: #e8f4e5; color: var(--ok); }
+.badge.s-programme { background: var(--ok); color: #fff; }
+.badge.s-refuse { background: #f6e1dc; color: var(--alerte); }
+.badge.s-en-sommeil { background: #f0ece6; color: #8b8178; }
+.tag { display: inline-block; font-size: .75rem; padding: 0 .45rem; border: 1px solid var(--ligne); border-radius: 99px; margin-right: .25rem; color: var(--encre-douce); }
+.retard { color: var(--alerte); font-weight: 600; }
+
+.pipeline { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pipeline a { flex: 1 1 110px; text-decoration: none; color: inherit; text-align: center; padding: .6rem; border-radius: 8px; border: 1px solid var(--ligne); background: #fff; }
+.pipeline .chiffre { font-size: 1.5rem; }
+
+.avertissement { background: #fff6e5; border: 1px solid #f0d9a8; border-radius: 8px; padding: .6rem .8rem; font-size: .9rem; margin-bottom: 1rem; }
+.aide-variables code { cursor: pointer; background: var(--accent-doux); padding: 0 .3rem; border-radius: 4px; margin: 0 .2rem .3rem 0; display: inline-block; }
+
+/* Impression d'un courrier : seule la lettre est imprimée. */
+.impression { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .impression, .impression * { visibility: visible; }
+  .impression { display: block; position: absolute; inset: 0; padding: 2cm; font-family: var(--police-titre); font-size: 12pt; line-height: 1.5; color: #000; }
+  .impression .expediteur { margin-bottom: 1.5cm; white-space: pre-line; }
+  .impression .destinataire { margin: 0 0 1cm 55%; white-space: pre-line; }
+  .impression .lieu-date { text-align: right; margin-bottom: 1cm; }
+  .impression .objet { font-weight: bold; margin-bottom: .8cm; }
+  .impression .corps { white-space: pre-wrap; }
+}
+
+.ecran-acces { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.ecran-acces .carte { width: 100%; max-width: 380px; padding: 1.6rem; }
+.ecran-acces img { border-radius: 12px; margin-bottom: .8rem; }
+.etat-synchro { font-size: .78rem; opacity: .85; margin: 1.4rem .6rem 0; }
+@media (max-width: 760px) { .etat-synchro { display: none; } }
