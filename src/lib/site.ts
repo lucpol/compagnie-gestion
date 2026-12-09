@@ -2,7 +2,7 @@ import type { Compagnie, Evenement, Institution, Piece } from '../db';
 import { texteSur, universDe, UNIVERS_MAUTEURS } from './univers';
 import { formatDate } from '../db';
 import { POLICES, pile, CHARTE_DEFAUT, type Charte } from './charte';
-import { SITE_DEFAUT, type SiteReglages } from './siteReglages';
+import { avecDefauts, type SiteReglages } from './siteReglages';
 
 /**
  * Site public de la compagnie, fabriqué à partir de la charte, du catalogue, de l'agenda et des réglages du site.
@@ -77,7 +77,7 @@ const photo = (l: string): Photo | null => {
 /** Fabrique toutes les pages du site. */
 export function genererPages(d: DonneesSite): SiteGenere {
   const c = { ...CHARTE_DEFAUT, ...d.charte };
-  const r = { ...SITE_DEFAUT, ...(d.reglages ?? {}) };
+  const r = avecDefauts(d.reglages ?? {});
   const k = d.compagnie;
   const nom = k.nom || 'La compagnie';
   const pieces = piecesDuSite(d.pieces);
@@ -205,22 +205,24 @@ ${o.contenu}
     const ph = photo(r.photoAccueil);
     const pre = '';
     const prochaines = dates.slice(0, 3);
+    const publics = lignes(r.publics ?? '').map((l) => l.split('|').map((x) => x.trim()));
     if (!ph) manque('photo de la page d\'accueil');
     page({
       chemin: 'index.html', titre: nom, actif: '',
       description: r.introduction.slice(0, 160) || `${nom}, compagnie de théâtre`,
       jsonld: { '@context': 'https://schema.org', '@type': 'PerformingGroup', name: nom, url: urlSite || undefined, email: k.email || undefined, telephone: k.telephone || undefined, description: r.introduction },
       contenu: `<section class="une"${ph ? ` style="--photo: url('${img(ph, pre)}')"` : ''}><div class="cadre">
-<p class="sur-titre">${e(nom)}</p>
+<p class="sur-titre">${e(r.surtitre || nom)}</p>
 <h1>${e(r.accroche || c.baseline || nom)}</h1>
 ${c.baseline && r.accroche ? `<p class="baseline">${e(c.baseline)}</p>` : ''}
 <p class="intro">${e(r.introduction)}</p>
-<p><a class="bouton principal" href="spectacles.html">Découvrir les spectacles</a> <a class="bouton clair" href="pro.html">Vous programmez ?</a></p>
+<p><a class="bouton principal" href="spectacles.html">Voir les deux spectacles</a> <a class="bouton clair" href="pro.html">Espace programmateurs : captation, devis</a></p>
 </div>${ph ? `<span class="credit-une">${ph.credit && !/^\[.*\]$/.test(ph.credit) ? `Photo : ${e(ph.credit)}` : ''}</span>` : ''}</section>
+${publics.length ? `<section class="cadre"><h2>Ce que nous proposons, selon votre structure</h2><div class="cartes actions publics">${publics.map(([t, txt, lienP, libelle]) => `<div class="action"><h3>${e(t)}</h3><p>${e(txt)}</p>${lienP ? `<p><a href="${e(lienP)}">${e(libelle || 'En savoir plus')} →</a></p>` : ''}</div>`).join('')}</div></section>` : ''}
 <section class="cadre"><h2>${pieces.length > 1 ? `${pieces.length} spectacles en tournée` : 'En tournée'}</h2><div class="cartes">${pieces.map((p) => carte(p, pre)).join('')}</div></section>
 ${citations(pieces.flatMap((p) => citationsDe(p).slice(0, 2).map((x) => ({ ...x, piece: p.titre }))).slice(0, 4))}
 <section class="cadre"><h2>Prochaines dates</h2>${prochaines.length ? listeDates(prochaines, pre) : `<p>Les prochaines dates seront bientôt annoncées.</p>${manque('dates de la tournée 2027 dans l\'agenda')}`}<p><a href="agenda.html">Tout l'agenda →</a></p></section>
-<section class="cadre bloc-pro"><div><h2>Vous programmez ?</h2><p>Dossier de diffusion, fiche technique, captation intégrale et conditions de cession : tout est dans l'espace programmateurs, et nous répondons sous 48 heures.</p></div><p><a class="bouton principal" href="pro.html">Espace programmateurs</a></p></section>`,
+<section class="cadre bloc-pro"><div><h2>Programmer un spectacle</h2><p>Dossier de diffusion, fiche technique, conditions et captation intégrale sont dans l'espace programmateurs. Votre demande de devis arrive directement à ${e(k.signataire || 'la compagnie')}, qui vous répond sous 48 heures.</p></div><p><a class="bouton principal" href="pro.html">Ouvrir l'espace programmateurs</a></p></section>`,
     });
   }
 
@@ -242,7 +244,7 @@ ${ph ? `<img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="$
   page({
     chemin: 'spectacles.html', titre: 'Spectacles', actif: 'spectacles',
     description: `Les spectacles de ${nom} en tournée : ${pieces.map((p) => p.titre).join(', ')}.`,
-    contenu: `<section class="cadre"><h1>Spectacles</h1><p class="intro">Chaque pièce a son univers ; toutes se jouent en salle, en établissement scolaire et sur des plateaux modestes.</p><div class="cartes">${pieces.map((p) => carte(p, '')).join('')}</div></section>`,
+    contenu: `<section class="cadre"><h1>Spectacles</h1><p class="intro">Chaque pièce a son univers. Fiches techniques, conditions et captations sont dans l'<a href="pro.html">espace programmateurs</a>.</p><div class="cartes">${pieces.map((p) => carte(p, '')).join('')}</div></section>`,
   });
 
   for (const p of pieces) {
@@ -273,13 +275,14 @@ ${p.teaser ? video(p.teaser, `Teaser de ${p.titre}`, u) : manque(`teaser de ${p.
 ${p.theme ? `<p class="discret">Thème : ${e(p.theme)}</p>` : ''}
 ${extraits.length ? `<h2>Extraits</h2><div class="extraits">${extraits.map(([l, t], i) => video(l, t || `Extrait ${i + 1}`, u)).join('')}</div>` : ''}
 ${phs.length ? `<h2>En images</h2><div class="galerie">${phs.map((ph) => `<figure><img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="${e(p.titre)}, photo du spectacle" loading="lazy">${credit(ph)}</figure>`).join('')}</div>` : ''}
+${p.pourQui ? `<h2>Pour qui</h2>${paragraphes(p.pourQui)}` : ''}
 ${p.ateliers ? `<h2>Autour du spectacle</h2>${paragraphes(p.ateliers)}` : ''}
 </div>
 <aside>
 <div class="encadre"><h2>Distribution</h2><p>${e(p.distribution).replace(/\n/g, '<br>')}</p></div>
 <div class="encadre"><h2>Prochaines dates</h2>${sesDates.length ? listeDates(sesDates, pre, false) : '<p>Dates à venir.</p>'}${passees.length ? `<p class="discret">Déjà joué ${passees.length} fois${passees[0] ? `, dernière fois le ${e(formatDate(passees[0].debut))}` : ''}.</p>` : ''}</div>
 ${p.soutiens ? `<div class="encadre"><h2>Soutiens</h2><p>${e(p.soutiens)}</p></div>` : ''}
-<div class="encadre accent"><h2>Programmer ce spectacle</h2><p>Fiche technique, conditions et captation intégrale dans l'espace pro.</p><p><a class="bouton principal" href="${pre}pro/${s}.html">Espace pro de la pièce</a></p></div>
+<div class="encadre accent"><h2>Programmer ce spectacle</h2><p>Captation intégrale, fiche technique et devis dans l'espace programmateurs.</p><p><a class="bouton principal" href="${pre}pro/${s}.html?objet=captation#demande">Recevoir la captation et un devis</a></p></div>
 </aside>
 </div>
 ${citations(citationsDe(p))}`,
@@ -293,11 +296,12 @@ ${citations(citationsDe(p))}`,
       description: `Fiche technique, conditions et demande de devis pour ${p.titre}.`,
       contenu: `<section class="tete-piece"><div class="cadre"><p class="sur-titre">Espace programmateurs</p><h1 class="titre-affiche">${e(p.titre)}</h1><p class="infos">${infosPiece(p).map(e).join(' · ')}</p></div></section>
 <div class="cadre colonnes"><div class="principal">
+${lignes(p.argumentsPro ?? '').length ? `<h2>Pourquoi la programmer</h2><ul class="arguments">${lignes(p.argumentsPro ?? '').map(paire).map(([t, txt]) => `<li><strong>${e(t)}.</strong> ${e(txt)}</li>`).join('')}</ul>` : ''}
 <h2>Conditions</h2><p>${p.prixIndicatif ? e(p.prixIndicatif) : 'Prix de cession sur demande.'} Défraiements (transport, repas, hébergement) en sus selon la distance. Droits d'auteur à prévoir (SACD).</p>${!p.prixIndicatif ? manque(`prix de cession indicatif de ${p.titre}`) : ''}
 <h2>Fiche technique</h2>${paragraphes(p.ficheTechnique.replace(/^À compléter.*$/m, ''))}${/À compléter/i.test(p.ficheTechnique) ? manque(`fiche technique de ${p.titre} (plateau, montage, lumière, son)`) : ''}
 <h2>Captation intégrale</h2><p>La captation intégrale est envoyée sur demande aux programmateurs : choisissez « Recevoir la captation intégrale » dans le formulaire ci-dessous.</p>
 ${p.lienDossier && /^https?:/.test(p.lienDossier) ? `<p><a class="bouton" href="${e(p.lienDossier)}" target="_blank" rel="noopener">Télécharger le dossier de diffusion ↗</a></p>` : manque(`lien du dossier de diffusion de ${p.titre}`)}
-<h2>Demander un devis</h2>${formulaire(pre, 'Devis pour une représentation', p.titre)}
+<h2 id="demande">Recevoir la captation et un devis</h2><p>La demande ne vous engage à rien.</p>${formulaire(pre, 'Devis pour une représentation', p.titre)}
 </div><aside>
 ${p.teaser ? video(p.teaser, `Teaser de ${p.titre}`, u) : ''}
 <div class="encadre"><h2>En bref</h2><p>${paragraphes(p.accroche || p.resume.split('\n')[0])}</p><p><a href="${pre}spectacles/${s}.html">Page publique du spectacle →</a></p></div>
@@ -321,7 +325,7 @@ ${archives.length ? `<h2>Déjà joué</h2><details><summary>${archives.length} r
   const actions = lignes(r.actionsCulturelles).map(paire);
   page({
     chemin: 'actions-culturelles.html', titre: 'Actions culturelles', actif: 'actions-culturelles',
-    description: `Ateliers, théâtre-forum sur le harcèlement, rencontres et résidences proposés par ${nom} autour de ses spectacles.`,
+    description: `Ateliers d'écriture, théâtre-forum pour les collectivités, rencontres et résidences proposés par ${nom} autour de ses spectacles.`,
     contenu: `<section class="cadre"><h1>Actions culturelles</h1><p class="intro">Autour des spectacles, la compagnie rend les publics acteurs : élèves, adultes, familles, personnes éloignées de la culture.</p>
 <div class="cartes actions">${actions.map(([t, desc]) => `<div class="action"><h2>${e(t)}</h2><p>${e(desc)}</p></div>`).join('')}</div>
 ${manque('durée, jauge et tarif indicatif des ateliers')}
@@ -329,7 +333,7 @@ ${manque('durée, jauge et tarif indicatif des ateliers')}
   });
   page({
     chemin: 'etablissements-scolaires.html', titre: 'Établissements scolaires', actif: 'actions-culturelles',
-    description: `Spectacles et ateliers pour collèges et lycées : harcèlement, autisme et différence. Séances finançables par le pass Culture.`,
+    description: `Spectacles et ateliers pour collèges et lycées : harcèlement, autisme et différence. Référencement ADAGE et pass Culture en cours.`,
     contenu: `<section class="cadre"><h1>Pour les établissements scolaires</h1>${paragraphes(r.scolaires)}
 <div class="cartes">${pieces.map((p) => carte(p, '')).join('')}</div>
 ${manque('dossier pédagogique et référencement ADAGE / pass Culture')}
@@ -361,9 +365,20 @@ ${r.contactPresse ? `<div class="encadre"><h2>Presse</h2><p>${e(r.contactPresse)
   page({
     chemin: 'pro.html', titre: 'Espace programmateurs', noindex: true,
     description: `Dossiers de diffusion, fiches techniques, conditions et demandes de devis pour les spectacles de ${nom}.`,
-    contenu: `<section class="cadre"><h1>Espace programmateurs</h1><p class="intro">Tout ce qu'il faut pour décider : dossier, fiche technique, conditions, teaser, et un formulaire pour demander un devis ou la captation intégrale.</p>
+    contenu: `<section class="cadre"><p class="sur-titre">Espace programmateurs</p><h1>Programmer ${pieces.map((p) => `« ${e(p.titre)} »`).join(' ou ')}</h1><p class="intro">Le dossier, la fiche technique, les conditions et la captation intégrale de chaque spectacle, et un formulaire de devis auquel ${e(k.signataire || 'la compagnie')} répond sous 48 heures.</p>
 <div class="cartes">${pieces.map((p) => { const u = universDe(p); return `<a class="carte-piece" href="pro/${slugPiece(p.titre)}.html" style="--d: ${u.dominante}; --a: ${u.accent}; --t: ${texteSur(u.dominante)}"><span class="titre-affiche">${e(p.titre)}</span><span class="corps"><span class="infos">${infosPiece(p).map(e).join(' · ')}</span><span>Fiche technique, conditions, devis →</span></span></a>`; }).join('')}</div>
-<h2>Une demande pour plusieurs spectacles ?</h2>${formulaire('', 'Devis pour une représentation', 'Les deux')}</section>`,
+<h2>Comment ça se passe</h2><ol class="etapes">
+<li>Vous demandez un devis ou la captation intégrale, par le formulaire ou par mail.</li>
+<li>Nous vous envoyons un devis chiffré, le lien privé de la captation et la fiche technique.</li>
+<li>Nous fixons la date, réglons la technique avec votre régisseur et, si vous le souhaitez, l'atelier ou la rencontre.</li>
+<li>${e(nom)}${k.licence ? `, association titulaire de la licence d'entrepreneur de spectacles ${e(k.licence)} et non assujettie à la TVA,` : ''} établit le contrat de cession. Les ateliers sont facturés séparément.</li></ol>
+<h2>Vos questions</h2><dl class="faq">
+<dt>Combien coûte une représentation ?</dt><dd>${pieces.some((p) => p.prixIndicatif) ? pieces.filter((p) => p.prixIndicatif).map((p) => `« ${e(p.titre)} » : ${e(p.prixIndicatif!)}`).join('<br>') + '<br>' : 'Le prix de cession figure sur le devis. '}S'y ajoutent les défraiements (transport, repas, hébergement) selon la distance, et les droits d'auteur.${pieces.some((p) => !p.prixIndicatif) ? ` ${manque('fourchette de prix par pièce (tout public, scolaire, deux séances le même jour)')}` : ''}</dd>
+<dt>Peut-on jouer hors d'un théâtre ?</dt><dd>${pieces.map((p) => `« ${e(p.titre)} » : ${e(p.ficheTechnique.split('\n')[0].replace(/^À compléter.*$/, ''))}`).join('<br>')} ${manque('lieux possibles hors théâtre et dimensions minimales')}</dd>
+<dt>Combien de temps sur place ?</dt><dd>Montage et démontage sont détaillés dans la fiche technique de chaque pièce. ${manque('temps de montage et de démontage')}</dd>
+<dt>Peut-on voir le spectacle avant de décider ?</dt><dd>Oui : la captation intégrale vous est envoyée en lien privé, et les dates publiques sont dans l'<a href="agenda.html">agenda</a>.</dd>
+</dl>
+<h2 id="demande">Recevoir la captation et un devis</h2><p>La demande ne vous engage à rien.</p>${formulaire('', 'Recevoir la captation intégrale', 'Les deux')}</section>`,
   });
 
   // ---------- presse ----------
@@ -444,6 +459,7 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .une .baseline { color: var(--s); font-weight: 700; }
 .credit-une { position: absolute; right: .8rem; bottom: .5rem; font-size: .75rem; color: #ffffffb0; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem; }
+.cartes.publics { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .carte-piece { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--ligne); text-decoration: none; color: var(--texte); overflow: hidden; }
 .carte-piece img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 18%; width: 100%; }
 .carte-piece .titre-affiche { background: var(--d); color: var(--t); border-bottom: 5px solid var(--a); padding: .7rem 1.2rem .5rem; }
@@ -452,6 +468,9 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .titre-affiche { font: 400 clamp(2rem, 5vw, 3.2rem)/1 'Bebas Neue', Oswald, Impact, sans-serif; letter-spacing: .02em; display: block; }
 .action { background: #fff; border: 1px solid var(--ligne); border-top: 4px solid var(--s); padding: 1rem 1.2rem; }
 .action h2, .action h3 { margin-top: 0; font-size: 1.25rem; }
+.faq dt { font-weight: 700; margin-top: 1rem; }
+.faq dd { margin: .3rem 0 0; }
+.etapes li, .arguments li { margin-bottom: .5rem; }
 .tete-piece { background: var(--d); color: var(--t); border-bottom: 8px solid var(--a); padding: 2.5rem 0 2rem; }
 .tete-piece h1 { color: var(--t); font-size: clamp(3rem, 10vw, 6rem); margin: .1em 0; }
 .tete-piece .accroche { font-size: 1.25rem; max-width: 44rem; }
@@ -514,6 +533,7 @@ document.querySelectorAll('[data-yt]').forEach(function (b) {
 var q = new URLSearchParams(location.search);
 document.querySelectorAll('form.demande').forEach(function (f) {
   if (q.get('objet') === 'atelier') f.objet.value = 'Atelier ou action culturelle';
+  if (q.get('objet') === 'captation') f.objet.value = 'Recevoir la captation intégrale';
   f.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var r = f.querySelector('.reponse'), b = f.querySelector('button[type=submit]');

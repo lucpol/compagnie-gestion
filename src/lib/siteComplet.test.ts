@@ -21,7 +21,7 @@ describe('site complet', () => {
     expect(s.pages['pro/moustiques.html']).toContain('<meta name="robots" content="noindex">');
     expect(s.pages['spectacles/moustiques.html']).not.toContain('noindex');
     expect(s.pages['spectacles/moustiques.html']).toContain('data-yt="abcdefghijk"');
-    expect(s.pages['spectacles/moustiques.html']).toContain('href="../pro/moustiques.html"');
+    expect(s.pages['spectacles/moustiques.html']).toContain('href="../pro/moustiques.html?objet=captation#demande"');
     expect(s.pages['spectacles/moustiques.html']).toContain('Déjà joué 1 fois');
     expect(s.pages['agenda.html']).toContain('Théâtre de Pau, Pau');
     expect(s.pages['agenda.html']).toContain('"@type":"TheaterEvent"');
@@ -39,6 +39,27 @@ describe('site complet', () => {
     const avecCaptation = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], captation: 'https://vimeo.com/secret' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: { ...SITE_DEFAUT, brouillon: false } });
     expect(Object.values(avecCaptation.pages).join('')).not.toContain('vimeo.com/secret');
     expect(Object.values(avecCaptation.pages).join('')).not.toMatch(/À compléter|Version de test/);
+  });
+
+  it('met en page les textes du copywriter : chemins par public, pour qui, arguments pro, FAQ', () => {
+    const s = genererPages({ charte: CHARTE_DEFAUT, compagnie: { ...COMPAGNIE_VIDE, nom: 'Compagnie Mauteurs', signataire: 'Benjamin Oppert' }, pieces, evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: { accroche: 'Un théâtre citoyen, qui fait entendre ce qu\'on tait' } as never });
+    // Un ancien texte par défaut resté tel quel prend le nouveau.
+    expect(s.pages['index.html']).toContain('Deux pièces pour parler du harcèlement et de l&#39;autisme');
+    expect(s.pages['index.html']).toContain('Ce que nous proposons, selon votre structure');
+    expect(s.pages['index.html']).toContain('href="etablissements-scolaires.html"');
+    expect(s.pages['spectacles/moustiques.html']).toContain('<h2>Pour qui</h2>');
+    expect(s.pages['spectacles/moustiques.html']).toContain('pro/moustiques.html?objet=captation#demande');
+    expect(s.pages['pro/moustiques.html']).toContain('Pourquoi la programmer');
+    expect(s.pages['pro.html']).toContain('Comment ça se passe');
+    expect(s.pages['pro.html']).toContain('Benjamin Oppert répond sous 48 heures');
+    expect(s.pages['contact.html']).toContain("q.get('objet') === 'captation'");
+  });
+
+  it('remplace les anciens textes des fiches, jamais un texte retouché', () => {
+    const ancien = "Dans une société au bord du précipice, deux autistes sont propulsés à la tête du gouvernement. Une farce sociale et surréaliste pour changer le regard sur l'autisme et la différence.";
+    const c = complementsSite([{ ...pieces[1], accroche: ancien, resume: 'Mon résumé' }]);
+    expect(c[0].changements.accroche).toContain('Zenitha et Doubist');
+    expect(c[0].changements.resume).toBeUndefined();
   });
 
   it('lit les liens YouTube et fabrique les adresses', () => {

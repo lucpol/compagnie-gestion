@@ -241,6 +241,10 @@ export interface Piece {
   ateliers?: string;
   /** Partenaires et soutiens, séparés par des virgules. */
   soutiens?: string;
+  /** À qui s'adresse la pièce (section « Pour qui » de la page). */
+  pourQui?: string;
+  /** Arguments pour les programmateurs, un par ligne : titre | texte (page pro de la pièce). */
+  argumentsPro?: string;
 }
 
 export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;
