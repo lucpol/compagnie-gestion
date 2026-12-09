@@ -27,7 +27,7 @@ export default function Envoi() {
   const [modeleId, setModeleId] = useState<number>();
   const [mode, setMode] = useState<'cci' | 'perso'>('cci');
   const [ouverts, setOuverts] = useState<Set<string>>(new Set());
-  const [relance, setRelance] = useState(15);
+  const [relance, setRelance] = useState(7);
   const [info, setInfo] = useState('');
 
   useEffect(() => {

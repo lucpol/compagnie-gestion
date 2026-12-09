@@ -353,6 +353,8 @@ export interface Liste {
   contactIds: number[];
   /** Institutions dont on utilise l'e-mail général. */
   institutionIds: number[];
+  /** Vague de démarchage : date du début (les envois antérieurs ne comptent pas dans le suivi). */
+  debutVague?: string;
 }
 
 /** Conseil d'approche proposé par Claude pour une institution, gardé en historique. */

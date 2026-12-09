@@ -33,6 +33,7 @@ import ImportOpenData from './pages/ImportOpenData';
 import Listes from './pages/Listes';
 import Cibles from './pages/Cibles';
 import Export from './pages/Export';
+import Demarchage from './pages/Demarchage';
 import { useEffect } from 'react';
 import { appliquerCharte } from './lib/charte';
 import { useCharte } from './lib/useCharte';
@@ -48,6 +49,7 @@ export const LIENS = [
   { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },
   { to: '/cibles', ico: '◉', label: 'Cibles' },
   { to: '/listes', ico: '☰', label: 'Listes de diffusion' },
+  { to: '/demarchage', ico: '↻', label: 'Suivi du démarchage' },
   { to: '/export', ico: '⬇', label: 'Exporter' },
   { to: '/envoi', ico: '✈', label: 'Envoi groupé' },
   { to: '/projets', ico: '◇', label: 'Projets' },
@@ -113,6 +115,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/listes" element={<Listes />} />
           <Route path="/cibles" element={<Cibles />} />
           <Route path="/export" element={<Export />} />
+          <Route path="/demarchage" element={<Demarchage />} />
           <Route path="/factures" element={<Factures />} />
           <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />

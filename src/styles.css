@@ -388,3 +388,21 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 
 .detail-liste { flex-basis: 100%; margin: .3rem 0 .6rem 1.2rem; padding-left: .8rem; border-left: 2px solid var(--laiton, #c8a96b); }
 .erreur-courte { color: #a3411f; font-size: .85em; white-space: nowrap; cursor: help; }
+.graphique svg { max-width: 100%; height: auto; display: block; }
+@media (prefers-color-scheme: dark) {
+  .graphique svg text { fill: var(--encre-douce); }
+  .graphique svg line { stroke: var(--ligne); }
+  .graphique svg rect[fill="#2a546c"] { fill: var(--accent); }
+  .graphique svg rect[fill="#e3e0d6"] { fill: var(--ligne); }
+}
+.fond-modal { position: fixed; inset: 0; background: rgba(22, 34, 44, .45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+.modal { width: min(520px, 100%); max-height: 90vh; overflow: auto; }
+.tag.etape-relance-1, .tag.etape-relance-2 { background: #fbecd9; color: #7a4a12; }
+.tag.en-retard { background: #f6d9cc; color: #8a2f10; }
+.tag.etape-répondu { background: #dcefe0; color: #24572f; }
+.tag.etape-sans-réponse { background: #ececec; color: #555; }
+@media (prefers-color-scheme: dark) {
+  .tag.etape-relance-1, .tag.etape-relance-2 { background: #4a3a22; color: #f3d6a4; }
+  .tag.en-retard { background: #4d2a1e; color: #f6b79c; }
+  .tag.etape-répondu { background: #233b2a; color: #a8dcb3; }
+}
