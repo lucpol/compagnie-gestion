@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db, type Modele } from '../db';
 import { VARIABLES } from '../lib/courrier';
+import { FAMILLES_MODELES } from '../lib/categoriesModeles';
 import { Champ } from '../components/ui';
 
 const VIDE: Modele = { titre: '', categorie: 'Démarchage', objet: '', corps: '{{formule_appel}}\n\n\n\n{{formule_politesse}}\n\n{{compagnie.signataire}}\n{{compagnie.nom}}' };
@@ -44,7 +45,7 @@ export default function ModeleFiche() {
         <div className="formulaire">
           <Champ label="Titre du modèle"><input value={f.titre} onChange={(e) => setF({ ...f, titre: e.target.value })} /></Champ>
           <Champ label="Catégorie"><input value={f.categorie} list="categories" onChange={(e) => setF({ ...f, categorie: e.target.value })} /></Champ>
-          <datalist id="categories"><option>Démarchage</option><option>Suivi</option><option>Diffusion</option><option>Administratif</option><option>Subventions</option></datalist>
+          <datalist id="categories">{FAMILLES_MODELES.map((c) => <option key={c}>{c}</option>)}</datalist>
           <Champ label="Objet" large><input value={f.objet} onChange={(e) => setF({ ...f, objet: e.target.value })} /></Champ>
         </div>
         <div className="aide-variables discret">

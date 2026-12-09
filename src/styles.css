@@ -388,3 +388,6 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 
 .detail-liste { flex-basis: 100%; margin: .3rem 0 .6rem 1.2rem; padding-left: .8rem; border-left: 2px solid var(--laiton, #c8a96b); }
 .erreur-courte { color: #a3411f; font-size: .85em; white-space: nowrap; cursor: help; }
+
+.filtres-modeles { display: grid; gap: .5rem; margin: .8rem 0 .4rem; }
+.filtres-modeles .actions { flex-wrap: wrap; margin: 0; }
