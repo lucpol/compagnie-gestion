@@ -13,6 +13,16 @@ const DUREE_SESSION = 30 * 24 * 3600 * 1000;
 const MDP_DEFAUT = '1234';
 const UTILISATEURS_INITIAUX = ['benjaminoppert', 'lucpol'];
 
+/** Message clair selon l'erreur renvoyée par l'API Claude (clé refusée, limite atteinte, surcharge…). */
+export function messageErreurClaude(e) {
+  const statut = e?.status;
+  if (statut === 401 || statut === 403) return 'Clé API refusée par Anthropic (révoquée ou invalide) : mettez une clé valide sur le serveur (flyctl secrets set ANTHROPIC_API_KEY=…).';
+  if (statut === 402 || /credit balance|billing/i.test(String(e?.message))) return 'Crédit API épuisé : rechargez le compte dans la Console Anthropic.';
+  if (statut === 429) return 'Trop de demandes d\'un coup : patientez une minute puis réessayez.';
+  if (statut === 529 || statut === 503 || statut === 500) return 'Le service Claude est surchargé en ce moment : réessayez dans un instant.';
+  return 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.';
+}
+
 export function hacher(mdp, sel = randomBytes(16).toString('hex')) {
   return `${sel}:${scryptSync(mdp, sel, 64).toString('hex')}`;
 }
@@ -338,7 +348,7 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
         if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
         if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
         console.error(e);
-        return json(res, 502, { erreur: 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.' });
+        return json(res, 502, { erreur: messageErreurClaude(e) });
       }
     }
 
@@ -350,7 +360,7 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
         if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
         if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
         console.error(e);
-        return json(res, 502, { erreur: 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.' });
+        return json(res, 502, { erreur: messageErreurClaude(e) });
       }
     }
 
@@ -362,7 +372,7 @@ export function creerServeur({ db, dossierStatique, securise = false, assistant 
         if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
         if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
         console.error(e);
-        return json(res, 502, { erreur: 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.' });
+        return json(res, 502, { erreur: messageErreurClaude(e) });
       }
     }
 

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { creerServeur, ouvrirBase } from './app.mjs';
+import { creerServeur, messageErreurClaude, ouvrirBase } from './app.mjs';
 
 let base, serveur;
 beforeAll(async () => {
@@ -110,5 +110,14 @@ describe('tri par intérêt', () => {
     expect(req.messages[0].content).toContain('(30)');
     expect(SCHEMA_TRI.properties.resultats.items.required).toContain('scores');
     await expect(triInteret({ institutions: [] }, faux)).rejects.toThrow('vide');
+  });
+});
+
+describe('messageErreurClaude', () => {
+  it('donne un message clair selon le statut', () => {
+    expect(messageErreurClaude({ status: 401 })).toMatch(/Clé API refusée/);
+    expect(messageErreurClaude({ status: 429 })).toMatch(/Trop de demandes/);
+    expect(messageErreurClaude({ status: 529 })).toMatch(/surchargé/);
+    expect(messageErreurClaude(new Error('x'))).toMatch(/n'a pas pu répondre/);
   });
 });

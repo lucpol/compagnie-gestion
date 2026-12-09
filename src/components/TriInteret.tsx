@@ -29,7 +29,9 @@ export default function TriInteret({ institutions, libelle = 'Noter l\'intérêt
     <>
       <button type="button" className={petit ? 'petit' : ''} onClick={lancer} disabled={!!etat || !n}>{etat ? `Notation… ${etat}` : `★ ${libelle}`}</button>
       {etat && <button type="button" className="petit" onClick={() => { arret.current = true; }}>Arrêter</button>}
-      {erreur && <div className="avertissement" style={{ flexBasis: '100%' }}>{erreur}</div>}
+      {erreur && (sansClassement
+        ? <span className="erreur-courte" title={erreur} role="alert">⚠ échec</span>
+        : <div className="avertissement" style={{ flexBasis: '100%' }}>{erreur}</div>)}
       {resultats && !sansClassement && (
         <div className="classement-interet" style={{ flexBasis: '100%' }}>
           <div className="entete" style={{ marginBottom: '.3rem' }}>

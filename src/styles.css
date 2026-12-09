@@ -387,3 +387,4 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .liste li:has(.classement-interet) > .actions { flex-basis: 100%; }
 
 .detail-liste { flex-basis: 100%; margin: .3rem 0 .6rem 1.2rem; padding-left: .8rem; border-left: 2px solid var(--laiton, #c8a96b); }
+.erreur-courte { color: #a3411f; font-size: .85em; white-space: nowrap; cursor: help; }
