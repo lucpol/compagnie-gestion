@@ -31,8 +31,9 @@ Application web installable sur téléphone et ordinateur (PWA), qui fonctionne 
 
 ## Carte et envois groupés
 
-- **Carte** (Institutions → Carte) : la France métropolitaine par départements, teintée selon le nombre
-  d'institutions, avec un point par institution (couleur = statut). Un clic sur un département affiche ses
+- **Carte** (onglet Carte) : la France métropolitaine par départements, chacun numéroté et d'une couleur pleine
+  différente de ses voisins, l'Île-de-France agrandie dans un encadré, et deux cases « Étranger » et « Outre-mer ».
+  Un point par institution (couleur = statut). Un clic sur un département affiche ses
   institutions. Les institutions sont localisées automatiquement d'après leur adresse ou leur ville
   (Base Adresse Nationale, api-adresse.data.gouv.fr). Tracés : france-geojson (IGN / INSEE, Licence Ouverte),
   régénérables avec `node scripts/carte-departements.mjs departements.geojson`.
@@ -40,6 +41,34 @@ Application web installable sur téléphone et ordinateur (PWA), qui fonctionne 
   même message pour tous en copie cachée (par lots de 40), ou un e-mail personnalisé par destinataire. Les sélections
   peuvent être enregistrées comme **listes de diffusion**. « Noter l'envoi » ajoute l'échange à l'historique de chacun,
   programme la relance et passe les institutions « À contacter » en « Contacté ».
+
+## RGPD et prospection
+
+Règles de la CNIL (octobre 2026) sur la reconstitution d'adresses professionnelles, appliquées par l'outil :
+- chaque contact documente l'**origine** de son adresse (communiquée, publiée, reconstituée), la **source** et la date de collecte ;
+- une adresse **reconstituée** est écartée des envois tant que la vérification au cas par cas n'est pas faite
+  (présence professionnelle visible, pas de formulaire seul ni d'adresses masquées, justification), et jamais utilisée
+  si la structure n'affiche qu'un formulaire ; sans premier contact sous 90 jours, elle est signalée « à effacer » ;
+- la **liste d'opposition** (adresses ou domaines) est permanente : elle écarte toute sollicitation, n'est jamais
+  effacée par une restauration de sauvegarde, et les envois groupés portent une mention « répondez STOP ».
+
+## Administration et argent
+
+- **Devis, factures, avoirs** : numérotation continue par année (D-2026-001, F-2026-001, A-2026-001) attribuée à
+  l'émission ; une facture émise n'est plus modifiable (correction par avoir) ; mentions obligatoires (régime de TVA,
+  pénalités de retard, indemnité de 40 €, SIRET, licence, IBAN) ; impression / PDF ; synthèse de l'année.
+- **Budget** de chaque projet (prévu / réel, dépenses et recettes par poste).
+- Modèle de **contrat de cession** dans les courriers.
+- À surveiller : la facturation électronique (émission obligatoire pour les petites structures assujetties à la TVA à
+  partir de septembre 2027) passera par une plateforme agréée ; l'outil produit des factures PDF.
+
+## Identité, site et pilotage
+
+- **Charte graphique** : accroche, présentation, ton, logo, couleurs (contraste vérifié), polices ; applicable à l'application.
+- **Site internet** : page autonome générée à partir de la charte, du catalogue (pièces cochées « sur le site ») et de
+  l'agenda, sans cookie ; à télécharger (index.html) et déposer chez un hébergeur.
+- **Pilotage** : institutions contactées, taux de réponse, programmations, envois par mois, représentations,
+  dossiers de financement, facturation.
 
 ## Comptes et données
 
@@ -79,8 +108,8 @@ fly deploy --ha=false
 ## Feuille de route
 
 1. Relationnel (institutions, contacts, échanges, courriers) ✓
-2. Organisation : agenda, projets, catalogue, financements ← ici
-3. Administration et argent (budgets, devis, factures)
-4. Identité visuelle
-5. Site internet
-6. Pilotage
+2. Organisation : agenda, projets, catalogue, financements ✓
+3. Administration et argent (budgets, devis, factures) ✓ (première version)
+4. Identité visuelle ✓ (outil prêt, identité à définir)
+5. Site internet ✓ (générateur ; hébergement à choisir)
+6. Pilotage ✓

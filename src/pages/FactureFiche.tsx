@@ -7,6 +7,7 @@ import {
 import { Champ, SelectInstitution, SelectProjet, useCompagnie, useFiche, useInstitutions } from '../components/ui';
 import { estEmise, euros, mentionsLegales, prochainNumero, totaux } from '../lib/facturation';
 import { lienMailto } from '../lib/courrier';
+import { useCharte } from '../lib/useCharte';
 
 const TITRES: Record<TypeFacture, string> = { devis: 'Devis', facture: 'Facture', avoir: 'Avoir' };
 const num = (v: string) => (v === '' ? '' : Number(v.replace(',', '.')));
@@ -16,6 +17,7 @@ export default function FactureFiche() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const compagnie = useCompagnie();
+  const charte = useCharte();
   const institutions = useInstitutions();
   const reglage = useLiveQuery(() => lireFacturation(), [], FACTURATION_DEFAUT);
   const assujetti = reglage.regimeTva === 'assujetti';
@@ -142,7 +144,7 @@ export default function FactureFiche() {
       {/* Version imprimable */}
       <div className="impression facture-imprimee">
         <div className="fi-entete">
-          <div className="expediteur"><strong>{compagnie.nom}</strong>{'\n'}{compagnie.adresse}{'\n'}{[compagnie.email, compagnie.telephone].filter(Boolean).join(' · ')}</div>
+          <div className="expediteur">{charte.logo && <><img src={charte.logo} alt="" className="fi-logo" />{'\n'}</>}<strong>{compagnie.nom}</strong>{'\n'}{compagnie.adresse}{'\n'}{[compagnie.email, compagnie.telephone].filter(Boolean).join(' · ')}</div>
           <div><div className="fi-titre">{TITRES[f.type]} n° {f.numero}</div>Date : {formatDate(f.date)}{f.echeance && <><br />{f.type === 'devis' ? 'Valable jusqu\'au' : 'Échéance'} : {formatDate(f.echeance)}</>}</div>
         </div>
         <div className="destinataire">{f.client || client}{f.sirenClient && `\nSIREN ${f.sirenClient}`}</div>

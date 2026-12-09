@@ -194,6 +194,8 @@ export interface Piece {
   numeroSacd: string;
   lienDossier: string;
   notes: string;
+  /** Montrée sur le site de la compagnie. */
+  surLeSite?: boolean;
 }
 
 export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;

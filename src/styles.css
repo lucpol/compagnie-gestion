@@ -249,3 +249,14 @@ table.lignes-facture td:nth-child(2) input { max-width: 5rem; } table.lignes-fac
 .colonne .barre { display: block; width: 100%; min-height: 0; background: var(--accent); border-radius: 4px 4px 0 0; }
 .colonne-valeur { font-size: .8rem; height: 1.1rem; font-variant-numeric: tabular-nums; }
 .colonne-libelle { font-size: .75rem; color: var(--encre-douce); border-top: 1px solid var(--ligne); width: 100%; text-align: center; padding-top: 2px; }
+
+/* Charte et site */
+.apercu-logo { max-height: 56px; max-width: 160px; border: 1px solid var(--ligne); border-radius: 6px; background: #fff; padding: 4px; }
+.choix-couleur { display: flex; gap: .4rem; } .choix-couleur input[type='color'] { width: 3rem; padding: 2px; height: 2.4rem; }
+.apercu-charte { border-radius: 12px; overflow: hidden; border: 1px solid var(--ligne); }
+.apercu-bandeau { color: #fff; padding: 1.4rem; text-align: center; }
+.apercu-bandeau img { max-height: 70px; margin-bottom: .5rem; }
+.apercu-nom { font-size: 1.8rem; }
+.apercu-pastille { display: inline-block; width: 1rem; height: 1rem; border-radius: 99px; vertical-align: middle; }
+.apercu-site { width: 100%; height: 75vh; border: 0; display: block; background: #fff; }
+.fi-logo { max-height: 2cm; max-width: 6cm; }
