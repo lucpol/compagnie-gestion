@@ -2,16 +2,26 @@
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
-import { join, extname, normalize } from 'node:path';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { join, extname, normalize, dirname } from 'node:path';
 
 export const COLLECTIONS = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures',
+  'listes', 'oppositions', 'factures', 'analyses', 'demandes',
 ];
 const DUREE_SESSION = 30 * 24 * 3600 * 1000;
 const MDP_DEFAUT = '1234';
 const UTILISATEURS_INITIAUX = ['benjaminoppert', 'lucpol'];
+
+/** Message clair selon l'erreur renvoyée par l'API Claude (clé refusée, limite atteinte, surcharge…). */
+export function messageErreurClaude(e) {
+  const statut = e?.status;
+  if (statut === 401 || statut === 403) return 'Clé API refusée par Anthropic (révoquée ou invalide) : mettez une clé valide sur le serveur (flyctl secrets set ANTHROPIC_API_KEY=…).';
+  if (statut === 402 || /credit balance|billing/i.test(String(e?.message))) return 'Crédit API épuisé : rechargez le compte dans la Console Anthropic.';
+  if (statut === 429) return 'Trop de demandes d\'un coup : patientez une minute puis réessayez.';
+  if (statut === 529 || statut === 503 || statut === 500) return 'Le service Claude est surchargé en ce moment : réessayez dans un instant.';
+  return 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.';
+}
 
 export function hacher(mdp, sel = randomBytes(16).toString('hex')) {
   return `${sel}:${scryptSync(mdp, sel, 64).toString('hex')}`;
@@ -48,10 +58,181 @@ export function ouvrirBase(chemin) {
       PRIMARY KEY (collection, id)
     );
     CREATE INDEX IF NOT EXISTS idx_version ON enregistrements(version);
+    CREATE TABLE IF NOT EXISTS visites (
+      jour TEXT NOT NULL,
+      page TEXT NOT NULL,
+      n INTEGER NOT NULL,
+      PRIMARY KEY (jour, page)
+    );
   `);
   const ajouter = db.prepare('INSERT OR IGNORE INTO utilisateurs (identifiant, mdp, doit_changer, admin) VALUES (?, ?, 1, 1)');
   for (const u of UTILISATEURS_INITIAUX) ajouter.run(u, hacher(MDP_DEFAUT));
   return db;
+}
+
+// ---------- assistant de listes (API Claude) ----------
+// Seule la phrase tapée et le vocabulaire de l'appli (types, statuts, régions) partent chez Anthropic :
+// jamais les fiches. L'appli applique ensuite les critères sur les données de l'appareil.
+const MODELE = process.env.MODELE_ASSISTANT || 'claude-sonnet-5-5';
+
+const chaines = (x, max = 60) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && v.length < 120).slice(0, max) : []);
+
+export function schemaCriteres({ types, statuts, regions }) {
+  const liste = (valeurs, description) => ({ type: 'array', description, items: valeurs ? { type: 'string', enum: valeurs } : { type: 'string' } });
+  return {
+    type: 'object',
+    additionalProperties: false,
+    required: ['nomListe', 'types', 'regions', 'departements', 'statuts', 'motsCles', 'motsExclus', 'avecEmail', 'max', 'explication'],
+    properties: {
+      nomListe: { type: 'string', description: 'Nom court et parlant pour la liste.' },
+      types: liste(types, 'Types de structures retenus ; vide = tous les types.'),
+      regions: liste(regions, 'Régions retenues ; vide = toute la France.'),
+      departements: liste(null, 'Codes de départements (« 77 », « 2A », « 974 ») ; vide = pas de condition.'),
+      statuts: liste(statuts, 'Statuts de suivi retenus ; vide = tous sauf « Refusé ».'),
+      motsCles: liste(null, 'Mots dont au moins un doit figurer dans le nom, la ville, les étiquettes ou les notes ; vide = pas de condition.'),
+      motsExclus: liste(null, 'Mots qui écartent une fiche.'),
+      avecEmail: { type: 'boolean', description: 'Vrai si la personne ne veut que des fiches avec e-mail.' },
+      max: { type: 'integer', description: 'Nombre maximum de fiches demandé ; 0 = pas de limite.' },
+      explication: { type: 'string', description: 'Une ou deux phrases en français : ce que la liste contiendra et les limites (par exemple un critère que les fiches ne permettent pas de vérifier).' },
+    },
+  };
+}
+
+const CONSIGNES = `Tu aides une compagnie de théâtre (Mauteurs, deux pièces : « Je rêvais d'un autre monde », sur l'autisme, et « #Moustiques », sur le harcèlement) à fabriquer des listes de diffusion à partir de sa base de structures culturelles.
+On te donne une demande en français. Traduis-la en critères de filtrage, en n'utilisant pour les types, régions et statuts que les valeurs autorisées.
+Les fiches n'ont que : nom, type, ville, département, région, statut de suivi, étiquettes, notes, e-mail. Une notion qui n'est pas un type (par exemple « jeune public », « danse », « handicap ») devient des mots-clés, avec quelques variantes sans accents ni majuscules (par exemple « jeune public », « jeunesse », « enfance »). Dans ce cas, dis dans l'explication que seules les fiches qui contiennent ces mots ressortiront.
+« Programmateurs » = les lieux et organisateurs qui achètent des spectacles (théâtres, scènes, salles, festivals, centres culturels, médiathèques, établissements scolaires, collectivités), pas les compagnies.
+N'invente pas de condition que la demande ne contient pas.`;
+
+async function clientParDefaut() {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw Object.assign(new Error('Assistant non configuré : la clé ANTHROPIC_API_KEY manque sur le serveur.'), { code: 'SANS_CLE' });
+  }
+  const { default: Anthropic } = await import('@anthropic-ai/sdk');
+  return new Anthropic();
+}
+
+export async function assistantListes(corps, fabrique = clientParDefaut) {
+  const demande = typeof corps.demande === 'string' ? corps.demande.trim().slice(0, 1000) : '';
+  if (!demande) throw Object.assign(new Error('Écrivez votre demande.'), { code: 'DEMANDE' });
+  const vocab = { types: chaines(corps.types), statuts: chaines(corps.statuts), regions: chaines(corps.regions) };
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 4000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: schemaCriteres(vocab) } },
+    system: CONSIGNES,
+    messages: [{ role: 'user', content: demande }],
+  });
+  const texte = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (reponse.stop_reason === 'refusal' || !texte) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { criteres: JSON.parse(texte), usage: reponse.usage };
+}
+
+const texte = (description) => ({ type: 'string', description });
+const SCORES_PAR_PIECE = {
+  type: 'array',
+  description: 'Une note par pièce de la compagnie : probabilité d\'intérêt a priori de 0 à 100 (80-100 très probable, 50-79 plausible, 20-49 incertain, 0-19 peu probable).',
+  items: {
+    type: 'object', additionalProperties: false, required: ['piece', 'score'],
+    properties: { piece: texte('Titre exact de la pièce.'), score: { type: 'integer' } },
+  },
+};
+
+export const SCHEMA_CONSEIL = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['scores', 'raisonScore', 'piece', 'pourquoi', 'angle', 'cible', 'moment', 'financements', 'prochaineEtape', 'objetMail', 'mail', 'aVerifier'],
+  properties: {
+    scores: SCORES_PAR_PIECE,
+    raisonScore: texte('Une phrase qui justifie les notes, à partir du profil et des échanges.'),
+    piece: texte('Titre exact de la pièce à proposer en premier.'),
+    pourquoi: texte('Pourquoi cette pièce pour cette structure, en deux ou trois phrases.'),
+    angle: texte('L\'angle d\'accroche : ce qui va parler à cette structure (public, territoire, thème, dispositif…).'),
+    cible: texte('Qui contacter (fonction, ou la personne si elle est connue) et par quel moyen.'),
+    moment: texte('Quand la contacter, au regard de son calendrier de programmation et des échanges passés.'),
+    financements: { type: 'array', items: { type: 'string' }, description: 'Dispositifs ou partenaires de financement à évoquer, s\'il y en a de pertinents (sinon liste vide).' },
+    prochaineEtape: texte('La prochaine action concrète, compte tenu de l\'historique (premier envoi, relance, envoi du dossier, invitation…).'),
+    objetMail: texte('Objet du mail proposé.'),
+    mail: texte('Brouillon du mail, prêt à relire, signé par la personne indiquée pour la compagnie. Pas de crochets à remplir sauf si une information manque vraiment.'),
+    aVerifier: { type: 'array', items: { type: 'string' }, description: 'Points incertains que la compagnie doit vérifier avant d\'envoyer (sinon liste vide).' },
+  },
+};
+
+const CONSIGNES_CONSEIL = `Tu conseilles une petite compagnie de théâtre qui démarche des lieux et des partenaires pour vendre ses spectacles.
+On te donne la fiche d'une structure (type, lieu, statut de suivi, notes), l'historique des échanges avec elle, ses contacts connus, le catalogue des pièces et la compagnie.
+Note d'abord, pour chaque pièce, la probabilité d'intérêt de cette structure de 0 à 100 (sois exigeant et réaliste : une fiche pauvre en informations ne mérite pas une note haute). Puis propose une approche sur mesure pour cette structure précise : la pièce la plus pertinente, l'angle, la personne à viser, le moment, les financements possibles (par exemple pass Culture part collective et ADAGE pour les établissements scolaires, dispositifs départementaux et régionaux d'éducation artistique, appels à projets handicap ou prévention du harcèlement), la prochaine étape et un brouillon de mail.
+Règles : en français ; ton direct, chaleureux et professionnel ; mail court (moins de 200 mots) ; ne promets rien qui ne figure pas dans les données (dates, prix, distribution) ; tiens compte de ce qui a déjà été échangé ; si une information manque ou est douteuse, mets-la dans « aVerifier » plutôt que de l'inventer.`;
+
+const limiter = (x, n = 4000) => JSON.stringify(x ?? null).slice(0, n);
+
+export async function conseilApproche(corps, fabrique = clientParDefaut) {
+  const i = corps.institution;
+  if (!i || typeof i.nom !== 'string' || !i.nom.trim()) throw Object.assign(new Error('Fiche institution manquante.'), { code: 'DEMANDE' });
+  const contenu = [
+    `Structure : ${limiter(i, 6000)}`,
+    `Contacts connus : ${limiter(corps.contacts, 3000)}`,
+    `Historique des échanges (du plus récent au plus ancien) : ${limiter(corps.echanges, 8000)}`,
+    `Pièces de la compagnie : ${limiter(corps.pieces, 12000)}`,
+    `Compagnie : ${limiter(corps.compagnie, 2000)}`,
+    corps.consigne ? `Précision de la compagnie : ${String(corps.consigne).slice(0, 1000)}` : '',
+  ].filter(Boolean).join('\n\n');
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 8000,
+    output_config: { format: { type: 'json_schema', schema: SCHEMA_CONSEIL } },
+    system: CONSIGNES_CONSEIL,
+    messages: [{ role: 'user', content: contenu }],
+  });
+  const t = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (reponse.stop_reason === 'refusal' || !t) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { conseil: JSON.parse(t), usage: reponse.usage };
+}
+
+export const SCHEMA_TRI = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['resultats'],
+  properties: {
+    resultats: {
+      type: 'array',
+      items: {
+        type: 'object', additionalProperties: false, required: ['id', 'scores', 'raison'],
+        properties: {
+          id: { type: 'integer', description: 'Identifiant de la structure, recopié tel quel.' },
+          scores: SCORES_PAR_PIECE,
+          raison: texte('Une phrase courte qui justifie les notes à partir du profil (type, public, territoire, mission).'),
+        },
+      },
+    },
+  },
+};
+
+const CONSIGNES_TRI = `Tu aides une petite compagnie de théâtre à trier une liste de structures à démarcher.
+Il s'agit d'un repérage a priori, avant tout contact : à partir du seul profil de chaque structure (type, public, territoire, mission, statut), estime pour CHAQUE pièce de la compagnie la probabilité que la structure s'y intéresse (note de 0 à 100 par pièce), avec une phrase de justification. Une ligne de résultat par structure, identifiant recopié tel quel.
+Repères : « #Moustiques » (harcèlement, de l'école au travail, théâtre-forum) parle aux collèges, lycées, départements, réseaux éducatifs, médiathèques, centres sociaux, entreprises et services de prévention ; « Je rêvais d'un autre monde » (autisme, fable politique) parle aux associations et établissements du handicap et du médico-social, écoles de travail social, collectivités engagées sur l'inclusion, scènes tout public.
+Sois exigeant et réaliste : une structure dont la fiche dit peu de choses reste dans la zone 30-60 ; une structure qui ne programme pas de spectacles ou a refusé récemment est sous 20. Ne te base que sur les informations fournies. En français.`;
+
+export async function triInteret(corps, fabrique = clientParDefaut) {
+  const liste = Array.isArray(corps.institutions) ? corps.institutions.slice(0, 30) : [];
+  if (!liste.length) throw Object.assign(new Error('Liste vide.'), { code: 'DEMANDE' });
+  const contenu = [
+    `Pièces de la compagnie : ${limiter(corps.pieces, 6000)}`,
+    corps.consigne ? `Précision de la compagnie : ${String(corps.consigne).slice(0, 1000)}` : '',
+    `Structures à noter (${liste.length}) : ${limiter(liste, 60000)}`,
+  ].filter(Boolean).join('\n\n');
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 8000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA_TRI } },
+    system: CONSIGNES_TRI,
+    messages: [{ role: 'user', content: contenu }],
+  });
+  const t = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (reponse.stop_reason === 'refusal' || !t) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { resultats: JSON.parse(t).resultats, usage: reponse.usage };
 }
 
 // ---------- utilitaires HTTP ----------
@@ -80,10 +261,33 @@ const cookies = (req) => Object.fromEntries((req.headers.cookie ?? '').split(/;\
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf',
+  '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
 };
 
-export function creerServeur({ db, dossierStatique, securise = false }) {
+// ---------- site public : demandes de devis et publication ----------
+const CHAMPS_DEMANDE = { structure: 200, nom: 120, fonction: 120, email: 200, telephone: 40, ville: 120, pieces: 200, objet: 120, periode: 200, message: 5000, page: 200 };
+
+/** Nettoie une demande venue du formulaire du site. Renvoie null si elle est invalide ou vient d'un robot. */
+export function nettoyerDemande(corps) {
+  if (!corps || typeof corps !== 'object') return null;
+  if (corps.site_web) return null; // piège à robots : champ invisible pour un humain
+  const d = {};
+  for (const [k, max] of Object.entries(CHAMPS_DEMANDE)) d[k] = String(corps[k] ?? '').trim().slice(0, max);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || !d.nom || !d.structure) return null;
+  if (corps.consentement !== true && corps.consentement !== 'on') return null;
+  return d;
+}
+
+/** Chemin de fichier autorisé dans le site publié (pas de « .. », extensions connues). */
+export const cheminSiteValide = (c) => typeof c === 'string' && c.length < 200 && /^[a-z0-9][a-z0-9_\-/]*\.(html|xml|txt|jpg|jpeg|png|webp|svg|pdf|css)$/.test(c) && !c.includes('..') && !c.includes('//');
+
+let dernierIdServeur = 0;
+const idServeur = () => (dernierIdServeur = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierIdServeur + 1));
+
+export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant }) {
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
+  const envois = new Map(); // limite des demandes du site : ip -> { n, jusqua }
 
   const cookieSession = (jeton, maxAge) =>
     `session=${jeton}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${securise ? '; Secure' : ''}`;
@@ -100,6 +304,26 @@ export function creerServeur({ db, dossierStatique, securise = false }) {
 
   async function api(req, res, chemin) {
     const ip = req.headers['fly-client-ip'] ?? req.socket.remoteAddress;
+
+    // Formulaire du site public : ouvert à tous, limité à 5 demandes par heure et par adresse.
+    if (chemin === '/api/demande') {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' };
+      if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+      if (req.method !== 'POST') return json(res, 405, { erreur: 'Méthode non autorisée.' }, cors);
+      const e = envois.get(ip);
+      if (e && e.n >= 5 && e.jusqua > Date.now()) return json(res, 429, { erreur: 'Trop de demandes. Écrivez-nous directement par e-mail.' }, cors);
+      const d = nettoyerDemande(await lireCorps(req, 20_000));
+      if (!d) return json(res, 400, { erreur: 'Merci de remplir la structure, le nom, un e-mail valide et d\'accepter le traitement de vos données.' }, cors);
+      envois.set(ip, { n: (e && e.jusqua > Date.now() ? e.n : 0) + 1, jusqua: Date.now() + 3600 * 1000 });
+      const id = idServeur();
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        db.prepare('INSERT INTO enregistrements (collection, id, donnees, version, modifie_par) VALUES (?, ?, ?, ?, ?)')
+          .run('demandes', String(id), JSON.stringify({ id, date: new Date().toISOString(), statut: 'Nouvelle', ...d }), versionMax() + 1, 'site');
+        db.exec('COMMIT');
+      } catch (err) { db.exec('ROLLBACK'); throw err; }
+      return json(res, 200, { ok: true }, cors);
+    }
 
     if (chemin === '/api/connexion' && req.method === 'POST') {
       const e = echecs.get(ip);
@@ -165,6 +389,69 @@ export function creerServeur({ db, dossierStatique, securise = false }) {
       });
     }
 
+    if (chemin === '/api/site/publier' && req.method === 'POST') {
+      if (!dossierSite) return json(res, 503, { erreur: 'Aucun dossier de site configuré sur le serveur.' });
+      const { fichiers = [] } = await lireCorps(req, 40 * 1024 * 1024);
+      const liste = Array.isArray(fichiers) ? fichiers : [];
+      if (!liste.length || !liste.some((f) => f.chemin === 'index.html')) return json(res, 400, { erreur: 'Le site doit contenir une page index.html.' });
+      const invalide = liste.find((f) => !cheminSiteValide(f.chemin) || typeof f.contenu !== 'string');
+      if (invalide) return json(res, 400, { erreur: `Fichier refusé : ${String(invalide.chemin).slice(0, 80)}` });
+      // Écrit la nouvelle version à côté puis l'échange d'un coup : jamais de site à moitié publié.
+      const neuf = `${dossierSite}.neuf`, ancien = `${dossierSite}.ancien`;
+      await rm(neuf, { recursive: true, force: true });
+      for (const f of liste) {
+        const cible = join(neuf, f.chemin);
+        await mkdir(dirname(cible), { recursive: true });
+        await writeFile(cible, f.base64 ? Buffer.from(f.contenu, 'base64') : f.contenu);
+      }
+      await rm(ancien, { recursive: true, force: true });
+      try { await rename(dossierSite, ancien); } catch { /* premier envoi */ }
+      await rename(neuf, dossierSite);
+      await rm(ancien, { recursive: true, force: true });
+      return json(res, 200, { ok: true, fichiers: liste.length, publieLe: new Date().toISOString() });
+    }
+
+    if (chemin === '/api/site/visites' && req.method === 'GET') {
+      const lignes = db.prepare("SELECT jour, page, n FROM visites WHERE jour >= date('now', '-90 day') ORDER BY jour DESC, n DESC").all();
+      return json(res, 200, { visites: lignes });
+    }
+
+    if (chemin === '/api/assistant' && req.method === 'POST') {
+      const corps = await lireCorps(req, 50_000);
+      try {
+        return json(res, 200, await assistantListes(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: messageErreurClaude(e) });
+      }
+    }
+
+    if (chemin === '/api/tri' && req.method === 'POST') {
+      const corps = await lireCorps(req, 400_000);
+      try {
+        return json(res, 200, await triInteret(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: messageErreurClaude(e) });
+      }
+    }
+
+    if (chemin === '/api/conseil' && req.method === 'POST') {
+      const corps = await lireCorps(req, 200_000);
+      try {
+        return json(res, 200, await conseilApproche(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: messageErreurClaude(e) });
+      }
+    }
+
     return json(res, 404, { erreur: 'Inconnu.' });
   }
 
@@ -179,10 +466,40 @@ export function creerServeur({ db, dossierStatique, securise = false }) {
     res.end(await readFile(complet));
   }
 
+  const compter = db.prepare('INSERT INTO visites (jour, page, n) VALUES (?, ?, 1) ON CONFLICT (jour, page) DO UPDATE SET n = n + 1');
+
+  /** Sert une page du site public publié (adresses sans « .html » acceptées, page 404 sinon). */
+  async function pageSite(req, res, relatif, { noindex }) {
+    const r = normalize(decodeURIComponent(relatif)).replace(/^([/\\])+/, '').replace(/\/$/, '/index');
+    const essais = r === '' || r === '.' ? ['index.html'] : [r, `${r}.html`, join(r, 'index.html')];
+    const entetes = { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', ...(noindex ? { 'X-Robots-Tag': 'noindex' } : {}) };
+    for (const e of essais) {
+      const complet = join(dossierSite, e);
+      if (!complet.startsWith(dossierSite)) break;
+      try {
+        if (!(await stat(complet)).isFile()) continue;
+        const ext = extname(complet);
+        if (ext === '.html' || ext === '.pdf') compter.run(new Date().toISOString().slice(0, 10), `/${e.replace(/(index)?\.html$/, '')}`);
+        res.writeHead(200, { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', ...entetes });
+        return res.end(await readFile(complet));
+      } catch { /* essai suivant */ }
+    }
+    let page404 = null;
+    try { page404 = await readFile(join(dossierSite, '404.html')); } catch { /* pas de page */ }
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', ...entetes });
+    res.end(page404 ?? 'Page introuvable.');
+  }
+
   return createServer(async (req, res) => {
     const chemin = new URL(req.url, 'http://x').pathname;
+    const hote = String(req.headers.host ?? '').split(':')[0].toLowerCase();
     try {
       if (chemin.startsWith('/api/')) await api(req, res, chemin);
+      else if (dossierSite && hotesSite.includes(hote)) await pageSite(req, res, chemin, { noindex: false });
+      else if (dossierSite && (chemin === '/site' || chemin.startsWith('/site/'))) {
+        if (chemin === '/site') { res.writeHead(301, { Location: '/site/' }); res.end(); }
+        else await pageSite(req, res, chemin.slice('/site/'.length), { noindex: true });
+      }
       else await fichier(res, chemin);
     } catch (e) {
       if (!res.headersSent) json(res, e.code === 413 ? 413 : 500, { erreur: e.code === 413 ? e.message : 'Erreur du serveur.' });

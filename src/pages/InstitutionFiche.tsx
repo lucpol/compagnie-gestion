@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, TYPES_INSTITUTION, formatDate, maintenant, nomContact, nouvelleInstitution, type Institution, type Statut } from '../db';
 import { BadgeStatut, Champ, DateRelance, Vide } from '../components/ui';
+import ConseilApproche, { NoteInteret, NotesParPiece } from '../components/ConseilApproche';
+import TriInteret from '../components/TriInteret';
 import { aLocaliser, cleGeocodage, localiser } from '../lib/carte';
 import { indexDoublons, nomDepartement, rechercherEntreprise, type Candidat } from '../lib/opendata';
 
@@ -86,6 +88,8 @@ export default function InstitutionFiche() {
         <h1>{nouvelle ? 'Nouvelle institution' : f.nom}</h1>
         {!nouvelle && <BadgeStatut statut={f.statut} />}
       </div>
+
+      {!nouvelle && <InteretFiche id={num!} />}
 
       <div className="carte">
         <div className="formulaire">
@@ -222,8 +226,31 @@ export default function InstitutionFiche() {
               </ul>
             )}
           </div>
+
+          <ConseilApproche institution={f} contacts={contacts} echanges={echanges}
+            ajouterNote={(t) => set('notes', f.notes.trim() ? `${f.notes.trimEnd()}\n\n${t}` : t)} />
         </>
       )}
     </>
+  );
+}
+
+/** Note d'intérêt par pièce de cette institution (lue en direct, pour suivre un nouveau calcul). */
+function InteretFiche({ id }: { id: number }) {
+  const i = useLiveQuery(() => db.institutions.get(id), [id]);
+  if (!i) return null;
+  return (
+    <div className="carte interet-fiche">
+      <div className="entete" style={{ marginBottom: '.3rem' }}>
+        <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '.6rem' }}>Intérêt a priori {i.interet && <NoteInteret score={i.interet.score} grand />}</h2>
+        <div className="actions"><TriInteret institutions={[i]} sansClassement libelle={i.interet ? 'Recalculer la note' : "Noter l'intérêt par pièce"} /></div>
+      </div>
+      {i.interet ? (
+        <>
+          <NotesParPiece scores={i.interet.parPiece} />
+          <p className="discret" style={{ margin: 0 }}>{i.interet.raison} · calculée le {formatDate(i.interet.date)}</p>
+        </>
+      ) : <p className="discret" style={{ margin: 0 }}>Pas encore notée : Claude estime, d'après le profil de la structure, la probabilité qu'elle s'intéresse à chacune de vos pièces.</p>}
+    </div>
   );
 }

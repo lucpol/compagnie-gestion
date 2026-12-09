@@ -71,3 +71,18 @@ describe('effacement des fiches importées', () => {
     expect((await base.institutions.toArray()).map((i) => i.id)).toEqual([2, 3, 4]);
   });
 });
+
+describe('reclassement des fiches importées', () => {
+  it('repère les lieux et festivals, et remet les troupes en compagnie', async () => {
+    const { typeReclasse } = await import('./opendata');
+    const f = (p: Partial<import('../db').Institution>) => typeReclasse({ nom: '', notes: '', type: 'Autre', ...p });
+    expect(f({ idSource: 'basilic:1', nom: 'Le Quai' })).toBe('Salle / lieu de spectacle');
+    expect(f({ idSource: 'platesv:2', nom: 'Salle des fêtes de Trélon' })).toBe('Salle / lieu de spectacle');
+    expect(f({ idSource: 'platesv:3', nom: 'Espace culturel Picasso' })).toBe('Centre culturel / MJC');
+    expect(f({ idSource: 'siren:4', nom: 'Théâtre de la Lune', type: 'Théâtre municipal', naf: '90.01Z' })).toBe('Compagnie / partenaire');
+    expect(f({ idSource: 'siren:5', nom: 'Scène de la Gare', type: 'Compagnie / partenaire', naf: '90.04Z' })).toBe('Salle / lieu de spectacle');
+    expect(f({ idSource: 'siren:6', nom: 'Festival des Arts', type: 'Compagnie / partenaire', naf: '90.01Z' })).toBe('Festival');
+    expect(f({ nom: 'Saisie à la main' })).toBeNull();
+    expect(f({ idSource: 'basilic:7', nom: 'Scène nationale', type: 'Scène nationale' })).toBeNull();
+  });
+});

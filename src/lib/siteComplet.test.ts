@@ -1,0 +1,99 @@
+import 'fake-indexeddb/auto';
+import { describe, expect, it } from 'vitest';
+import { BaseCompagnie, COMPAGNIE_VIDE, nouvelEvenement, nouvelleInstitution, type Demande } from '../db';
+import { CHARTE_DEFAUT } from './charte';
+import { genererPages, idYoutube, slugPiece } from './site';
+import { SITE_DEFAUT } from './siteReglages';
+import { PIECES_MAUTEURS, complementsSite } from '../data/pieces-mauteurs';
+import { traiterDemande } from './demandes';
+
+const pieces = PIECES_MAUTEURS.map((p, i) => ({ ...p, id: i + 1 }));
+
+describe('site complet', () => {
+  it('fabrique les pages des pièces, l\'espace pro non indexé, le plan du site et les images', () => {
+    const s = genererPages({
+      charte: CHARTE_DEFAUT, compagnie: { ...COMPAGNIE_VIDE, nom: 'Compagnie Mauteurs', email: 'theatre.mauteurs@gmail.com' },
+      pieces: [{ ...pieces[0], teaser: 'https://youtu.be/abcdefghijk' }, pieces[1]],
+      evenements: [nouvelEvenement({ debut: '2027-04-02', pieceId: 2, institutionId: 9, billetterie: 'https://billet.fr/x' }), nouvelEvenement({ debut: '2025-07-10', pieceId: 1, lieu: 'Espace Alya' })],
+      institutions: [nouvelleInstitution({ id: 9, nom: 'Théâtre de Pau', ville: 'Pau' })], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT,
+    });
+    expect(Object.keys(s.pages)).toEqual(expect.arrayContaining(['index.html', 'spectacles/moustiques.html', 'spectacles/je-revais-d-un-autre-monde.html', 'pro/moustiques.html', 'agenda.html', 'contact.html', 'mentions-legales.html', 'sitemap.xml', 'robots.txt', '404.html']));
+    expect(s.pages['pro/moustiques.html']).toContain('<meta name="robots" content="noindex">');
+    expect(s.pages['spectacles/moustiques.html']).not.toContain('noindex');
+    expect(s.pages['spectacles/moustiques.html']).toContain('data-yt="abcdefghijk"');
+    expect(s.pages['spectacles/moustiques.html']).toContain('href="../pro/moustiques.html?objet=captation#demande"');
+    expect(s.pages['spectacles/moustiques.html']).toContain('Déjà joué 1 fois');
+    expect(s.pages['agenda.html']).toContain('Théâtre de Pau, Pau');
+    expect(s.pages['agenda.html']).toContain('"@type":"TheaterEvent"');
+    expect(s.pages['sitemap.xml']).toContain('https://mauteurs.fr/spectacles/moustiques');
+    expect(s.pages['sitemap.xml']).not.toContain('/pro');
+    expect(s.images).toContain('moustiques-3.jpg');
+    expect(s.pages['index.html']).toContain('moustiques-3.jpg" style="object-position: 50% 55%"');
+    const cadre = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], photos: 'a.jpg | Jean | bas\nb.jpg | Jean | 60%' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT });
+    expect(cadre.pages['spectacles/moustiques.html']).toContain('a.jpg" style="object-position: 50% 90%"');
+    expect(cadre.pages['spectacles/moustiques.html']).toContain('b.jpg" style="object-position: 50% 60%"');
+    expect(s.manques).toEqual(expect.arrayContaining(['teaser de Je rêvais d\'un autre monde', 'adresse du siège']));
+    expect(s.pages['index.html']).toContain('Version de test');
+    expect(s.pages['contact.html']).toContain('À compléter : adresse du siège');
+    // La captation reste privée.
+    const avecCaptation = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], captation: 'https://vimeo.com/secret' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: { ...SITE_DEFAUT, brouillon: false } });
+    expect(Object.values(avecCaptation.pages).join('')).not.toContain('vimeo.com/secret');
+    expect(Object.values(avecCaptation.pages).join('')).not.toMatch(/À compléter|Version de test/);
+  });
+
+  it('met en page les textes du copywriter : chemins par public, pour qui, arguments pro, FAQ', () => {
+    const s = genererPages({ charte: CHARTE_DEFAUT, compagnie: { ...COMPAGNIE_VIDE, nom: 'Compagnie Mauteurs', signataire: 'Benjamin Oppert' }, pieces, evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: { accroche: 'Un théâtre citoyen, qui fait entendre ce qu\'on tait' } as never });
+    // Un ancien texte par défaut resté tel quel prend le nouveau.
+    expect(s.pages['index.html']).toContain('Deux pièces pour parler du harcèlement et de l&#39;autisme');
+    expect(s.pages['index.html']).toContain('Ce que nous proposons, selon votre structure');
+    expect(s.pages['index.html']).toContain('href="etablissements-scolaires.html"');
+    expect(s.pages['spectacles/moustiques.html']).toContain('<h2>Pour qui</h2>');
+    expect(s.pages['spectacles/moustiques.html']).toContain('pro/moustiques.html?objet=captation#demande');
+    expect(s.pages['pro/moustiques.html']).toContain('Pourquoi la programmer');
+    expect(s.pages['pro.html']).toContain('Comment ça se passe');
+    expect(s.pages['pro.html']).toContain('Benjamin Oppert répond sous 48 heures');
+    expect(s.pages['contact.html']).toContain("q.get('objet') === 'captation'");
+  });
+
+  it('remplace les anciens textes des fiches, jamais un texte retouché', () => {
+    const ancien = "Dans une société au bord du précipice, deux autistes sont propulsés à la tête du gouvernement. Une farce sociale et surréaliste pour changer le regard sur l'autisme et la différence.";
+    const c = complementsSite([{ ...pieces[1], accroche: ancien, resume: 'Mon résumé' }]);
+    expect(c[0].changements.accroche).toContain('Zenitha et Doubist');
+    expect(c[0].changements.resume).toBeUndefined();
+  });
+
+  it('lit les liens YouTube et fabrique les adresses', () => {
+    expect(idYoutube('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3')).toBe('dQw4w9WgXcQ');
+    expect(idYoutube('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(idYoutube('https://vimeo.com/1')).toBeNull();
+    expect(slugPiece('#Moustiques')).toBe('moustiques');
+  });
+
+  it('complète les fiches existantes sans écraser ce qui est saisi', () => {
+    const c = complementsSite([{ ...pieces[0], accroche: 'Mienne', citations: undefined, photos: '' }]);
+    expect(c[0].changements.accroche).toBeUndefined();
+    expect(c[0].changements.citations).toContain('RFI');
+    expect(c[0].changements.photos).toContain('moustiques-3.jpg');
+  });
+
+  it('transforme une demande en structure, contact et échange avec relance', async () => {
+    const base = new BaseCompagnie(`t-${Math.random()}`);
+    const instId = await base.institutions.add(nouvelleInstitution({ nom: 'Théâtre du Nord', ville: 'Lille' }));
+    const d: Demande = { date: '2026-12-09T10:00:00Z', statut: 'Nouvelle', structure: 'theatre du nord', nom: 'Anne Martin', fonction: 'Programmatrice', email: 'Anne@tdn.fr', telephone: '', ville: 'Lille', pieces: '#Moustiques', objet: 'Recevoir la captation intégrale', periode: 'mars', message: 'Bonjour', page: '/pro/moustiques' };
+    d.id = await base.demandes.add(d);
+    const r = await traiterDemande(d, base);
+    expect(r.institutionId).toBe(instId);
+    const contact = await base.contacts.get(r.contactId);
+    expect(contact).toMatchObject({ prenom: 'Anne', nom: 'Martin', email: 'anne@tdn.fr', origineEmail: 'Communiquée par la personne' });
+    const ech = await base.echanges.get(r.echangeId);
+    expect(ech).toMatchObject({ sens: 'reçu', prochaineAction: 'Envoyer le lien de la captation intégrale' });
+    expect(ech!.relanceLe).not.toBe('');
+    expect((await base.demandes.get(d.id))!.statut).toBe('Traitée');
+    // Une deuxième demande du même contact ne crée pas de doublon.
+    const d2: Demande = { ...d, id: undefined, structure: 'Autre nom' };
+    d2.id = await base.demandes.add(d2);
+    const r2 = await traiterDemande(d2, base);
+    expect(r2.contactId).toBe(r.contactId);
+    expect(await base.contacts.count()).toBe(1);
+  });
+});

@@ -28,7 +28,11 @@ import FactureFiche from './pages/FactureFiche';
 import Pilotage from './pages/Pilotage';
 import Charte from './pages/Charte';
 import Site from './pages/Site';
+import Demandes from './pages/Demandes';
 import ImportOpenData from './pages/ImportOpenData';
+import Listes from './pages/Listes';
+import Cibles from './pages/Cibles';
+import Export from './pages/Export';
 import { useEffect } from 'react';
 import { appliquerCharte } from './lib/charte';
 import { useCharte } from './lib/useCharte';
@@ -39,10 +43,12 @@ export const LIENS = [
   { to: '/', ico: '◎', label: 'Accueil', mobile: true },
   { to: '/agenda', ico: '▦', label: 'Agenda', mobile: true },
   { to: '/institutions', ico: '⌂', label: 'Institutions', mobile: true },
-  { to: '/carte', ico: '⌖', label: 'Carte' },
   { to: '/contacts', ico: '☺', label: 'Contacts' },
   { to: '/echanges', ico: '⇄', label: 'Échanges' },
   { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },
+  { to: '/cibles', ico: '◉', label: 'Cibles' },
+  { to: '/listes', ico: '☰', label: 'Listes de diffusion' },
+  { to: '/export', ico: '⬇', label: 'Exporter' },
   { to: '/envoi', ico: '✈', label: 'Envoi groupé' },
   { to: '/projets', ico: '◇', label: 'Projets' },
   { to: '/catalogue', ico: '❡', label: 'Catalogue' },
@@ -51,6 +57,7 @@ export const LIENS = [
   { to: '/pilotage', ico: '◔', label: 'Pilotage' },
   { to: '/charte', ico: '✎', label: 'Charte graphique' },
   { to: '/site', ico: '⌘', label: 'Site internet' },
+  { to: '/demandes', ico: '✆', label: 'Demandes du site' },
   { to: '/rgpd', ico: '⛨', label: 'RGPD' },
   { to: '/reglages', ico: '⚙', label: 'Réglages' },
 ];
@@ -101,7 +108,11 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/pilotage" element={<Pilotage />} />
           <Route path="/charte" element={<Charte />} />
           <Route path="/site" element={<Site />} />
+          <Route path="/demandes" element={<Demandes />} />
           <Route path="/import" element={<ImportOpenData />} />
+          <Route path="/listes" element={<Listes />} />
+          <Route path="/cibles" element={<Cibles />} />
+          <Route path="/export" element={<Export />} />
           <Route path="/factures" element={<Factures />} />
           <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />

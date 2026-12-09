@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { creerServeur, ouvrirBase } from './app.mjs';
+import { creerServeur, messageErreurClaude, ouvrirBase } from './app.mjs';
 
 let base, serveur;
 beforeAll(async () => {
@@ -61,5 +61,63 @@ describe('synchronisation', () => {
   it('sert l\'appli pour toute autre adresse', async () => {
     const rep = await fetch(`${base}/une/page`);
     expect(await rep.text()).toContain('appli');
+  });
+});
+
+describe('assistants (API Claude simulée)', () => {
+  const faux = (sortie) => async () => ({ messages: { create: async (req) => { faux.derniere = req; return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(sortie) }], usage: {} }; } } });
+
+  it('transforme une phrase en critères avec un schéma limité au vocabulaire', async () => {
+    const { assistantListes } = await import('./app.mjs');
+    const r = await assistantListes({ demande: 'scènes conventionnées d\'Occitanie jeune public', types: ['Scène conventionnée'], statuts: ['À contacter'], regions: ['Occitanie'] },
+      faux({ nomListe: 'Occitanie JP', types: ['Scène conventionnée'], regions: ['Occitanie'], departements: [], statuts: [], motsCles: ['jeune public'], motsExclus: [], avecEmail: false, max: 0, explication: '' }));
+    expect(r.criteres.motsCles).toEqual(['jeune public']);
+    expect(faux.derniere.model).toBe('claude-sonnet-5-5');
+    expect(faux.derniere.output_config.format.schema.properties.types.items.enum).toEqual(['Scène conventionnée']);
+    expect(JSON.stringify(faux.derniere.messages)).not.toContain('@');
+    await expect(assistantListes({ demande: ' ' }, faux({}))).rejects.toThrow('Écrivez');
+  });
+
+  it('refuse sans session et signale une clé absente', async () => {
+    expect((await appel('/api/assistant', { demande: 'x' })).status).toBe(401);
+    const c = await appel('/api/connexion', { identifiant: 'lucpol', motDePasse: 'coulisses-42' });
+    const cle = process.env.ANTHROPIC_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+    const r = await appel('/api/assistant', { demande: 'les festivals' }, c.cookie);
+    expect(r.status).toBe(503);
+    expect(r.corps.erreur).toContain('ANTHROPIC_API_KEY');
+    expect((await appel('/api/conseil', { institution: { nom: 'Le Quai' } }, c.cookie)).status).toBe(503);
+    if (cle) process.env.ANTHROPIC_API_KEY = cle;
+  });
+
+  it('conseille une approche à partir de la fiche', async () => {
+    const { conseilApproche } = await import('./app.mjs');
+    const r = await conseilApproche({ institution: { nom: 'Collège Jean Moulin', type: 'Établissement scolaire' }, pieces: [{ titre: '#Moustiques' }] },
+      faux({ piece: '#Moustiques', pourquoi: '', angle: '', cible: '', moment: '', financements: [], prochaineEtape: '', objetMail: 'o', mail: 'm', aVerifier: [] }));
+    expect(r.conseil.piece).toBe('#Moustiques');
+    expect(faux.derniere.messages[0].content).toContain('Collège Jean Moulin');
+    await expect(conseilApproche({}, faux({}))).rejects.toThrow('manquante');
+  });
+});
+
+describe('tri par intérêt', () => {
+  it('note une liste (30 au plus par appel) avec une note par pièce', async () => {
+    const { triInteret, SCHEMA_TRI } = await import('./app.mjs');
+    let req;
+    const faux = async () => ({ messages: { create: async (r) => { req = r; return { stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify({ resultats: [{ id: 1, scores: [{ piece: '#Moustiques', score: 80 }], raison: 'x' }] }) }] }; } } });
+    const r = await triInteret({ institutions: Array.from({ length: 40 }, (_, k) => ({ id: k, nom: `S${k}` })), pieces: [{ titre: '#Moustiques' }] }, faux);
+    expect(r.resultats[0].scores[0].score).toBe(80);
+    expect(req.messages[0].content).toContain('(30)');
+    expect(SCHEMA_TRI.properties.resultats.items.required).toContain('scores');
+    await expect(triInteret({ institutions: [] }, faux)).rejects.toThrow('vide');
+  });
+});
+
+describe('messageErreurClaude', () => {
+  it('donne un message clair selon le statut', () => {
+    expect(messageErreurClaude({ status: 401 })).toMatch(/Clé API refusée/);
+    expect(messageErreurClaude({ status: 429 })).toMatch(/Trop de demandes/);
+    expect(messageErreurClaude({ status: 529 })).toMatch(/surchargé/);
+    expect(messageErreurClaude(new Error('x'))).toMatch(/n'a pas pu répondre/);
   });
 });

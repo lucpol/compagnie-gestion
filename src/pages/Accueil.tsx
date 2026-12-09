@@ -35,6 +35,8 @@ export default function Accueil() {
 
   const facturesEnRetard = useLiveQuery(() => db.factures.toArray(), [], []).filter((f) => factureEnRetard(f, aujourdhui()));
 
+  const nouvellesDemandes = useLiveQuery(() => db.demandes.where('statut').equals('Nouvelle').count(), [], 0);
+
   const marquerFaite = (e: Echange) => db.echanges.update(e.id!, { relanceFaite: true });
 
   return (
@@ -51,6 +53,12 @@ export default function Accueil() {
         <div className="avertissement">
           Commencez par renseigner la compagnie dans les <Link to="/reglages">Réglages</Link> : son nom et la signature
           apparaîtront dans les courriers.
+        </div>
+      )}
+
+      {nouvellesDemandes > 0 && (
+        <div className="avertissement">
+          {nouvellesDemandes} nouvelle{nouvellesDemandes > 1 ? 's' : ''} demande{nouvellesDemandes > 1 ? 's' : ''} reçue{nouvellesDemandes > 1 ? 's' : ''} par le site : <Link to="/demandes">les traiter</Link>.
         </div>
       )}
 

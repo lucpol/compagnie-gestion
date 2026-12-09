@@ -18,6 +18,7 @@ export const TYPES_INSTITUTION = [
   'Scène conventionnée',
   'CDN',
   'Théâtre privé',
+  'Salle / lieu de spectacle',
   'Festival',
   'Lieu intermédiaire / tiers-lieu',
   'Centre culturel / MJC',
@@ -32,11 +33,20 @@ export const TYPES_INSTITUTION = [
   'Autre',
 ] as const;
 
+/** Types qui achètent ou accueillent des spectacles : le filtre « Programmateurs seulement ». */
+export const TYPES_PROGRAMMATEURS: readonly string[] = [
+  'Théâtre municipal', 'Scène nationale', 'Scène conventionnée', 'CDN', 'Théâtre privé', 'Salle / lieu de spectacle', 'Festival',
+  'Lieu intermédiaire / tiers-lieu', 'Centre culturel / MJC', 'Médiathèque', 'Établissement scolaire', 'Collectivité (mairie, département, région)',
+];
+
 export const CANAUX = ['E-mail', 'Téléphone', 'Rendez-vous', 'Courrier postal', 'Salon / festival', 'Autre'] as const;
 export type Canal = (typeof CANAUX)[number];
 
 export const CIVILITES = ['', 'Madame', 'Monsieur'] as const;
 export type Civilite = (typeof CIVILITES)[number];
+
+/** Probabilité d'intérêt a priori (0-100), par pièce ; score et piece = la meilleure. */
+export interface Interet { score: number; piece: string; parPiece: { piece: string; score: number }[]; raison: string; date: string }
 
 export interface Institution {
   id?: number;
@@ -67,6 +77,10 @@ export interface Institution {
   geocodeDe?: string;
   /** RGPD : où les coordonnées ont été trouvées. */
   sourceDonnees?: string;
+  /** Onglet Cibles : true = ajoutée à la main, false = éliminée à la main (cachée même si elle est dans une liste), absent = selon son activité. */
+  cible?: boolean;
+  /** Dernière probabilité d'intérêt estimée (tri d'une liste ou conseil d'approche). */
+  interet?: Interet;
   /** SIRET (ou SIREN) de la structure, pour éviter les doublons. */
   siret?: string;
   /** Code d'activité (NAF / APE), ex. 90.04Z. */
@@ -204,6 +218,33 @@ export interface Piece {
   surLeSite?: boolean;
   /** Univers visuel (charte) : couleur dominante et accent. Vide : celui prévu par la charte pour ce titre. */
   univers?: { dominante: string; accent: string };
+  // ----- Site internet (facultatif) -----
+  /** Accroche d'une ou deux phrases, en tête de la page de la pièce. */
+  accroche?: string;
+  /** Thème pour le référencement (« le harcèlement scolaire »…). */
+  theme?: string;
+  /** Âge minimum conseillé. */
+  ageMin?: number | '';
+  /** Citations de presse, une par ligne : « texte » (Média). */
+  citations?: string;
+  /** Lien YouTube du teaser. */
+  teaser?: string;
+  /** Extraits vidéo, un par ligne : lien | titre. */
+  extraits?: string;
+  /** Lien privé de la captation intégrale (Vimeo) : jamais publié sur le site. */
+  captation?: string;
+  /** Photos, une par ligne : fichier ou lien | crédit. Un nom de fichier seul désigne une image fournie avec l'outil (site-images/). */
+  photos?: string;
+  /** Prix de cession indicatif affiché dans l'espace pro (« à partir de 1 800 € HT »), vide = sur demande. */
+  prixIndicatif?: string;
+  /** Actions culturelles proposées autour de la pièce. */
+  ateliers?: string;
+  /** Partenaires et soutiens, séparés par des virgules. */
+  soutiens?: string;
+  /** À qui s'adresse la pièce (section « Pour qui » de la page). */
+  pourQui?: string;
+  /** Arguments pour les programmateurs, un par ligne : titre | texte (page pro de la pièce). */
+  argumentsPro?: string;
 }
 
 export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;
@@ -256,6 +297,34 @@ export interface Evenement {
   projetId?: number;
   pieceId?: number;
   notes: string;
+  /** Lien de réservation chez le lieu (affiché sur le site). */
+  billetterie?: string;
+  /** Public de la séance (scolaire, tout public…), affiché sur le site. */
+  publicSeance?: string;
+}
+
+/** Demande envoyée par le formulaire du site (créée par le serveur, traitée dans l'outil). */
+export const STATUTS_DEMANDE = ['Nouvelle', 'Traitée', 'Écartée'] as const;
+export interface Demande {
+  id?: number;
+  /** Date et heure ISO de réception. */
+  date: string;
+  statut: (typeof STATUTS_DEMANDE)[number];
+  structure: string;
+  nom: string;
+  fonction: string;
+  email: string;
+  telephone: string;
+  ville: string;
+  pieces: string;
+  objet: string;
+  periode: string;
+  message: string;
+  /** Page du site d'où vient la demande. */
+  page: string;
+  institutionId?: number;
+  contactId?: number;
+  echangeId?: number;
 }
 
 export const TYPES_APPEL = ['Subvention', 'Appel à projets', 'Résidence', 'Aide à l\'écriture', 'Prix / bourse', 'Mécénat', 'Autre'] as const;
@@ -284,6 +353,23 @@ export interface Liste {
   contactIds: number[];
   /** Institutions dont on utilise l'e-mail général. */
   institutionIds: number[];
+}
+
+/** Conseil d'approche proposé par Claude pour une institution, gardé en historique. */
+export interface Analyse {
+  id?: number;
+  institutionId: number;
+  /** Date et heure ISO. */
+  date: string;
+  /** Précision donnée par l'utilisateur, s'il y en avait une. */
+  consigne: string;
+  par: string;
+  /** Probabilité d'intérêt estimée, de 0 à 100 : la meilleure, et le détail par pièce (absents des premières analyses). */
+  score?: number;
+  scores?: { piece: string; score: number }[];
+  raisonScore?: string;
+  piece: string; pourquoi: string; angle: string; cible: string; moment: string; financements: string[];
+  prochaineEtape: string; objetMail: string; mail: string; aVerifier: string[];
 }
 
 // ---------- Phase 3 : administration et argent ----------
@@ -409,6 +495,8 @@ export class BaseCompagnie extends Dexie {
   listes!: Table<Liste, number>;
   oppositions!: Table<Opposition, number>;
   factures!: Table<Facture, number>;
+  analyses!: Table<Analyse, number>;
+  demandes!: Table<Demande, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -432,13 +520,15 @@ export class BaseCompagnie extends Dexie {
     });
     this.version(4).stores({ oppositions: '++id, valeur' });
     this.version(5).stores({ factures: '++id, type, numero, date, statut, institutionId, projetId' });
+    this.version(6).stores({ analyses: '++id, institutionId, date' });
+    this.version(7).stores({ demandes: '++id, date, statut' });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures',
+  'listes', 'oppositions', 'factures', 'analyses', 'demandes',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 

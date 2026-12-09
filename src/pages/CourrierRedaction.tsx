@@ -19,6 +19,7 @@ export default function CourrierRedaction() {
   const contacts = useContacts();
   const oppositions = useOppositions();
   const modeles = useLiveQuery(() => db.modeles.toArray(), [], [] as Modele[]);
+  const charte = useCharte();
   const n = (k: string) => (params.get(k) ? Number(params.get(k)) : undefined);
 
   const [f, setF] = useState<Courrier | null | undefined>(undefined);
@@ -92,7 +93,6 @@ export default function CourrierRedaction() {
     contact ? [contact.civilite, nomContact(contact)].filter(Boolean).join(' ') : '',
     contact?.fonction, institution?.nom, institution?.adresse,
   ].filter(Boolean).join('\n');
-  const charte = useCharte();
   const legal = [compagnie.siret && `SIRET ${compagnie.siret}`, compagnie.licence && `Licence ${compagnie.licence}`].filter(Boolean).join(' · ');
   const expediteur = [compagnie.signataire, compagnie.adresse, [compagnie.telephone, compagnie.email].filter(Boolean).join(' – ')].filter(Boolean).join('\n');
 
