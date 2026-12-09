@@ -18,6 +18,7 @@ export const TYPES_INSTITUTION = [
   'Scène conventionnée',
   'CDN',
   'Théâtre privé',
+  'Salle / lieu de spectacle',
   'Festival',
   'Lieu intermédiaire / tiers-lieu',
   'Centre culturel / MJC',
@@ -31,6 +32,12 @@ export const TYPES_INSTITUTION = [
   'Presse / média',
   'Autre',
 ] as const;
+
+/** Types qui achètent ou accueillent des spectacles : le filtre « Programmateurs seulement ». */
+export const TYPES_PROGRAMMATEURS: readonly string[] = [
+  'Théâtre municipal', 'Scène nationale', 'Scène conventionnée', 'CDN', 'Théâtre privé', 'Salle / lieu de spectacle', 'Festival',
+  'Lieu intermédiaire / tiers-lieu', 'Centre culturel / MJC', 'Médiathèque', 'Établissement scolaire', 'Collectivité (mairie, département, région)',
+];
 
 export const CANAUX = ['E-mail', 'Téléphone', 'Rendez-vous', 'Courrier postal', 'Salon / festival', 'Autre'] as const;
 export type Canal = (typeof CANAUX)[number];

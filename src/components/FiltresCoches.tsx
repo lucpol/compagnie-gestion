@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { STATUTS, TYPES_INSTITUTION, type Institution } from '../db';
+import { STATUTS, TYPES_INSTITUTION, TYPES_PROGRAMMATEURS, type Institution } from '../db';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 import { REGIONS } from '../data/regions';
 import { majFiltres, useFiltres, zoneDe, type FiltresInstitutions } from '../lib/filtres';
@@ -7,7 +7,8 @@ import { majFiltres, useFiltres, zoneDe, type FiltresInstitutions } from '../lib
 type Option = { valeur: string; libelle: string };
 
 /** Menu déroulant à cases à cocher (plusieurs choix), avec le nombre de fiches par valeur. */
-function FiltreCoches({ tout, unite, options, exclus, comptes, onChange, extra, droite }: {
+function FiltreCoches({ tout, unite, options, exclus, comptes, onChange, extra, droite, enTete }: {
+  enTete?: ReactNode;
   droite?: boolean; tout: string; unite: string; options: Option[]; exclus: string[]; comptes: Map<string, number>;
   onChange: (exclus: string[]) => void; extra?: ReactNode;
 }) {
@@ -35,6 +36,7 @@ function FiltreCoches({ tout, unite, options, exclus, comptes, onChange, extra, 
           <button type="button" className="petit" onClick={() => onChange([])}>Tout cocher</button>
           <button type="button" className="petit" onClick={() => onChange(options.map((o) => o.valeur))}>Tout décocher</button>
         </div>
+        {enTete}
         {extra}
         {options.map((o) => (
           <label key={o.valeur} className="coche">
@@ -72,12 +74,20 @@ export default function FiltresCoches({ institutions }: { institutions: Institut
     { valeur: 'ETR', libelle: 'Étranger' },
     { valeur: '', libelle: 'Sans département' },
   ];
+  const programmateurs = types.map((o) => o.valeur).filter((t) => !TYPES_PROGRAMMATEURS.includes(t));
+  const seulsProgrammateurs = f.typesExclus.length === programmateurs.length && programmateurs.every((t) => f.typesExclus.includes(t));
   const seulement = (codes: string[]) => majFiltres({ depsExclus: deps.map((o) => o.valeur).filter((c) => !codes.includes(c)) });
 
   return (
     <>
       <FiltreCoches tout="Tous les statuts" unite="Statuts" options={STATUTS.map((s) => ({ valeur: s, libelle: s }))} exclus={f.statutsExclus} comptes={cStatuts} onChange={maj('statutsExclus')} />
-      <FiltreCoches tout="Tous les types" unite="Types" options={types} exclus={f.typesExclus} comptes={cTypes} onChange={maj('typesExclus')} />
+      <FiltreCoches tout="Tous les types" unite="Types" options={types} exclus={f.typesExclus} comptes={cTypes} onChange={maj('typesExclus')}
+        enTete={<button type="button" className="petit principal" style={{ marginBottom: '.6rem' }} onClick={() => majFiltres({ typesExclus: programmateurs })}>Programmateurs seulement</button>} />
+      <button type="button" className={`petit bascule-programmateurs${seulsProgrammateurs ? ' actif' : ''}`} aria-pressed={seulsProgrammateurs}
+        title="Théâtres, scènes, salles, festivals, centres culturels, médiathèques, établissements scolaires, collectivités. Sans les compagnies ni « Autre »."
+        onClick={() => majFiltres({ typesExclus: seulsProgrammateurs ? [] : programmateurs })}>
+        {seulsProgrammateurs ? '✓ ' : ''}Programmateurs seulement
+      </button>
       <FiltreCoches tout="Tous les départements" unite="Départements" options={deps} exclus={f.depsExclus} comptes={cDeps} onChange={maj('depsExclus')} droite
         extra={(
           <label className="champ"><span>Ne garder qu'une région</span>

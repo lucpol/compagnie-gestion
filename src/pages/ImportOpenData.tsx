@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { db } from '../db';
+import { db, maintenant } from '../db';
 import { Vide, useInstitutions } from '../components/ui';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 import { REGIONS } from '../data/regions';
-import { SOURCES, bilanImportees, chercher, effacerInstitutions, estImportee, fusionner, indexDoublons, versInstitution, type Candidat, type SourceOD } from '../lib/opendata';
+import { SOURCES, bilanImportees, chercher, effacerInstitutions, estImportee, typeReclasse, fusionner, indexDoublons, versInstitution, type Candidat, type SourceOD } from '../lib/opendata';
 
 const TOUS_DEPS = NOMS_DEPARTEMENTS.map(([c]) => c);
 const PAR_PAGE = 300;
@@ -22,6 +22,37 @@ export default function ImportOpenData() {
   const [visibles, setVisibles] = useState(PAR_PAGE);
   const arret = useRef(false);
   const [effacement, setEffacement] = useState('');
+  const [reclassement, setReclassement] = useState<{ changements: { id: number; type: string }[]; bilan: [string, number][] } | null>(null);
+  const [etatReclasse, setEtatReclasse] = useState('');
+
+  const analyser = () => {
+    const changements: { id: number; type: string }[] = [];
+    const bilan = new Map<string, number>();
+    for (const i of institutions) {
+      const t = typeReclasse(i);
+      if (!t) continue;
+      changements.push({ id: i.id!, type: t });
+      const k = `${i.type} → ${t}`;
+      bilan.set(k, (bilan.get(k) ?? 0) + 1);
+    }
+    setReclassement({ changements, bilan: [...bilan].sort((a, b) => b[1] - a[1]) });
+    setEtatReclasse('');
+  };
+
+  const reclasser = async () => {
+    if (!reclassement) return;
+    const { changements } = reclassement;
+    const t = maintenant();
+    for (let k = 0; k < changements.length; k += 1000) {
+      const lot = changements.slice(k, k + 1000);
+      await db.transaction('rw', db.institutions, async () => {
+        for (const c of lot) await db.institutions.update(c.id, { type: c.type, modifieLe: t });
+      });
+      setEtatReclasse(`Reclassement : ${Math.min(k + 1000, changements.length)} / ${changements.length}`);
+    }
+    setEtatReclasse(`${changements.length} fiches reclassées.`);
+    setReclassement(null);
+  };
 
   const effacer = async () => {
     const { intactes, travaillees } = await bilanImportees();
@@ -115,6 +146,19 @@ export default function ImportOpenData() {
           {progres && <button onClick={() => { arret.current = true; }}>Arrêter</button>}
           {progres && <span className="discret" style={{ alignSelf: 'center' }}>{progres}</span>}
         </div>
+      </div>
+
+      <div className="carte">
+        <h2 style={{ marginTop: 0 }}>Reclasser les fiches importées</h2>
+        <p className="discret">Repère les vrais programmateurs cachés dans les fiches « Autre » ou « Compagnie / partenaire » : lieux recensés par Basilic, licences PLATESV de catégorie 1 (exploitants de lieux), code NAF 90.04Z (gestion de salles), mots du nom (salle, festival, scène…). À l'inverse, une structure de l'annuaire des entreprises nommée « Théâtre de… » mais en NAF 90.01Z (troupe) repasse en compagnie. Seules les fiches importées sont concernées, et vous voyez le détail avant d'appliquer.</p>
+        <div className="actions">
+          <button onClick={analyser} disabled={etatReclasse.startsWith('Reclassement')}>Analyser</button>
+          {reclassement && reclassement.changements.length > 0 && <button className="principal" onClick={reclasser}>Appliquer ({reclassement.changements.length} fiches)</button>}
+          {etatReclasse && <span className="discret" style={{ alignSelf: 'center' }}>{etatReclasse}</span>}
+        </div>
+        {reclassement && (reclassement.changements.length === 0 ? <p className="discret">Rien à reclasser.</p> : (
+          <ul className="liste">{reclassement.bilan.map(([k, n]) => <li key={k}><span>{k}</span><strong className="montant">{n}</strong></li>)}</ul>
+        ))}
       </div>
 
       <div className="carte">

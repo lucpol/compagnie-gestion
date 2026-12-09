@@ -70,6 +70,42 @@ export function typeDepuis(texte: string): string {
   return 'Autre';
 }
 
+const SALLE = /\bsalle\b|auditorium|op[ée]ra|cabaret|caf[ée][- ]th[ée][aâ]tre|z[ée]nith|music[- ]hall|ch[aâ]piteau|ar[eè]na|kursaal|casino/i;
+const nafSans = (naf?: string) => (naf ?? '').replace(/[.\s]/g, '').toUpperCase();
+/** Basilic et PLATESV catégorie 1 recensent des lieux : sans autre indice, c'est une salle, pas « Autre ». */
+const typeLieu_ = (ty: string) => (ty === 'Autre' ? 'Salle / lieu de spectacle' : ty);
+/**
+ * Annuaire des entreprises (codes NAF 90.0x) : 90.04Z = gestion de salles de spectacles ; sinon une structure
+ * « Théâtre de… » en 90.01Z est presque toujours une troupe, pas un théâtre qui programme.
+ */
+export function typeEntreprise(nom: string, naf?: string): string {
+  if (/festival/i.test(nom)) return 'Festival';
+  if (nafSans(naf) === '9004Z') {
+    const d = typeDepuis(nom);
+    return ['Autre', 'Compagnie / partenaire', 'Théâtre municipal'].includes(d) ? 'Salle / lieu de spectacle' : d;
+  }
+  return 'Compagnie / partenaire';
+}
+
+/**
+ * Nouveau type proposé pour une fiche importée (null : rien à changer). Ne touche que les fiches
+ * « Autre » ou « Compagnie / partenaire », et celles de l'annuaire des entreprises classées « Théâtre municipal » d'après leur nom.
+ */
+export function typeReclasse(i: Pick<Institution, 'idSource' | 'type' | 'nom' | 'notes' | 'naf'>): string | null {
+  const source = (i.idSource ?? '').split(':')[0];
+  if (!source) return null;
+  let nouveau = i.type;
+  if (source === 'siren') {
+    if (['Autre', 'Compagnie / partenaire', 'Théâtre municipal'].includes(i.type)) nouveau = typeEntreprise(i.nom, i.naf);
+  } else if (i.type === 'Autre' || i.type === 'Compagnie / partenaire') {
+    const devine = typeDepuis(`${i.nom} ${i.notes}`);
+    if (devine !== 'Autre' && devine !== 'Compagnie / partenaire') nouveau = devine;
+    else if (SALLE.test(`${i.nom} ${i.notes}`)) nouveau = 'Salle / lieu de spectacle';
+    else if (source === 'basilic' || (source === 'platesv' && devine === 'Autre')) nouveau = 'Salle / lieu de spectacle';
+  }
+  return nouveau !== i.type ? nouveau : null;
+}
+
 export function depuisBasilic(l: Ligne): Candidat | null {
   const domaine = col(l, 'Domaine');
   const typeLieu = col(l, 'Type équipement ou lieu');
@@ -79,7 +115,7 @@ export function depuisBasilic(l: Ligne): Candidat | null {
   const jauge = col(l, 'Jauge_du_theatre');
   return {
     cle: `basilic:${col(l, 'Identifiant_deps_a_partir_de_2022') || col(l, '__id')}`, source: 'Basilic',
-    nom: col(l, 'Nom'), type: typeDepuis(`${label} ${typeLieu} ${col(l, 'Nom')}`),
+    nom: col(l, 'Nom'), type: typeLieu_(typeDepuis(`${label} ${typeLieu} ${col(l, 'Nom')}`)),
     ville: col(l, 'libelle_geographique'), codePostal: col(l, 'Code Postal'), codeDepartement: col(l, 'N_Département'),
     adresse: [col(l, 'Adresse'), col(l, 'Complement Adresse'), [col(l, 'Code Postal'), col(l, 'libelle_geographique')].filter(Boolean).join(' ')].filter(Boolean).join('\n'),
     email: '', siteWeb: '', siret: '', naf: '',
@@ -95,7 +131,7 @@ export function depuisPlatesv(l: Ligne): Candidat | null {
   const nom = lieu || col(l, 'raison_sociale');
   return {
     cle: `platesv:${col(l, 'numero_recepisse')}`, source: 'PLATESV',
-    nom, type: typeDepuis(`${lieu} ${col(l, 'raison_sociale')}`),
+    nom, type: typeLieu_(typeDepuis(`${lieu} ${col(l, 'raison_sociale')}`)),
     ville: '', codePostal: cp, codeDepartement: depDepuisCp(cp), adresse: cp,
     email: '', siteWeb: '', siret: col(l, 'siren_siret'), naf: col(l, 'code_naf_ape'),
     ...coords(col(l, 'geoloc_cp_siret')),
@@ -130,7 +166,7 @@ export function depuisEntreprise(r: Ligne): Candidat | null {
   const cp = t(siege.code_postal);
   return {
     cle: `siren:${t(r.siren)}`, source: 'Entreprises',
-    nom: t(r.nom_complet || r.nom_raison_sociale), type: typeDepuis(t(r.nom_complet)) === 'Autre' ? 'Compagnie / partenaire' : typeDepuis(t(r.nom_complet)),
+    nom: t(r.nom_complet || r.nom_raison_sociale), type: typeEntreprise(t(r.nom_complet), t(r.activite_principale || siege.activite_principale)),
     ville: t(siege.libelle_commune), codePostal: cp, codeDepartement: t(siege.departement) || depDepuisCp(cp),
     adresse: t(siege.geo_adresse || siege.adresse), email: '', siteWeb: '', siret: t(siege.siret || r.siren), naf: t(r.activite_principale || siege.activite_principale),
     lat: nombre(siege.latitude), lon: nombre(siege.longitude),
