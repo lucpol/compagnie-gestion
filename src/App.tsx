@@ -29,6 +29,7 @@ import Pilotage from './pages/Pilotage';
 import Charte from './pages/Charte';
 import Site from './pages/Site';
 import ImportOpenData from './pages/ImportOpenData';
+import Listes from './pages/Listes';
 import { useEffect } from 'react';
 import { appliquerCharte } from './lib/charte';
 import { useCharte } from './lib/useCharte';
@@ -43,6 +44,7 @@ export const LIENS = [
   { to: '/contacts', ico: '☺', label: 'Contacts' },
   { to: '/echanges', ico: '⇄', label: 'Échanges' },
   { to: '/courriers', ico: '✉', label: 'Courriers', mobile: true },
+  { to: '/listes', ico: '☰', label: 'Listes de diffusion' },
   { to: '/envoi', ico: '✈', label: 'Envoi groupé' },
   { to: '/projets', ico: '◇', label: 'Projets' },
   { to: '/catalogue', ico: '❡', label: 'Catalogue' },
@@ -102,6 +104,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/charte" element={<Charte />} />
           <Route path="/site" element={<Site />} />
           <Route path="/import" element={<ImportOpenData />} />
+          <Route path="/listes" element={<Listes />} />
           <Route path="/factures" element={<Factures />} />
           <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />

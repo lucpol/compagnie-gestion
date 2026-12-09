@@ -1,0 +1,9 @@
+{
+  "name": "compagnie-gestion-serveur",
+  "private": true,
+  "type": "module",
+  "description": "Dépendances du serveur (seulement le SDK Claude pour l'assistant de listes).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
+}

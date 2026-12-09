@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, STATUTS, TYPES_INSTITUTION, formatDate, maintenant, nomContact, nouvelleInstitution, type Institution, type Statut } from '../db';
 import { BadgeStatut, Champ, DateRelance, Vide } from '../components/ui';
+import ConseilApproche from '../components/ConseilApproche';
 import { aLocaliser, cleGeocodage, localiser } from '../lib/carte';
 import { indexDoublons, nomDepartement, rechercherEntreprise, type Candidat } from '../lib/opendata';
 
@@ -154,6 +155,9 @@ export default function InstitutionFiche() {
 
       {!nouvelle && (
         <>
+          <ConseilApproche institution={f} contacts={contacts} echanges={echanges}
+            ajouterNote={(t) => set('notes', f.notes.trim() ? `${f.notes.trimEnd()}\n\n${t}` : t)} />
+
           <div className="carte">
             <div className="entete"><h2 style={{ margin: 0 }}>Contacts</h2>
               <Link className="bouton petit" to={`/contacts/nouveau?institution=${num}`}>+ Contact</Link></div>

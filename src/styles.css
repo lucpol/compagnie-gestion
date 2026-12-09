@@ -349,3 +349,9 @@ fieldset.emetteur legend { font-weight: 600; padding: 0 .4rem; }
 .filtre-types.a-droite .filtre-types-panneau { left: auto; right: 0; }
 .filtres > .bascule-programmateurs { flex: 0 0 auto; white-space: nowrap; }
 .bascule-programmateurs.actif { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+
+/* Conseil d'approche (fiche institution) */
+.conseil { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .5rem 0; }
+.conseil dt { font-weight: 600; color: var(--encre-douce); }
+.conseil dd { margin: 0; }
+@media (max-width: 600px) { .conseil { grid-template-columns: 1fr; } .conseil dd { margin-bottom: .4rem; } }

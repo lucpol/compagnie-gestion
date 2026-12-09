@@ -54,6 +54,115 @@ export function ouvrirBase(chemin) {
   return db;
 }
 
+// ---------- assistant de listes (API Claude) ----------
+// Seule la phrase tapée et le vocabulaire de l'appli (types, statuts, régions) partent chez Anthropic :
+// jamais les fiches. L'appli applique ensuite les critères sur les données de l'appareil.
+const MODELE = process.env.MODELE_ASSISTANT || 'claude-opus-5-5';
+
+const chaines = (x, max = 60) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && v.length < 120).slice(0, max) : []);
+
+export function schemaCriteres({ types, statuts, regions }) {
+  const liste = (valeurs, description) => ({ type: 'array', description, items: valeurs ? { type: 'string', enum: valeurs } : { type: 'string' } });
+  return {
+    type: 'object',
+    additionalProperties: false,
+    required: ['nomListe', 'types', 'regions', 'departements', 'statuts', 'motsCles', 'motsExclus', 'avecEmail', 'max', 'explication'],
+    properties: {
+      nomListe: { type: 'string', description: 'Nom court et parlant pour la liste.' },
+      types: liste(types, 'Types de structures retenus ; vide = tous les types.'),
+      regions: liste(regions, 'Régions retenues ; vide = toute la France.'),
+      departements: liste(null, 'Codes de départements (« 77 », « 2A », « 974 ») ; vide = pas de condition.'),
+      statuts: liste(statuts, 'Statuts de suivi retenus ; vide = tous sauf « Refusé ».'),
+      motsCles: liste(null, 'Mots dont au moins un doit figurer dans le nom, la ville, les étiquettes ou les notes ; vide = pas de condition.'),
+      motsExclus: liste(null, 'Mots qui écartent une fiche.'),
+      avecEmail: { type: 'boolean', description: 'Vrai si la personne ne veut que des fiches avec e-mail.' },
+      max: { type: 'integer', description: 'Nombre maximum de fiches demandé ; 0 = pas de limite.' },
+      explication: { type: 'string', description: 'Une ou deux phrases en français : ce que la liste contiendra et les limites (par exemple un critère que les fiches ne permettent pas de vérifier).' },
+    },
+  };
+}
+
+const CONSIGNES = `Tu aides une compagnie de théâtre (Mauteurs, deux pièces : « Je rêvais d'un autre monde », sur l'autisme, et « #Moustiques », sur le harcèlement) à fabriquer des listes de diffusion à partir de sa base de structures culturelles.
+On te donne une demande en français. Traduis-la en critères de filtrage, en n'utilisant pour les types, régions et statuts que les valeurs autorisées.
+Les fiches n'ont que : nom, type, ville, département, région, statut de suivi, étiquettes, notes, e-mail. Une notion qui n'est pas un type (par exemple « jeune public », « danse », « handicap ») devient des mots-clés, avec quelques variantes sans accents ni majuscules (par exemple « jeune public », « jeunesse », « enfance »). Dans ce cas, dis dans l'explication que seules les fiches qui contiennent ces mots ressortiront.
+« Programmateurs » = les lieux et organisateurs qui achètent des spectacles (théâtres, scènes, salles, festivals, centres culturels, médiathèques, établissements scolaires, collectivités), pas les compagnies.
+N'invente pas de condition que la demande ne contient pas.`;
+
+async function clientParDefaut() {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw Object.assign(new Error('Assistant non configuré : la clé ANTHROPIC_API_KEY manque sur le serveur.'), { code: 'SANS_CLE' });
+  }
+  const { default: Anthropic } = await import('@anthropic-ai/sdk');
+  return new Anthropic();
+}
+
+export async function assistantListes(corps, fabrique = clientParDefaut) {
+  const demande = typeof corps.demande === 'string' ? corps.demande.trim().slice(0, 1000) : '';
+  if (!demande) throw Object.assign(new Error('Écrivez votre demande.'), { code: 'DEMANDE' });
+  const vocab = { types: chaines(corps.types), statuts: chaines(corps.statuts), regions: chaines(corps.regions) };
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 4000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: schemaCriteres(vocab) } },
+    system: CONSIGNES,
+    messages: [{ role: 'user', content: demande }],
+  });
+  const texte = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (reponse.stop_reason === 'refusal' || !texte) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { criteres: JSON.parse(texte), usage: reponse.usage };
+}
+
+const texte = (description) => ({ type: 'string', description });
+export const SCHEMA_CONSEIL = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['piece', 'pourquoi', 'angle', 'cible', 'moment', 'financements', 'prochaineEtape', 'objetMail', 'mail', 'aVerifier'],
+  properties: {
+    piece: texte('Titre exact de la pièce à proposer en premier.'),
+    pourquoi: texte('Pourquoi cette pièce pour cette structure, en deux ou trois phrases.'),
+    angle: texte('L\'angle d\'accroche : ce qui va parler à cette structure (public, territoire, thème, dispositif…).'),
+    cible: texte('Qui contacter (fonction, ou la personne si elle est connue) et par quel moyen.'),
+    moment: texte('Quand la contacter, au regard de son calendrier de programmation et des échanges passés.'),
+    financements: { type: 'array', items: { type: 'string' }, description: 'Dispositifs ou partenaires de financement à évoquer, s\'il y en a de pertinents (sinon liste vide).' },
+    prochaineEtape: texte('La prochaine action concrète, compte tenu de l\'historique (premier envoi, relance, envoi du dossier, invitation…).'),
+    objetMail: texte('Objet du mail proposé.'),
+    mail: texte('Brouillon du mail, prêt à relire, signé par la personne indiquée pour la compagnie. Pas de crochets à remplir sauf si une information manque vraiment.'),
+    aVerifier: { type: 'array', items: { type: 'string' }, description: 'Points incertains que la compagnie doit vérifier avant d\'envoyer (sinon liste vide).' },
+  },
+};
+
+const CONSIGNES_CONSEIL = `Tu conseilles une petite compagnie de théâtre qui démarche des lieux et des partenaires pour vendre ses spectacles.
+On te donne la fiche d'une structure (type, lieu, statut de suivi, notes), l'historique des échanges avec elle, ses contacts connus, le catalogue des pièces et la compagnie.
+Propose une approche sur mesure pour cette structure précise : la pièce la plus pertinente, l'angle, la personne à viser, le moment, les financements possibles (par exemple pass Culture part collective et ADAGE pour les établissements scolaires, dispositifs départementaux et régionaux d'éducation artistique, appels à projets handicap ou prévention du harcèlement), la prochaine étape et un brouillon de mail.
+Règles : en français ; ton direct, chaleureux et professionnel ; mail court (moins de 200 mots) ; ne promets rien qui ne figure pas dans les données (dates, prix, distribution) ; tiens compte de ce qui a déjà été échangé ; si une information manque ou est douteuse, mets-la dans « aVerifier » plutôt que de l'inventer.`;
+
+const limiter = (x, n = 4000) => JSON.stringify(x ?? null).slice(0, n);
+
+export async function conseilApproche(corps, fabrique = clientParDefaut) {
+  const i = corps.institution;
+  if (!i || typeof i.nom !== 'string' || !i.nom.trim()) throw Object.assign(new Error('Fiche institution manquante.'), { code: 'DEMANDE' });
+  const contenu = [
+    `Structure : ${limiter(i, 6000)}`,
+    `Contacts connus : ${limiter(corps.contacts, 3000)}`,
+    `Historique des échanges (du plus récent au plus ancien) : ${limiter(corps.echanges, 8000)}`,
+    `Pièces de la compagnie : ${limiter(corps.pieces, 12000)}`,
+    `Compagnie : ${limiter(corps.compagnie, 2000)}`,
+    corps.consigne ? `Précision de la compagnie : ${String(corps.consigne).slice(0, 1000)}` : '',
+  ].filter(Boolean).join('\n\n');
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 8000,
+    output_config: { format: { type: 'json_schema', schema: SCHEMA_CONSEIL } },
+    system: CONSIGNES_CONSEIL,
+    messages: [{ role: 'user', content: contenu }],
+  });
+  const t = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (reponse.stop_reason === 'refusal' || !t) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { conseil: JSON.parse(t), usage: reponse.usage };
+}
+
 // ---------- utilitaires HTTP ----------
 const json = (res, code, corps, entetes = {}) => {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...entetes });
@@ -82,7 +191,7 @@ const TYPES = {
   '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon',
 };
 
-export function creerServeur({ db, dossierStatique, securise = false }) {
+export function creerServeur({ db, dossierStatique, securise = false, assistant }) {
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
 
   const cookieSession = (jeton, maxAge) =>
@@ -163,6 +272,30 @@ export function creerServeur({ db, dossierStatique, securise = false }) {
         version: versionMax(),
         changements: lignes.map((l) => ({ collection: l.collection, id: l.id, donnees: l.donnees == null ? null : JSON.parse(l.donnees) })),
       });
+    }
+
+    if (chemin === '/api/assistant' && req.method === 'POST') {
+      const corps = await lireCorps(req, 50_000);
+      try {
+        return json(res, 200, await assistantListes(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.' });
+      }
+    }
+
+    if (chemin === '/api/conseil' && req.method === 'POST') {
+      const corps = await lireCorps(req, 200_000);
+      try {
+        return json(res, 200, await conseilApproche(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: 'L\'assistant n\'a pas pu répondre. Réessayez dans un instant.' });
+      }
     }
 
     return json(res, 404, { erreur: 'Inconnu.' });
