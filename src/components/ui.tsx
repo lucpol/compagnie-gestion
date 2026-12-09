@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { etatSynchro, suivreSynchro } from '../lib/synchro';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Table } from 'dexie';
-import { db, lireCompagnie, COMPAGNIE_VIDE, aujourdhui, formatDate } from '../db';
+import { db, lireCompagnie, COMPAGNIE_VIDE, aujourdhui, formatDate, maintenant, type Institution } from '../db';
 
 export function Champ({ label, children, large }: { label: string; children: ReactNode; large?: boolean }) {
   return (
@@ -111,4 +111,20 @@ export function SelectProjet({ valeur, onChange }: { valeur?: number; onChange: 
       {projets.map((p) => <option key={p.id} value={p.id}>{p.titre}</option>)}
     </select>
   );
+}
+
+/** Ajoute ou retire une institution de l'onglet Cibles. */
+export function BoutonCible({ institution: i }: { institution: Institution }) {
+  return (
+    <button type="button" className={`petit bouton-cible${i.cible ? ' actif' : ''}`} title={i.cible ? 'Retirer des Cibles' : 'Ajouter à Cibles'}
+      onClick={() => db.institutions.update(i.id!, { cible: !i.cible, modifieLe: maintenant() })}>
+      {i.cible ? '◉ Dans Cibles' : '+ Cibles'}
+    </button>
+  );
+}
+
+/** Ajoute toute une sélection à l'onglet Cibles. */
+export async function ajouterAuxCibles(ids: number[]) {
+  const t = maintenant();
+  await db.institutions.bulkUpdate(ids.map((id) => ({ key: id, changes: { cible: true, modifieLe: t } })));
 }

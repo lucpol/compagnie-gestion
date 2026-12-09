@@ -1,6 +1,6 @@
 import type { Analyse, Courrier, Echange, Institution, Liste } from '../db';
 
-export type Critere = 'liste' | 'contactee' | 'analysee';
+export type Critere = 'ajoutee' | 'liste' | 'contactee' | 'analysee';
 
 export interface Cible {
   institution: Institution;
@@ -17,7 +17,7 @@ export interface Cible {
 }
 
 /**
- * Institutions ciblées : dans au moins une liste, contactées (statut avancé, échange ou courrier envoyé)
+ * Institutions ciblées : ajoutées à la main, dans au moins une liste, contactées (statut avancé, échange ou courrier envoyé)
  * ou ayant reçu un conseil d'approche. Les plus récemment actives d'abord.
  */
 export function cibles(institutions: Institution[], listes: Liste[], echanges: Echange[], courriers: Courrier[], analyses: Analyse[]): Cible[] {
@@ -40,6 +40,7 @@ export function cibles(institutions: Institution[], listes: Liste[], echanges: E
     const as = (ana.get(id) ?? []).slice().sort((a, b) => b.date.localeCompare(a.date));
     const contactee = es.length > 0 || envoyes.has(id) || i.statut !== 'À contacter';
     const criteres: Critere[] = [];
+    if (i.cible) criteres.push('ajoutee');
     if (ls.length) criteres.push('liste');
     if (contactee) criteres.push('contactee');
     if (as.length) criteres.push('analysee');

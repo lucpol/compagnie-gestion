@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { STATUTS } from '../db';
 import FiltresCoches from '../components/FiltresCoches';
 import { FILTRES_VIDES, filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
-import { BadgeStatut, Tags, Vide, useContacts, useInstitutions } from '../components/ui';
+import { BadgeStatut, BoutonCible, Tags, Vide, ajouterAuxCibles, useContacts, useInstitutions } from '../components/ui';
 import BandeauLocalisation from '../components/Localisation';
 import { dansZone } from '../lib/carte';
 
@@ -73,6 +73,7 @@ export default function Institutions() {
         <div className="barre-selection">
           <strong>{choix.size} sélectionnée(s)</strong>
           <button className="principal petit" onClick={() => navigate('/envoi', { state: { institutionIds: [...choix] } })}>✉ Envoi groupé</button>
+          <button className="petit" onClick={() => ajouterAuxCibles([...choix])}>◉ Ajouter à Cibles</button>
           <button className="petit" onClick={() => setChoix(new Set())}>Tout désélectionner</button>
         </div>
       )}
@@ -104,6 +105,7 @@ export default function Institutions() {
                   </div>
                 </Link>
                 <BadgeStatut statut={i.statut} />
+                <BoutonCible institution={i} />
               </li>
             ))}
           </ul>

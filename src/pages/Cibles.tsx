@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, formatDate, type Analyse, type Courrier, type Echange, type Institution, type Liste } from '../db';
-import { BadgeStatut, DateRelance, Vide, useInstitutions } from '../components/ui';
+import { BadgeStatut, BoutonCible, DateRelance, Vide, useInstitutions } from '../components/ui';
 import { AffichageConseil, FormulaireApproche, analyser, dateHeure } from '../components/ConseilApproche';
 import { sansAccents } from '../lib/filtres';
 import { cibles, type Cible, type Critere } from '../lib/cibles';
 
 const CRITERES: { cle: Critere; libelle: string }[] = [
+  { cle: 'ajoutee', libelle: 'Ajoutées à la main' },
   { cle: 'liste', libelle: 'Dans une liste' },
   { cle: 'contactee', libelle: 'Contactées' },
   { cle: 'analysee', libelle: 'Analysées' },
@@ -53,6 +54,7 @@ function CarteCible({ c }: { c: Cible }) {
       <div className="actions">
         {a && <button className="petit" onClick={() => setVoir(!voir)}>{voir ? 'Masquer le conseil' : 'Voir le conseil'}</button>}
         <Link className="bouton petit" to={`/institutions/${i.id}`}>Ouvrir la fiche</Link>
+        {i.cible && <BoutonCible institution={i} />}
         {i.email && <a className="bouton petit" href={`mailto:${i.email}`}>✉ {i.email}</a>}
       </div>
     </div>
@@ -66,7 +68,7 @@ export default function Cibles() {
   const courriers = useLiveQuery(() => db.courriers.toArray(), [], [] as Courrier[]);
   const analyses = useLiveQuery(async () => (await db.analyses.orderBy('date').toArray()).reverse(), [], [] as Analyse[]);
   const [vue, setVue] = useState<'cibles' | 'analyses'>('cibles');
-  const [criteres, setCriteres] = useState<Set<Critere>>(new Set(['liste', 'contactee', 'analysee']));
+  const [criteres, setCriteres] = useState<Set<Critere>>(new Set(['ajoutee', 'liste', 'contactee', 'analysee']));
   const [q, setQ] = useState('');
   const [ouverte, setOuverte] = useState<number>();
 
@@ -98,7 +100,7 @@ export default function Cibles() {
             <input style={{ width: 240 }} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher un nom, une ville…" />
           </div>
           {visibles.length === 0 ? (
-            <Vide>Aucune institution ciblée pour l'instant. Une institution apparaît ici dès qu'elle est dans une liste, qu'elle a été contactée ou qu'elle a reçu un conseil d'approche.</Vide>
+            <Vide>Aucune institution ciblée pour l'instant. Une institution apparaît ici quand vous l'ajoutez (bouton « + Cibles » dans Institutions ou Carte), dès qu'elle est dans une liste, qu'elle a été contactée ou qu'elle a reçu un conseil d'approche.</Vide>
           ) : (
             <div className="grille-cibles">{visibles.slice(0, 300).map((c) => <CarteCible key={c.institution.id} c={c} />)}</div>
           )}

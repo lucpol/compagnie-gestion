@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import FiltresCoches from '../components/FiltresCoches';
 import { FILTRES_VIDES, filtrer, filtresActifs, majFiltres, useFiltres } from '../lib/filtres';
-import { BadgeStatut, Vide, useInstitutions } from '../components/ui';
+import { BadgeStatut, BoutonCible, Vide, ajouterAuxCibles, useInstitutions } from '../components/ui';
 import BandeauLocalisation from '../components/Localisation';
 import { dansZone } from '../lib/carte';
 import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
@@ -55,6 +55,7 @@ export default function Carte() {
               {liste.length > 0 && <button className="petit" onClick={() => setChoix(liste.every((i) => choix.has(i.id!)) ? new Set() : new Set(liste.map((i) => i.id!)))}>
                 {liste.every((i) => choix.has(i.id!)) ? 'Tout désélectionner' : 'Tout sélectionner'}</button>}
               {choix.size > 0 && <button className="principal petit" onClick={() => navigate('/envoi', { state: { institutionIds: [...choix] } })}>✉ Envoi groupé ({choix.size})</button>}
+              {choix.size > 0 && <button className="petit" onClick={() => ajouterAuxCibles([...choix])}>◉ Ajouter à Cibles ({choix.size})</button>}
               <button className="petit" onClick={() => maj('dep', '')}>✕</button>
             </div>
           </div>
@@ -68,6 +69,7 @@ export default function Carte() {
                     <div className="discret">{[i.type, i.ville, i.codeDepartement === 'ETR' ? i.pays : ''].filter(Boolean).join(' · ')}</div>
                   </Link>
                   <BadgeStatut statut={i.statut} />
+                  <BoutonCible institution={i} />
                 </li>
               ))}
             </ul>

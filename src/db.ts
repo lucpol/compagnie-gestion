@@ -74,6 +74,8 @@ export interface Institution {
   geocodeDe?: string;
   /** RGPD : où les coordonnées ont été trouvées. */
   sourceDonnees?: string;
+  /** Ajoutée à la main à l'onglet Cibles. */
+  cible?: boolean;
   /** SIRET (ou SIREN) de la structure, pour éviter les doublons. */
   siret?: string;
   /** Code d'activité (NAF / APE), ex. 90.04Z. */
