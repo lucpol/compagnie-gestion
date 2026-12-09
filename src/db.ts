@@ -353,6 +353,8 @@ export interface Liste {
   contactIds: number[];
   /** Institutions dont on utilise l'e-mail général. */
   institutionIds: number[];
+  /** Vague de démarchage : date du début (les envois antérieurs ne comptent pas dans le suivi). */
+  debutVague?: string;
 }
 
 /** Conseil d'approche proposé par Claude pour une institution, gardé en historique. */
@@ -457,6 +459,84 @@ export interface Facture {
   creeLe: string;
 }
 
+// ---------- Comptes et budgets ----------
+
+/** Recette ou dépense saisie à la main (les factures payées comptent d'elles-mêmes, sans saisie). */
+export const MODES_PAIEMENT = ['Virement', 'Carte', 'Chèque', 'Espèces', 'Prélèvement', 'HelloAsso / en ligne', 'Autre'] as const;
+export interface Operation {
+  id?: number;
+  date: string;
+  libelle: string;
+  /** Montant positif, en euros. */
+  montant: number;
+  sens: 'recette' | 'depense';
+  categorie: string;
+  /** Structure concernée (association, entreprise individuelle…), comme pour les factures. */
+  emetteurId?: string;
+  projetId?: number;
+  tiers: string;
+  modePaiement: string;
+  /** Rapprochée avec le relevé de banque. */
+  pointee: boolean;
+  notes: string;
+  creeLe: string;
+}
+
+// ---------- Association ----------
+
+export const ROLES_MEMBRE = ['Président·e', 'Trésorier·ère', 'Secrétaire', 'Membre du bureau', 'Membre du CA', 'Adhérent·e', 'Membre d\'honneur', 'Bénévole'] as const;
+export interface Membre {
+  id?: number;
+  prenom: string;
+  nom: string;
+  email: string;
+  telephone: string;
+  adresse: string;
+  roles: string[];
+  /** Date d'entrée dans l'association. */
+  depuis: string;
+  /** Années de cotisation réglées, avec montant et date : { "2026": { montant: 20, le: "2026-10-02" } }. */
+  cotisations: Record<string, { montant: number; le: string }>;
+  notes: string;
+  /** Plus membre (démission, radiation) : gardé pour l'historique. */
+  sorti: string;
+  creeLe: string;
+}
+
+export const TYPES_REUNION = ['Assemblée générale ordinaire', 'Assemblée générale extraordinaire', 'Conseil d\'administration', 'Bureau'] as const;
+export interface Reunion {
+  id?: number;
+  type: (typeof TYPES_REUNION)[number];
+  date: string;
+  lieu: string;
+  ordreDuJour: string;
+  /** Membres présents ou représentés. */
+  presents: number[];
+  representes: number[];
+  decisions: string;
+  /** Procès-verbal (texte), signé ensuite par le président et le secrétaire. */
+  pv: string;
+  convocationEnvoyeeLe: string;
+  pvSigneLe: string;
+  creeLe: string;
+}
+
+/** Obligation récurrente ou ponctuelle (AG, déclaration, licence, assurance…), avec son échéance. */
+export interface Obligation {
+  id?: number;
+  /** Identifiant de modèle (obligations proposées par l'outil), vide pour une obligation ajoutée à la main. */
+  modele: string;
+  titre: string;
+  domaine: string;
+  echeance: string;
+  /** Tous les combien de mois elle revient (12 = chaque année, 0 = une fois). */
+  periodiciteMois: number;
+  detail: string;
+  source: string;
+  faiteLe: string;
+  notes: string;
+}
+
 /** Régime de TVA de la compagnie : il détermine la mention portée sur les factures. */
 export const REGIMES_TVA = {
   franchise: 'TVA non applicable, art. 293 B du CGI',
@@ -543,6 +623,10 @@ export class BaseCompagnie extends Dexie {
   factures!: Table<Facture, number>;
   analyses!: Table<Analyse, number>;
   demandes!: Table<Demande, number>;
+  operations!: Table<Operation, number>;
+  membres!: Table<Membre, number>;
+  reunions!: Table<Reunion, number>;
+  obligations!: Table<Obligation, number>;
   pistes!: Table<Piste, number>;
 
   constructor(nom = 'compagnie-gestion') {
@@ -570,13 +654,19 @@ export class BaseCompagnie extends Dexie {
     this.version(6).stores({ analyses: '++id, institutionId, date' });
     this.version(7).stores({ demandes: '++id, date, statut' });
     this.version(8).stores({ pistes: '++id, institutionId, pieceId, etape, moisVise, prochaineActionLe' });
+    this.version(9).stores({
+      operations: '++id, date, sens, emetteurId, projetId',
+      membres: '++id, nom',
+      reunions: '++id, date, type',
+      obligations: '++id, echeance, modele',
+    });
   }
 }
 
 /** Tables partagées avec le serveur. */
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
-  'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'pistes',
+  'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'pistes', 'operations', 'membres', 'reunions', 'obligations',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 

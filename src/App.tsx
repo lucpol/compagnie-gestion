@@ -33,6 +33,9 @@ import ImportOpenData from './pages/ImportOpenData';
 import Listes from './pages/Listes';
 import Cibles from './pages/Cibles';
 import Export from './pages/Export';
+import Demarchage from './pages/Demarchage';
+import Comptes from './pages/Comptes';
+import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
 import { useEffect } from 'react';
@@ -51,13 +54,16 @@ export const LIENS = [
   { to: '/ventes', ico: '◆', label: 'Ventes' },
   { to: '/cibles', ico: '◉', label: 'Cibles' },
   { to: '/listes', ico: '☰', label: 'Listes de diffusion' },
+  { to: '/demarchage', ico: '↻', label: 'Suivi du démarchage' },
   { to: '/export', ico: '⬇', label: 'Exporter' },
   { to: '/envoi', ico: '✈', label: 'Envoi groupé' },
   { to: '/projets', ico: '◇', label: 'Projets' },
   { to: '/catalogue', ico: '❡', label: 'Catalogue' },
   { to: '/financements', ico: '€', label: 'Financements' },
   { to: '/factures', ico: '₣', label: 'Devis et factures' },
-  { to: '/pilotage', ico: '◔', label: 'Pilotage' },
+  { to: '/comptes', ico: '⚖', label: 'Comptes et budgets' },
+  { to: '/association', ico: '⚑', label: 'Association' },
+  { to: '/pilotage', ico: '◔', label: 'Tableaux de bord' },
   { to: '/charte', ico: '✎', label: 'Charte graphique' },
   { to: '/site', ico: '⌘', label: 'Site internet' },
   { to: '/demandes', ico: '✆', label: 'Demandes du site' },
@@ -116,6 +122,9 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/listes" element={<Listes />} />
           <Route path="/cibles" element={<Cibles />} />
           <Route path="/export" element={<Export />} />
+          <Route path="/demarchage" element={<Demarchage />} />
+          <Route path="/comptes" element={<Comptes />} />
+          <Route path="/association" element={<Association />} />
           <Route path="/ventes" element={<Ventes />} />
           <Route path="/ventes/:id" element={<PisteFiche />} />
           <Route path="/factures" element={<Factures />} />

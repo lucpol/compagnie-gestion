@@ -138,10 +138,12 @@ export default function ImportOpenData() {
           <label key={s} className="coche">
             <input type="checkbox" checked={sources.has(s)} onChange={(e) => setSources((x) => { const n = new Set(x); if (e.target.checked) n.add(s); else n.delete(s); return n; })} />
             <span><strong>{SOURCES[s].nom}</strong> : {SOURCES[s].detail}. <a href={SOURCES[s].url} target="_blank" rel="noreferrer">Source</a>
+              {s === 'Ecoles' && <span className="discret"> Environ 2 000 établissements en Île-de-France. Étiquetés collège ou lycée, public ou privé, section théâtre, éducation prioritaire.</span>}
               {s === 'Entreprises' && <span className="discret"> Très nombreuses (dizaines de milliers en France) : plutôt par région ou département.</span>}</span>
           </label>
         ))}
         <div className="actions">
+          <button disabled={!!progres} title="Vague 1 du démarchage" onClick={() => { setZone('R11'); setSources(new Set(['Ecoles'])); }}>Raccourci : collèges et lycées d'Île-de-France</button>
           <button className="principal" disabled={!!progres || !sources.size} onClick={lancer}>Chercher ({deps.length} département{deps.length > 1 ? 's' : ''})</button>
           {progres && <button onClick={() => { arret.current = true; }}>Arrêter</button>}
           {progres && <span className="discret" style={{ alignSelf: 'center' }}>{progres}</span>}

@@ -5,6 +5,7 @@ import { DateRelance, Vide, useCompagnie, useContacts, useInstitutions, useOppos
 import { aRegulariser } from '../lib/rgpd';
 import { enRetard as factureEnRetard } from '../lib/facturation';
 import { appelsARappeler } from '../lib/agenda';
+import { aSurveiller } from '../lib/association';
 import { ListeEntrees, useEntrees } from './Agenda';
 import { Echeance } from './Financements';
 
@@ -22,6 +23,7 @@ export default function Accueil() {
   const entrees = useEntrees();
   const appels = useLiveQuery(() => db.appels.toArray(), [], []);
   const rappels = appelsARappeler(appels, aujourdhui());
+  const obligations = aSurveiller(useLiveQuery(() => db.obligations.toArray(), [], []), aujourdhui(), 30);
   const prochainement = entrees.filter((e) => e.genre !== 'relance' && e.genre !== 'date-limite'
     && (e.fin ?? e.date) >= aujourdhui() && e.date <= dansNJours(14));
 
@@ -83,6 +85,22 @@ export default function Accueil() {
                 <Link className="ligne" to={`/financements/${a.id}`}>
                   <div className="titre">{a.titre}</div>
                   <div className="discret">{[a.organisme, a.statut].filter(Boolean).join(' · ')} · <Echeance a={a} /></div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {obligations.length > 0 && (
+        <div className="carte">
+          <div className="entete"><h2 style={{ margin: 0 }}>Obligations de l'association</h2><Link className="bouton petit" to="/association">Échéancier</Link></div>
+          <ul className="liste">
+            {obligations.map((o) => (
+              <li key={o.id}>
+                <Link className="ligne" to="/association">
+                  <div className="titre">{o.titre}</div>
+                  <div className="discret">{o.domaine} · {o.echeance < aujourdhui() ? <span className="alerte-texte">en retard depuis le {formatDate(o.echeance)}</span> : `avant le ${formatDate(o.echeance)}`}</div>
                 </Link>
               </li>
             ))}

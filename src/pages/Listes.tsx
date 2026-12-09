@@ -165,6 +165,7 @@ export default function Listes() {
                   <div className="actions" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     <TriInteret institutions={l.institutionIds.map((id) => nomsInst.get(id)).filter((i): i is NonNullable<typeof i> => !!i)} />
                     <button className="petit" onClick={() => naviguer('/envoi', { state: { institutionIds: l.institutionIds, contactIds: l.contactIds } })}>Envoyer</button>
+                    <button className="petit" onClick={() => naviguer(`/demarchage?liste=${l.id}`)}>Suivre la vague</button>
                     <button className="petit" onClick={async () => { if (confirm(`Supprimer la liste « ${l.nom} » ? Les fiches restent.`)) await db.listes.delete(l.id!); }}>Supprimer</button>
                   </div>
                   {ouverte === l.id && <DetailListe liste={l} parId={nomsInst} />}
