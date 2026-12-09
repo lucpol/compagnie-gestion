@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nouvelleInstitution } from '../db';
-import { depuisBasilic, depuisEntreprise, depuisFestival, depuisPlatesv, doublon, fusionner, typeDepuis, versInstitution } from './opendata';
+import { depAnnuaire, depuisBasilic, depuisEcole, depuisEntreprise, depuisFestival, depuisPlatesv, doublon, fusionner, typeDepuis, versInstitution } from './opendata';
 
 const platesv = {
   numero_recepisse: '1-000073', statut_recepisse: 'Valide', categorie: 1, type_declarant: 'un organisme public ou mixte',
@@ -85,4 +85,29 @@ describe('reclassement des fiches importées', () => {
     expect(f({ nom: 'Saisie à la main' })).toBeNull();
     expect(f({ idSource: 'basilic:7', nom: 'Scène nationale', type: 'Scène nationale' })).toBeNull();
   });
+});
+
+describe('annuaire de l\'éducation', () => {
+  const ligne = {
+    Identifiant_de_l_etablissement: '0771234A', Nom_etablissement: 'Collège Jean Moulin', Type_etablissement: 'Collège', Statut_public_prive: 'Public',
+    Adresse_1: '1 rue des Écoles', Code_postal: '77000', Nom_commune: 'Melun', Code_departement: '077', Telephone: '01 60 00 00 00',
+    Mail: 'ce.0771234a@ac-creteil.fr', Web: '', Section_theatre: '1', Appartenance_Education_Prioritaire: 'REP', etat: 'OUVERT',
+    libelle_nature: 'COLLEGE', Libelle_academie: 'Créteil', SIREN_SIRET: '19771234500012', latitude: '48.54', longitude: '2.66',
+  };
+  it('lit un collège ouvert', () => {
+    const c = depuisEcole(ligne)!;
+    expect(c.cle).toBe('uai:0771234A');
+    expect(c.codeDepartement).toBe('77');
+    expect(c.type).toBe('Établissement scolaire');
+    expect(c.email).toBe('ce.0771234a@ac-creteil.fr');
+    expect(c.tags).toEqual(['collège', 'public', 'section théâtre', 'REP']);
+    const i = versInstitution(c, '2026-12-09');
+    expect(i.telephone).toBe('01 60 00 00 00');
+    expect(i.tags).toContain('open data');
+  });
+  it('écarte les établissements fermés et les écoles primaires', () => {
+    expect(depuisEcole({ ...ligne, etat: 'FERME' })).toBeNull();
+    expect(depuisEcole({ ...ligne, Type_etablissement: 'Ecole' })).toBeNull();
+  });
+  it('code département à trois caractères', () => { expect(depAnnuaire('75')).toBe('075'); expect(depAnnuaire('2A')).toBe('02A'); expect(depAnnuaire('971')).toBe('971'); });
 });

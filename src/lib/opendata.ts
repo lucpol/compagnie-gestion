@@ -10,12 +10,13 @@ import { cleGeocodage } from './carte';
  * – API Recherche d'entreprises (annuaire-entreprises.data.gouv.fr), sans authentification.
  * Les données sont interrogées depuis le navigateur ; chaque fiche importée garde sa source (RGPD).
  */
-export type SourceOD = 'Basilic' | 'PLATESV' | 'Festivals' | 'Entreprises';
+export type SourceOD = 'Basilic' | 'PLATESV' | 'Festivals' | 'Entreprises' | 'Ecoles';
 
 export const SOURCES: Record<SourceOD, { nom: string; detail: string; url: string }> = {
   Basilic: { nom: 'Basilic', detail: 'Lieux et équipements culturels labellisés ou recensés (Ministère de la Culture)', url: 'https://www.data.gouv.fr/datasets/61777ddaa9101d073e5506cd' },
   PLATESV: { nom: 'Licences PLATESV', detail: "Exploitants de lieux de spectacles titulaires d'une licence valide (catégorie 1)", url: 'https://www.data.gouv.fr/datasets/5fc9b4729dbf684fecb13bae' },
   Festivals: { nom: 'Festivals', detail: 'Festivals de spectacle vivant (Ministère de la Culture)', url: 'https://www.data.gouv.fr/datasets/62cf95993d99f22480f49334' },
+  Ecoles: { nom: 'Collèges et lycées', detail: "Collèges et lycées ouverts, publics et privés, avec e-mail et téléphone de l'établissement (Annuaire de l'éducation, Éducation nationale)", url: 'https://www.data.gouv.fr/datasets/annuaire-de-leducation' },
   Entreprises: { nom: 'Annuaire des entreprises', detail: 'Associations et entreprises du spectacle vivant (codes NAF 90.01Z, 90.02Z, 90.04Z)', url: 'https://recherche-entreprises.api.gouv.fr' },
 };
 
@@ -24,6 +25,7 @@ export const RESSOURCES = {
   Basilic: 'dced78ee-0823-4b61-86e6-57717308d4e4',
   PLATESV: 'fb6c3b2e-da8c-4e69-a719-6a96329e4cb2',
   Festivals: '47ac11c2-8a00-46a7-9fa8-9b802643f975',
+  Ecoles: 'b22f04bf-64a8-495d-b8bb-d84dbc4c7983',
 };
 export const NAF_SPECTACLE = ['90.01Z', '90.02Z', '90.04Z'];
 
@@ -40,6 +42,9 @@ export interface Candidat {
   siteWeb: string;
   siret: string;
   naf: string;
+  telephone?: string;
+  /** Étiquettes ajoutées à la fiche, en plus de « open data ». */
+  tags?: string[];
   lat?: number;
   lon?: number;
   /** Ce qui aide à juger : label, discipline, jauge, période… */
@@ -174,6 +179,41 @@ export function depuisEntreprise(r: Ligne): Candidat | null {
   };
 }
 
+const oui = (v: string) => v === '1' || /^(true|oui)$/i.test(v);
+
+/**
+ * Annuaire de l'éducation : collèges et lycées ouverts. Adresse, e-mail et téléphone sont ceux de l'établissement
+ * (adresses institutionnelles publiées par l'Éducation nationale), jamais ceux d'une personne.
+ */
+export function depuisEcole(l: Ligne): Candidat | null {
+  const typeEtab = col(l, 'Type_etablissement');
+  if (!/^(coll[eè]ge|lyc[eé]e)$/i.test(typeEtab)) return null;
+  if (col(l, 'etat') && col(l, 'etat') !== 'OUVERT') return null;
+  const cp = col(l, 'Code_postal');
+  const ville = col(l, 'Nom_commune');
+  const statut = col(l, 'Statut_public_prive');
+  const site = col(l, 'Web');
+  const sections = [oui(col(l, 'Section_theatre')) && 'section théâtre', oui(col(l, 'Section_arts')) && 'section arts', oui(col(l, 'Section_cinema')) && 'section cinéma'].filter(Boolean) as string[];
+  const prioritaire = col(l, 'Appartenance_Education_Prioritaire');
+  const dep = col(l, 'Code_departement').replace(/^0(?=\d\d$|\d[AB]$)/, '') || depDepuisCp(cp);
+  return {
+    cle: `uai:${col(l, 'Identifiant_de_l_etablissement')}`, source: 'Ecoles',
+    nom: col(l, 'Nom_etablissement'), type: 'Établissement scolaire',
+    ville, codePostal: cp, codeDepartement: dep,
+    adresse: [col(l, 'Adresse_1'), col(l, 'Adresse_2'), [cp, ville].filter(Boolean).join(' ')].filter(Boolean).join('\n'),
+    email: col(l, 'Mail'), siteWeb: site && !/^https?:/.test(site) ? `https://${site}` : site,
+    siret: col(l, 'SIREN_SIRET'), naf: '', telephone: col(l, 'Telephone'),
+    tags: [/^coll/i.test(typeEtab) ? 'collège' : 'lycée', statut && statut.toLowerCase(), ...sections, prioritaire && prioritaire.toUpperCase()].filter(Boolean) as string[],
+    lat: nombre(col(l, 'latitude')), lon: nombre(col(l, 'longitude')),
+    details: [col(l, 'libelle_nature') || typeEtab, statut, col(l, 'Type_contrat_prive') && statut !== 'Public' && col(l, 'Type_contrat_prive').toLowerCase(),
+      ...sections, prioritaire && `éducation prioritaire ${prioritaire}`, oui(col(l, 'Segpa')) && 'SEGPA', oui(col(l, 'ULIS')) && 'ULIS',
+      col(l, 'Libelle_academie') && `académie de ${col(l, 'Libelle_academie')}`, `UAI ${col(l, 'Identifiant_de_l_etablissement')}`].filter(Boolean).join(' · '),
+  };
+}
+
+/** Code département de l'annuaire de l'éducation : trois caractères (075, 02A, 971). */
+export const depAnnuaire = (dep: string) => (dep.length === 2 ? `0${dep}` : dep);
+
 const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** L'institution existe-t-elle déjà ? Même identifiant source, même SIRET/SIREN, ou même nom dans la même ville. */
@@ -192,7 +232,8 @@ export function versInstitution(c: Candidat, date = aujourdhui()): Institution {
     nom: c.nom, type: c.type, ville: c.ville, adresse: c.adresse, email: c.email, siteWeb: c.siteWeb,
     siret: c.siret || undefined, naf: c.naf || undefined, idSource: c.cle,
     codeDepartement: c.codeDepartement || undefined, departement: nomDepartement(c.codeDepartement),
-    lat: c.lat, lon: c.lon, tags: ['open data'], notes: c.details,
+    telephone: c.telephone ?? '',
+    lat: c.lat, lon: c.lon, tags: ['open data', ...(c.tags ?? [])], notes: c.details,
     sourceDonnees: `${SOURCES[c.source].nom} (données publiques, Licence Ouverte), importé le ${date}`,
   });
   // Déjà localisée par la source : pas de nouveau géocodage tant que l'adresse ne change pas.
@@ -233,6 +274,11 @@ export async function chercher(source: SourceOD, dep: string): Promise<Candidat[
   }
   if (source === 'PLATESV') res = (await tabulaire(RESSOURCES.PLATESV, { statut_recepisse__exact: 'Valide', categorie__exact: '1', departement_siret__exact: nom })).map(depuisPlatesv);
   if (source === 'Festivals') res = (await tabulaire(RESSOURCES.Festivals, { 'Département principal de déroulement__exact': nom })).map(depuisFestival);
+  if (source === 'Ecoles') {
+    for (const type of ['Collège', 'Lycée']) {
+      res.push(...(await tabulaire(RESSOURCES.Ecoles, { Code_departement__exact: depAnnuaire(dep), Type_etablissement__exact: type, etat__exact: 'OUVERT' })).map(depuisEcole));
+    }
+  }
   if (source === 'Entreprises') {
     for (let page = 1; page <= 10; page++) {
       const rep = await json(`https://recherche-entreprises.api.gouv.fr/search?${new URLSearchParams({ activite_principale: NAF_SPECTACLE.join(','), departement: dep, etat_administratif: 'A', per_page: '25', page: String(page) })}`);
