@@ -202,6 +202,8 @@ export interface Piece {
   notes: string;
   /** Montrée sur le site de la compagnie. */
   surLeSite?: boolean;
+  /** Univers visuel (charte) : couleur dominante et accent. Vide : celui prévu par la charte pour ce titre. */
+  univers?: { dominante: string; accent: string };
 }
 
 export const TYPES_PROJET = ['Création', 'Reprise', 'Tournée', 'Résidence', 'Action culturelle', 'Écriture', 'Autre'] as const;

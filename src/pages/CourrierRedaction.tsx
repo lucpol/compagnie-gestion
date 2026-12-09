@@ -5,6 +5,8 @@ import { aujourdhui, dansNJours, db, formatDate, maintenant, nomContact, nouvelE
 import { aCompleter, genererCourrier, lienMailto } from '../lib/courrier';
 import { Champ, useCompagnie, useContacts, useInstitutions, useOppositions } from '../components/ui';
 import { peutSolliciter, peutSolliciterInstitution } from '../lib/rgpd';
+import { useCharte } from '../lib/useCharte';
+import logoM from '../assets/mauteurs-M.png';
 
 export default function CourrierRedaction() {
   const { id } = useParams();
@@ -90,7 +92,9 @@ export default function CourrierRedaction() {
     contact ? [contact.civilite, nomContact(contact)].filter(Boolean).join(' ') : '',
     contact?.fonction, institution?.nom, institution?.adresse,
   ].filter(Boolean).join('\n');
-  const expediteur = [compagnie.nom, compagnie.signataire, compagnie.adresse, [compagnie.telephone, compagnie.email].filter(Boolean).join(' – ')].filter(Boolean).join('\n');
+  const charte = useCharte();
+  const legal = [compagnie.siret && `SIRET ${compagnie.siret}`, compagnie.licence && `Licence ${compagnie.licence}`].filter(Boolean).join(' · ');
+  const expediteur = [compagnie.signataire, compagnie.adresse, [compagnie.telephone, compagnie.email].filter(Boolean).join(' – ')].filter(Boolean).join('\n');
 
   return (
     <>
@@ -149,11 +153,14 @@ export default function CourrierRedaction() {
       </div>
 
       <div className="impression">
+        <div className="mx-entete"><img src={charte.logo || logoM} alt="" /><span className="mx-nom">{compagnie.nom || 'Compagnie Mauteurs'}</span></div>
+        <hr className="mx-filet" />
         <div className="expediteur">{expediteur}</div>
         <div className="destinataire">{destinataire}</div>
         <div className="lieu-date">{compagnie.ville ? `${compagnie.ville}, le ` : 'Le '}{formatDate(f.date)}</div>
         <div className="objet">Objet : {f.objet}</div>
         <div className="corps">{f.corps}</div>
+        {legal && <div className="mx-legal">{compagnie.nom} · {legal}</div>}
       </div>
     </>
   );

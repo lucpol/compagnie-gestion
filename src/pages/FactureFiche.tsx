@@ -8,6 +8,7 @@ import { Champ, SelectInstitution, SelectProjet, useCompagnie, useFiche, useInst
 import { estEmise, euros, mentionsLegales, prochainNumero, totaux } from '../lib/facturation';
 import { lienMailto } from '../lib/courrier';
 import { useCharte } from '../lib/useCharte';
+import logoM from '../assets/mauteurs-M.png';
 
 const TITRES: Record<TypeFacture, string> = { devis: 'Devis', facture: 'Facture', avoir: 'Avoir' };
 const num = (v: string) => (v === '' ? '' : Number(v.replace(',', '.')));
@@ -150,7 +151,7 @@ export default function FactureFiche() {
       {/* Version imprimable */}
       <div className="impression facture-imprimee">
         <div className="fi-entete">
-          <div className="expediteur">{charte.logo && <><img src={charte.logo} alt="" className="fi-logo" />{'\n'}</>}<strong>{e.nom || compagnie.nom}</strong>{'\n'}{e.adresse}{'\n'}{[e.email, e.telephone].filter(Boolean).join(' · ')}</div>
+          <div className="expediteur">{e.forme !== 'Entreprise individuelle' && <div className="mx-entete"><img src={charte.logo || logoM} alt="" /></div>}<strong className="fi-nom">{e.nom || compagnie.nom}</strong>{'\n'}{e.adresse}{'\n'}{[e.email, e.telephone].filter(Boolean).join(' · ')}</div>
           <div><div className="fi-titre">{TITRES[f.type]} n° {f.numero}</div>Date : {formatDate(f.date)}{f.echeance && <><br />{f.type === 'devis' ? 'Valable jusqu\'au' : 'Échéance'} : {formatDate(f.echeance)}</>}</div>
         </div>
         <div className="destinataire">{f.client || client}{f.sirenClient && `\nSIREN ${f.sirenClient}`}</div>

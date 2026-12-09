@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
+import logoM from './assets/mauteurs-M.png';
 import Accueil from './pages/Accueil';
 import Institutions from './pages/Institutions';
 import InstitutionFiche from './pages/InstitutionFiche';
@@ -61,7 +62,8 @@ export default function App({ utilisateur }: { utilisateur: string }) {
   return (
     <div className="coque">
       <nav className="nav">
-        <div className="marque">{compagnie.nom || 'La Compagnie'}</div>
+        <Link to="/" className="marque" aria-label={compagnie.nom || 'Compagnie Mauteurs'}><img src={logoM} alt="" /><span>{compagnie.nom || 'Compagnie Mauteurs'}</span></Link>
+        <hr />
         {LIENS.map((l) => (
           <NavLink key={l.to} to={l.to} end={l.to === '/'} className={l.mobile ? undefined : 'seul-ordi'}>
             <span className="ico" aria-hidden>{l.ico}</span>

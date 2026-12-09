@@ -3,6 +3,13 @@
 Outil de gestion d'une compagnie de théâtre, conçu pour un auteur qui dirige seul sa compagnie.
 Application web installable sur téléphone et ordinateur (PWA), qui fonctionne aussi hors connexion.
 
+## Charte Mauteurs
+
+L'interface suit la charte de la compagnie (design system « Mauteurs ») : bleu nuit #2a546c et laiton #c8a96b,
+Alegreya (titres), Alegreya Sans (texte), Bebas Neue (titres de pièces), M aux engrenages dans la navigation et
+les en-têtes imprimés. Thème sombre « Nuit » automatique selon le réglage de l'appareil. Chaque pièce du catalogue a
+son univers (dominante, accent), repris sur le site public.
+
 ## Phase 1 : le relationnel (cette version)
 
 - **Institutions** : théâtres, scènes, festivals, collectivités, financeurs… avec type, ville, région,

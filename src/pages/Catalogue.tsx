@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Vide, usePieces } from '../components/ui';
+import { stylesUnivers, universDe } from '../lib/univers';
 
 export default function Catalogue() {
   const pieces = usePieces();
@@ -13,9 +14,10 @@ export default function Catalogue() {
         {pieces.length === 0 ? <Vide>Aucune pièce. Ajoutez les textes et spectacles de la compagnie.</Vide> : (
           <ul className="liste">
             {pieces.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} className="piece-univers" style={stylesUnivers(universDe(p))}>
+                <span className="piece-pastilles" aria-hidden><i /><i /></span>
                 <Link className="ligne" to={`/catalogue/${p.id}`}>
-                  <div className="titre">{p.titre}</div>
+                  <div className="titre-affiche">{p.titre}</div>
                   <div className="discret">
                     {[p.genre, p.public, p.dureeMinutes && `${p.dureeMinutes} min`, p.nbInterpretes && `${p.nbInterpretes} interprète(s)`].filter(Boolean).join(' · ')}
                     {p.deposeeSacd && ' · déposée SACD'}

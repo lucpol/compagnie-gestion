@@ -1,3 +1,4 @@
+import logoM from '../assets/mauteurs-M.png';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { changerMotDePasse, memoriser, moi, seConnecter, utilisateurMemorise, type Utilisateur } from '../lib/compte';
 import { demarrerSynchro, NonConnecte, oublierDonneesLocales, suivreSynchro, synchroniser } from '../lib/synchro';
@@ -45,7 +46,7 @@ function Cadre({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <div className="ecran-acces">
       <div className="carte">
-        <img src="icon.svg" alt="" width={56} height={56} />
+        <img src={logoM} alt="Compagnie Mauteurs" width={72} height={72} />
         <h1>{titre}</h1>
         {children}
       </div>
