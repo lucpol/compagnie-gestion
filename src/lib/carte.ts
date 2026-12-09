@@ -14,7 +14,19 @@ export interface ResultatGeocodage {
   ville: string;
 }
 
-export const cleGeocodage = (i: Pick<Institution, 'adresse' | 'ville'>) => `${i.adresse.trim()}|${i.ville.trim()}`.toLowerCase();
+export const CODE_ETRANGER = 'ETR';
+export const CODE_OUTRE_MER = 'DOM';
+export const estEtranger = (i: Pick<Institution, 'pays'>) => !!i.pays?.trim() && !/^france$/i.test(i.pays.trim());
+
+export const cleGeocodage = (i: Pick<Institution, 'adresse' | 'ville' | 'pays'>) =>
+  (`${i.adresse.trim()}|${i.ville.trim()}` + (estEtranger(i) ? `|${i.pays!.trim()}` : '')).toLowerCase();
+
+/** L'institution est-elle dans la zone choisie : un département, « ETR » (étranger) ou « DOM » (outre-mer) ? */
+export function dansZone(i: Pick<Institution, 'codeDepartement'>, zone: string): boolean {
+  if (!zone) return true;
+  if (zone === CODE_OUTRE_MER) return !!i.codeDepartement?.startsWith('97');
+  return i.codeDepartement === zone;
+}
 
 /** Lit la réponse de la Base Adresse Nationale (api-adresse.data.gouv.fr). */
 export function lireReponseBan(json: unknown): ResultatGeocodage | null {
@@ -41,6 +53,8 @@ export async function geocoder(i: Pick<Institution, 'adresse' | 'ville'>): Promi
 
 /** Complète une institution avec sa position, son département et sa région (sans écraser ce qui est saisi). */
 export async function localiser<T extends Institution>(i: T): Promise<T> {
+  // À l'étranger : pas de département, l'institution va dans la case « Étranger » de la carte.
+  if (estEtranger(i)) return { ...i, lat: undefined, lon: undefined, codeDepartement: CODE_ETRANGER, geocodeDe: cleGeocodage(i) };
   if (!i.ville.trim() && !i.adresse.trim()) return i;
   let r: ResultatGeocodage | null;
   try { r = await geocoder(i); } catch { return i; } // hors connexion : on réessaiera plus tard
@@ -51,4 +65,4 @@ export async function localiser<T extends Institution>(i: T): Promise<T> {
   };
 }
 
-export const aLocaliser = (i: Institution) => (i.ville.trim() || i.adresse.trim()) && i.geocodeDe !== cleGeocodage(i);
+export const aLocaliser = (i: Institution) => (i.ville.trim() || i.adresse.trim() || estEtranger(i)) && i.geocodeDe !== cleGeocodage(i);

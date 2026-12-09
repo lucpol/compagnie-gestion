@@ -84,6 +84,8 @@ export default function InstitutionFiche() {
           <Champ label="Département"><input value={f.departement} onChange={(e) => set('departement', e.target.value)} /></Champ>
           <Champ label="N° de département (carte)"><input value={f.codeDepartement ?? ''} placeholder="rempli d'après la ville" onChange={(e) => set('codeDepartement', e.target.value.trim().toUpperCase() || undefined)} /></Champ>
           <Champ label="Région"><input value={f.region} onChange={(e) => set('region', e.target.value)} /></Champ>
+          <Champ label="Pays"><input value={f.pays ?? ''} placeholder="France" list="pays" onChange={(e) => set('pays', e.target.value)} /></Champ>
+          <datalist id="pays">{['France', 'Belgique', 'Suisse', 'Luxembourg', 'Monaco', 'Canada', 'Allemagne', 'Italie', 'Espagne', 'Royaume-Uni'].map((p) => <option key={p}>{p}</option>)}</datalist>
           <Champ label="Téléphone"><input type="tel" value={f.telephone} onChange={(e) => set('telephone', e.target.value)} /></Champ>
           <Champ label="E-mail général"><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} /></Champ>
           <Champ label="Site internet"><input value={f.siteWeb} onChange={(e) => set('siteWeb', e.target.value)} /></Champ>

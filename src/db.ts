@@ -59,8 +59,10 @@ export interface Institution {
   /** Position trouvée par géocodage (adresse ou ville), pour la carte. */
   lat?: number;
   lon?: number;
-  /** Code INSEE du département (« 56 », « 2A »…), rempli par le géocodage ou à la main. */
+  /** Code INSEE du département (« 56 », « 2A »…), rempli par le géocodage ou à la main ; « ETR » à l'étranger. */
   codeDepartement?: string;
+  /** Vide ou « France » pour la France. */
+  pays?: string;
   /** Adresse + ville au moment du géocodage : on relocalise si elles changent. */
   geocodeDe?: string;
 }

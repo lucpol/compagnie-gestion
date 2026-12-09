@@ -182,3 +182,12 @@ input.retard { color: var(--alerte); }
 .liste li input[type='checkbox'] { width: auto; flex: 0 0 auto; transform: scale(1.2); }
 .liste div.ligne { flex: 1; min-width: 0; }
 @media (max-width: 760px) { .point-inst { r: 14px; stroke-width: 3; } .dep { stroke-width: 1.5; } }
+
+.zone { cursor: pointer; }
+.zone rect { fill: #fff; stroke: #c9bfb3; stroke-width: 2; stroke-dasharray: 6 4; }
+.zone.occupe rect { fill: #e9e3f3; stroke: #a99bc4; stroke-dasharray: none; }
+.zone:hover rect { stroke: var(--encre); }
+.zone.choisi rect { stroke: var(--accent); stroke-width: 4; stroke-dasharray: none; }
+.zone-nom { font: 600 26px var(--police); fill: var(--encre); }
+.zone-nombre { font: 32px var(--police-titre); fill: var(--encre-douce); }
+.zone .point-inst { r: 7px; }

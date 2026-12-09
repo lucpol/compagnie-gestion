@@ -6,7 +6,7 @@ import { NOMS_DEPARTEMENTS } from '../data/noms-departements';
 
 // La carte (tracés des départements) n'est chargée que lorsqu'on l'ouvre.
 const CarteFrance = lazy(() => import('../components/CarteFrance'));
-import { aLocaliser, localiser } from '../lib/carte';
+import { aLocaliser, dansZone, localiser } from '../lib/carte';
 
 const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -33,7 +33,7 @@ export default function Institutions() {
   const liste = useMemo(() => {
     const r = sansAccents(q);
     const res = institutions.filter((i) =>
-      (!statut || i.statut === statut) && (!type || i.type === type) && (!dep || i.codeDepartement === dep) &&
+      (!statut || i.statut === statut) && (!type || i.type === type) && dansZone(i, dep) &&
       (!r || sansAccents([i.nom, i.ville, i.departement, i.region, i.tags.join(' '), i.notes].join(' ')).includes(r)));
     if (tri === 'priorite') res.sort((a, b) => a.priorite - b.priorite || a.nom.localeCompare(b.nom));
     if (tri === 'ville') res.sort((a, b) => a.ville.localeCompare(b.ville) || a.nom.localeCompare(b.nom));
@@ -83,7 +83,9 @@ export default function Institutions() {
         <select value={dep} onChange={(e) => maj('dep', e.target.value)}>
           <option value="">Tous les départements</option>
           {NOMS_DEPARTEMENTS.map(([code, nom]) => <option key={code} value={code}>{code} – {nom}</option>)}
+          <option value="DOM">Outre-mer (tous)</option>
           {['971', '972', '973', '974', '976'].map((c) => <option key={c} value={c}>{c} – Outre-mer</option>)}
+          <option value="ETR">Étranger</option>
         </select>
         <select value={tri} onChange={(e) => maj('tri', e.target.value)}>
           <option value="nom">Trier par nom</option>
@@ -120,7 +122,7 @@ export default function Institutions() {
         <div className="entete" style={{ marginBottom: 0 }}>
           <div className="discret">
             {liste.length} institution{liste.length > 1 ? 's' : ''}
-            {dep && <> dans le département {dep} <button className="petit" onClick={() => maj('dep', '')}>✕</button></>}
+            {dep && <> {dep === 'ETR' ? "à l'étranger" : dep === 'DOM' ? 'en outre-mer' : `dans le département ${dep}`} <button className="petit" onClick={() => maj('dep', '')}>✕</button></>}
           </div>
           {liste.length > 0 && <button className="petit" onClick={toutChoisir}>{liste.every((i) => choix.has(i.id!)) ? 'Tout désélectionner' : 'Tout sélectionner'}</button>}
         </div>
@@ -138,7 +140,7 @@ export default function Institutions() {
                 <Link className="ligne" to={`/institutions/${i.id}`}>
                   <div className="titre">{i.priorite === 1 && '★ '}{i.nom}</div>
                   <div className="discret">
-                    {[i.type, i.ville, i.codeDepartement && `(${i.codeDepartement})`].filter(Boolean).join(' · ')}
+                    {[i.type, i.ville, i.codeDepartement === 'ETR' ? i.pays : i.codeDepartement && `(${i.codeDepartement})`].filter(Boolean).join(' · ')}
                     {' · '}{contacts.filter((c) => c.institutionId === i.id).length} contact(s) <Tags tags={i.tags} />
                   </div>
                 </Link>
