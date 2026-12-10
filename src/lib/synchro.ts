@@ -11,6 +11,21 @@ import { db, nouvelId, TABLES_SYNCHRO, type BaseCompagnie, type TableSynchro } f
 
 const CLE_A_ENVOYER = 'synchro-a-envoyer';
 const CLE_VERSION = 'synchro-version';
+const CLE_TABLES = 'synchro-tables';
+
+/**
+ * Version du serveur déjà reçue. Si la liste des tables synchronisées a changé depuis (nouvelle version de l'outil,
+ * par exemple l'onglet Newsletter), on repart de 0 : une ancienne version de l'appli a pu avancer la version
+ * en ignorant les fiches d'une table qu'elle ne connaissait pas, qui ne seraient alors jamais reçues.
+ */
+function versionRecue(): number {
+  const tables = TABLES_SYNCHRO.join(',');
+  if (localStorage.getItem(CLE_TABLES) !== tables) {
+    localStorage.setItem(CLE_TABLES, tables);
+    localStorage.removeItem(CLE_VERSION);
+  }
+  return Number(localStorage.getItem(CLE_VERSION) ?? 0);
+}
 
 type Etat = { statut: 'inactif' | 'en cours' | 'ok' | 'hors ligne' | 'erreur' | 'deconnecte'; derniere?: string; erreur?: string };
 let etat: Etat = { statut: 'inactif' };
@@ -82,7 +97,7 @@ async function executer(base: BaseCompagnie) {
   try {
     rep = await fetch('api/sync', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-      body: JSON.stringify({ depuis: Number(localStorage.getItem(CLE_VERSION) ?? 0), changements }),
+      body: JSON.stringify({ depuis: versionRecue(), changements }),
     });
   } catch {
     changerEtat({ ...etat, statut: 'hors ligne' });
