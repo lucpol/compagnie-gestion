@@ -83,7 +83,7 @@ export const PIECES_MAUTEURS: Piece[] = [
       'Surréaliste, humoristique, onirique ! (Sud Ouest)\n' +
       'Éblouissant, bouleversant ! (La Montagne)\n' +
       "Une farce sociale d'un burlesque grinçant, qui a de la verve, de la drôlerie, une force de frappe ! (Gilles Costaz)",
-    photos: 'je-revais-trio.jpg | [crédit à confirmer]\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    photos: 'je-revais-trio-rire.jpg\nje-revais-porte-voix.jpg\nje-revais-arche-duo.jpg\nje-revais-comedienne.jpg\nje-revais-telescope.jpg\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
     ateliers:
       "Rencontre avec l'auteur et l'équipe après la représentation.\n\n" +
       "Atelier d'écriture en classe sur la différence et le handicap, avant la représentation : Benjamin Oppert intervient dans les classes depuis la création.\n\n" +

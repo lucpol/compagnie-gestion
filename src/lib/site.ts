@@ -60,7 +60,7 @@ interface Photo { src: string; credit: string; locale: boolean; cadrage: string 
 
 /** Cadrage par défaut des photos fournies avec l'outil (position verticale des personnages). */
 const CADRAGES: Record<string, string> = {
-  'moustiques-3.jpg': '50% 55%', 'je-revais-1.jpg': '50% 18%', 'je-revais-scene.jpg': '50% 60%', 'je-revais-trio.jpg': '50% 25%',
+  'moustiques-3.jpg': '50% 55%', 'je-revais-1.jpg': '50% 18%', 'je-revais-scene.jpg': '50% 60%', 'je-revais-trio-rire.jpg': '50% 5%', 'je-revais-porte-voix.jpg': '50% 25%', 'je-revais-arche-duo.jpg': '50% 30%',
   // Photos de scène de #Moustiques (Mona Le Thanh), au format paysage : cadrage horizontal sur les personnages.
   'moustiques-lutte.jpg': '52% 40%', 'moustiques-oreille.jpg': '40% 30%', 'moustiques-cochons.jpg': '45% 30%',
   'moustiques-bureau.jpg': '30% 30%', 'moustiques-masque.jpg': '62% 30%', 'moustiques-refuge.jpg': '50% 45%',
