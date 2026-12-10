@@ -21,6 +21,7 @@ import Catalogue from './pages/Catalogue';
 import PieceFiche from './pages/PieceFiche';
 import Financements from './pages/Financements';
 import AppelFiche from './pages/AppelFiche';
+import DossierAide from './pages/DossierAide';
 import Menu from './pages/Menu';
 import Envoi from './pages/Envoi';
 import Carte from './pages/Carte';
@@ -100,6 +101,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/catalogue/:id" element={<PieceFiche />} />
           <Route path="/financements" element={<Financements />} />
           <Route path="/financements/:id" element={<AppelFiche />} />
+          <Route path="/financements/:id/dossier" element={<DossierAide />} />
           <Route path="/menu" element={<Menu />} />
           <Route path="/envoi" element={<Envoi />} />
           <Route path="/carte" element={<Carte />} />

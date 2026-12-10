@@ -1,6 +1,8 @@
 import type { Appel, Demande, Echange, Facture, Newsletter, Obligation } from '../db';
 import { enRetard as actionEnRetard, type Action } from './actions';
 import { appelsARappeler } from './agenda';
+import { reperesARappeler } from './aides';
+import type { RepereAide } from '../data/aides-2027';
 import { enRetard as factureEnRetard } from './facturation';
 import type { RelanceAuto } from './relances';
 import { decrireSauvegardeAuto, type EtatSauvegarde } from './sauvegarde';
@@ -35,6 +37,8 @@ export interface SourcesNotifications {
   sauvegarde?: EtatSauvegarde | null;
   /** Relances automatiques (pistes et envois sans réponse), voir relances.ts. */
   relancesAuto?: RelanceAuto[];
+  /** Calendrier des aides (src/data/aides-2027.ts) : les repères pas encore suivis sont signalés 6 semaines avant. */
+  reperes?: RepereAide[];
 }
 
 const pluriel = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;
@@ -108,7 +112,16 @@ export function calculerNotifications(s: SourcesNotifications, auj: string, main
     const jours = Math.round((new Date(`${a.dateLimite}T12:00`).getTime() - new Date(`${auj}T12:00`).getTime()) / 86_400_000);
     res.push({
       cle: `appel:${a.id}:${a.dateLimite}`, genre: 'financement', titre: `Date limite ${jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`}`,
-      detail: court([a.titre, a.organisme].filter(Boolean).join(' · ')), lien: `/financements/${a.id}`, date: a.dateLimite, urgente: jours <= 7,
+      detail: court([a.titre, a.organisme].filter(Boolean).join(' · ')) + (a.aConfirmer ? ' · date à confirmer' : ''), lien: `/financements/${a.id}`, date: a.dateLimite, urgente: jours <= 7,
+    });
+  }
+  // 5 bis. Calendrier des aides : un appel repéré pour Mauteurs, pas encore suivi, ferme dans moins de 6 semaines.
+  for (const { repere: r, jours } of reperesARappeler(s.reperes ?? [], s.appels, auj)) {
+    res.push({
+      cle: `repere:${r.cle}:${r.dateLimite}`, genre: 'financement',
+      titre: `Appel à projets : clôture ${jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`}`,
+      detail: court(`${r.titre} · ${r.organisme}`) + (r.confirme ? '' : ' · date à confirmer'),
+      lien: `/financements?vue=calendrier#${r.cle}`, date: r.dateLimite, urgente: jours <= 7,
     });
   }
 
