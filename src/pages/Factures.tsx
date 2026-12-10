@@ -55,7 +55,7 @@ export default function Factures() {
                 <li key={f.id}>
                   <Link className="ligne" to={`/factures/${f.id}`}>
                     <div className="titre">{LIBELLES[f.type]} {f.numero || '(brouillon)'} · {f.objet || 'Sans objet'}</div>
-                    <div className="discret">{formatDate(f.date)} · {i?.nom ?? f.client.split('\n')[0] ?? ''}{plusieurs && ` · ${emetteurDe(f, reglage).nom}`}{f.echeance && f.type === 'facture' && f.statut === 'Émise' && ` · échéance ${formatDate(f.echeance)}`}</div>
+                    <div className="discret">{formatDate(f.date)} · {i?.nom ?? (f.client ?? '').split('\n')[0]}{plusieurs && ` · ${emetteurDe(f, reglage).nom}`}{f.echeance && f.type === 'facture' && f.statut === 'Émise' && ` · échéance ${formatDate(f.echeance)}`}</div>
                   </Link>
                   <strong className="montant">{euros(totaux(f.lignes, assujetti(f)).ttc)}</strong>
                   <span className={`badge${enRetard(f, aujourdhui()) ? ' s-refuse' : f.statut === 'Payée' || f.statut === 'Accepté' ? ' s-programme' : ''}`}>{enRetard(f, aujourdhui()) ? 'En retard' : f.statut}</span>

@@ -47,11 +47,25 @@ export function EnTeteCategorie() {
   const { pathname } = useLocation();
   const s = situer(pathname);
   const nouvelles = useNouvellesDemandes();
+  const rangee = useRef<HTMLElement>(null);
+  const [suite, setSuite] = useState({ gauche: false, droite: false });
+  // Sur téléphone, la rangée défile : on montre l'onglet actif et un fondu du côté où il reste des onglets.
+  useEffect(() => {
+    const el = rangee.current;
+    if (!el) return;
+    const mesurer = () => setSuite({ gauche: el.scrollLeft > 4, droite: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    const actif = el.querySelector<HTMLElement>('a.actif');
+    if (actif && el.scrollWidth > el.clientWidth) el.scrollLeft = actif.offsetLeft - (el.clientWidth - actif.offsetWidth) / 2;
+    mesurer();
+    el.addEventListener('scroll', mesurer, { passive: true });
+    window.addEventListener('resize', mesurer);
+    return () => { el.removeEventListener('scroll', mesurer); window.removeEventListener('resize', mesurer); };
+  }, [pathname]);
   if (!s) return null;
   return (
     <div className="entete-categorie">
       {s.categorie.onglets.length > 1 && (
-        <nav className="sous-onglets" aria-label={s.categorie.label}>
+        <nav ref={rangee} className={`sous-onglets${suite.gauche ? ' suite-gauche' : ''}${suite.droite ? ' suite-droite' : ''}`} aria-label={s.categorie.label}>
           {s.categorie.onglets.map((o) => (
             <Link key={o.to} to={o.to} className={o === s.onglet ? 'actif' : ''} aria-current={o === s.onglet ? 'page' : undefined}>
               <span className="libelle-long">{o.label}</span><span className="libelle-court">{o.court ?? o.label}</span>
