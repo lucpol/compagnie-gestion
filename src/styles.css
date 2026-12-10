@@ -605,3 +605,6 @@ main { position: relative; }
 /* La rangée des sous-onglets laisse la place à la cloche. */
 @media (min-width: 761px) { .sous-onglets { padding-right: 4rem; } }
 @media (max-width: 760px) { .cloche { top: .5rem; right: .8rem; } }
+.tag-claude { margin-left: .4rem; background: var(--accent-doux); color: var(--accent); border-color: var(--laiton); font-weight: 600; }
+.case-claude { display: flex; gap: .6rem; align-items: flex-start; margin: .4rem 0 .8rem; font-size: .92rem; cursor: pointer; }
+.case-claude input { width: auto; margin-top: .2rem; }

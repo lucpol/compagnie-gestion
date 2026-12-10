@@ -147,6 +147,18 @@ Si des actions déjà décidées manquent, le bouton « Ajouter les actions déj
 
 Une action passée la date d'échéance sans être complétée compte « en retard ». Pour garder la trace d'une action qu'on ne fera pas, choisissez « Abandonnée » plutôt que de la supprimer.
 
+### Confier une action à Claude
+
+Sur la fiche d'une action, la case **« À confier à Claude »** signale que Claude peut préparer le travail : un courrier, un dossier, une recherche, une page du site… Les actions cochées portent l'étiquette « À confier à Claude » dans la liste, et le bouton **« À confier à Claude »** (en haut, et parmi les filtres) les rassemble.
+
+Quand Benjamin Oppert dit à Claude « lance les actions cochées », Claude lit ces actions, fait le travail, puis :
+
+- passe chaque action **« En cours »** (le journal note « travail lancé par Claude ») ;
+- **décoche** la case ;
+- écrit dans les **commentaires** ce qu'il a fait et où le trouver (commentaire qui commence par « Claude : »).
+
+Claude ne voit que les actions (pas le carnet d'adresses ni les factures), et ne peut que les passer « En cours » et les commenter. C'est Benjamin qui les marque « Complétée » après relecture.
+
 ## Tableaux de bord (/pilotage)
 
 

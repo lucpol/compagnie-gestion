@@ -59,6 +59,10 @@ export interface Action {
   reference: string;
   echeance: string;
   priorite: Priorite;
+  /** Cochée : Claude peut lancer le travail de cette action (lettre, dossier, recherche…) quand on le lui demande. */
+  aConfierAClaude: boolean;
+  /** Date ISO où la case a été cochée. */
+  confieeLe: string;
   commentaires: Commentaire[];
   journal: EntreeJournal[];
   creeLe: string;
@@ -67,7 +71,7 @@ export interface Action {
 
 export const DEFAUTS_ACTION = {
   titre: '', details: '', role: 'projet', etat: 'À faire', source: 'Autre', origine: '', reference: '', echeance: '',
-  priorite: 'Normale', commentaires: [] as Commentaire[], journal: [] as EntreeJournal[], creeLe: '', modifieLe: '',
+  priorite: 'Normale', aConfierAClaude: false, confieeLe: '', commentaires: [] as Commentaire[], journal: [] as EntreeJournal[], creeLe: '', modifieLe: '',
 };
 
 const idCourt = () => Math.random().toString(36).slice(2, 10);
@@ -107,6 +111,15 @@ const formatCourt = (iso: string) => {
   return new Date(a, m - 1, j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
+/** Coche ou décoche « À confier à Claude », avec une ligne au journal. */
+export function confierAClaude(a: Action, oui: boolean, quand = new Date().toISOString()): Action {
+  if (!!a.aConfierAClaude === oui) return a;
+  return {
+    ...a, aConfierAClaude: oui, confieeLe: oui ? quand : '', modifieLe: quand,
+    journal: [...a.journal, { date: quand, type: 'modification', texte: oui ? 'À confier à Claude' : 'Retirée de « À confier à Claude »' }],
+  };
+}
+
 const LIBELLES: Partial<Record<keyof Action, string>> = {
   titre: 'intitulé', details: 'détails', role: 'rôle', source: 'source', origine: 'origine', echeance: 'échéance', priorite: 'priorité',
 };
@@ -124,7 +137,7 @@ export function modifier(avant: Action, apres: Action, quand = new Date().toISOS
     else if (k === 'priorite' || k === 'source') changes.push(`${nom} : ${String(apres[k])}`);
     else changes.push(nom);
   }
-  let r: Action = { ...apres, etat: avant.etat, journal: avant.journal, commentaires: avant.commentaires };
+  let r: Action = { ...apres, etat: avant.etat, journal: avant.journal, commentaires: avant.commentaires, aConfierAClaude: avant.aConfierAClaude, confieeLe: avant.confieeLe };
   if (changes.length) r = { ...r, modifieLe: quand, journal: [...r.journal, { date: quand, type: 'modification', texte: `Modifié : ${changes.join(', ')}` }] };
   if (apres.etat !== avant.etat) r = changerEtat(r, apres.etat, '', quand);
   return r;
