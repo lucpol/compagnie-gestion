@@ -344,6 +344,12 @@ export interface Appel {
   lien: string;
   statut: (typeof STATUTS_APPEL)[number];
   notes: string;
+  /** Pièce présentée dans le dossier (préremplissage). */
+  pieceId?: number;
+  /** Repère du calendrier des aides dont vient ce financement (src/data/aides-2027.ts). */
+  repere?: string;
+  /** Date limite estimée, pas encore publiée par l'organisme. */
+  aConfirmer?: boolean;
 }
 
 /** Liste de diffusion : un ensemble de destinataires réutilisable pour les envois groupés. */
@@ -807,7 +813,7 @@ export function nouvelEvenement(p: Partial<Evenement> = {}): Evenement {
 
 export function nouvelAppel(p: Partial<Appel> = {}): Appel {
   return {
-    titre: '', type: 'Subvention', organisme: '', dateLimite: '', rappelJours: 21, montant: '', lien: '', statut: 'Repéré',
+    titre: '', type: 'Subvention', organisme: '', dateLimite: '', rappelJours: 42, montant: '', lien: '', statut: 'Repéré',
     notes: '', ...p,
   };
 }

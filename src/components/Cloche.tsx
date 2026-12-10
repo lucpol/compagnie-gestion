@@ -6,6 +6,7 @@ import { calculerNotifications, marquerVues, nonVues, suivreVues, vues, type Not
 import { chargerRelances } from '../lib/relances';
 import { lireEtatSauvegarde, type EtatSauvegarde } from '../lib/sauvegarde';
 import { lues, suivreLues } from '../lib/veille';
+import { REPERES_AIDES } from '../data/aides-2027';
 
 const ICONES: Record<Notification['genre'], string> = {
   veille: '✉', demande: '✎', action: '✓', relance: '↻', financement: '€', facture: '€', obligation: '⚑', sauvegarde: '⛁',
@@ -25,7 +26,7 @@ export function useNotifications() {
   useEffect(() => { const a = suivreVues(() => setVersion((x) => x + 1)); const b = suivreLues(() => setVersion((x) => x + 1)); return () => { a(); b(); }; }, []);
   const auj = aujourdhui();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const toutes = useMemo(() => (sources ? calculerNotifications({ ...sources, veilleLues: lues(), sauvegarde }, auj) : []), [sources, sauvegarde, auj, version]);
+  const toutes = useMemo(() => (sources ? calculerNotifications({ ...sources, veilleLues: lues(), sauvegarde, reperes: REPERES_AIDES }, auj) : []), [sources, sauvegarde, auj, version]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const nouvelles = useMemo(() => nonVues(toutes, vues()), [toutes, version]);
   return { toutes, nouvelles };

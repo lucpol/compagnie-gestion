@@ -69,7 +69,7 @@ La **cloche**, en haut à droite de chaque page, rassemble ce qui demande votre 
 - **Actions** : les actions du Suivi des actions en retard, et celles prévues pour aujourd'hui.
 - **Relances prêtes à envoyer** : les institutions qui n'ont pas répondu à un envoi depuis 10 jours ; le brouillon de relance est prêt sur la page Relances.
 - **Relances** : les autres relances prévues à la main, du jour ou en retard.
-- **Financements** : la date limite d'un appel approche (selon le rappel choisi sur l'appel).
+- **Financements** : la date limite d'un appel approche (selon le rappel choisi sur l'appel, 6 semaines par défaut), ou un appel du calendrier des aides pas encore suivi ferme dans moins de 6 semaines.
 - **Factures** : les factures émises dont l'échéance de paiement est passée.
 - **Association** : une échéance dépassée ou dans les 7 jours.
 - **Sauvegarde** : la sauvegarde automatique n'est pas activée, n'a jamais eu lieu ou date de plus de 2 jours.
@@ -643,11 +643,40 @@ Les comptes suivent l'argent qui entre et qui sort, structure par structure.
 ## Financements (/financements)
 
 
-Les financements regroupent les subventions, appels à projets, résidences, aides à l'écriture, prix et bourses, mécénat. La liste montre par défaut ceux en cours (repérés, en préparation, déposés).
+Les financements regroupent les subventions, appels à projets, résidences, aides à l'écriture, prix et bourses, mécénat. La page a deux vues : **Mes dossiers** et **Calendrier des aides**.
 
-La fiche contient : titre, type, organisme (DRAC, Région, Département, Ville, SACD, Beaumarchais-SACD, ARTCENA, CNL, ADAMI, SPEDIDAM, ONDA, fondation…), institution liée, **date limite de dépôt**, **rappel** (7 à 60 jours avant), statut (Repéré, En préparation, Déposé, Accepté, Refusé, Abandonné), montant, projet concerné, lien vers le règlement ou la plateforme, notes (pièces à fournir, contacts).
+### Mes dossiers
 
-La date limite apparaît dans l'agenda, et le rappel sur l'accueil (« Dossiers à déposer bientôt »).
+La liste montre par défaut les dossiers en cours (repérés, en préparation, déposés).
+
+La fiche contient : titre, type, organisme (DRAC, Région, Département, Ville, SACD, Beaumarchais-SACD, ARTCENA, CNL, ADAMI, SPEDIDAM, ONDA, fondation…), institution liée, **date limite de dépôt**, case **date à confirmer** (date estimée, pas encore publiée), **rappel** (6 semaines avant par défaut, de 7 à 60 jours), statut (Repéré, En préparation, Déposé, Accepté, Refusé, Abandonné), montant, projet concerné, **pièce présentée**, lien vers le règlement ou la plateforme, notes (pièces à fournir, contacts). Un dossier venu du calendrier montre en bas son repère : pour Mauteurs, conditions, montant et source.
+
+La date limite apparaît dans l'agenda, et le rappel sur l'accueil (« Dossiers à déposer bientôt ») et dans la cloche.
+
+### Calendrier des aides
+
+Le calendrier montre, mois par mois, les dates limites utiles à Mauteurs : DRAC Île-de-France (aide au projet, compagnonnage, fonds d'accessibilité), Région Île-de-France (aide à la création), Ville de Paris (« L'art d'être ensemble », aide à la diffusion), Culture et Santé (Île-de-France et régions où « Je rêvais d'un autre monde » tourne), FDVA, ARTCENA, Beaumarchais-SACD, festival Off d'Avignon, départements (prévention du harcèlement). Chaque ligne dit pourquoi l'appel intéresse Mauteurs, la pièce visée, le montant et la source.
+
+- Une date **« à confirmer »** est estimée d'après l'édition précédente : la vérifier sur le site de l'organisme quand il publie son calendrier.
+- Le filtre par pièce (Moustiques, Je rêvais d'un autre monde, Nouvelle création) et la case « Montrer les dates passées » affinent la liste.
+- **Suivre** crée le dossier dans « Mes dossiers », avec le lien, les conditions dans les notes, la pièce et un rappel 6 semaines avant. « Suivre les N appels affichés » les crée tous d'un coup.
+- Même sans le suivre, un appel du calendrier qui ferme dans moins de 6 semaines est signalé dans la cloche.
+
+Les dates ont été relevées le 10 décembre 2026. Elles sont à revoir chaque automne.
+
+### Dossier prérempli
+
+Sur la fiche d'un dossier, **Préparer le dossier** enregistre la fiche et ouvre le dossier prérempli. Il reprend :
+
+- **la structure qui dépose** : l'association (Réglages > Facturation et Compagnie) avec SIRET, APE, licence, régime de TVA, représentant ;
+- **la pièce** : titre, auteur, public, durée, interprètes, distribution, thème, soutiens, résumé (catalogue) ;
+- **le projet** lié : type, dates, description ;
+- **la diffusion** : représentations jouées et à venir de la pièce (agenda), contrats signés (ventes) ;
+- **le budget prévisionnel** du projet par catégorie, avec un avertissement s'il n'est pas à l'équilibre ;
+- **le dépôt** : date limite, lien, conditions ;
+- **les pièces à fournir**, avec celles dont l'outil a déjà l'information.
+
+En haut, « À compléter avant le dépôt » liste les champs vides et où les remplir. Chaque partie a un bouton **Copier** pour la coller dans le formulaire en ligne de l'organisme ; « Copier tout le texte » prend tout. **Télécharger en PDF** produit le dossier à la charte interne (fond blanc), à relire avant le dépôt.
 
 # Association
 
