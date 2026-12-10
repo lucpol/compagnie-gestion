@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { aujourdhui, db, formatDate } from '../db';
 import { Vide } from '../components/ui';
@@ -61,7 +61,8 @@ function LigneAction({ a, auj, avecRole }: { a: Action; auj: string; avecRole?: 
 export default function Actions() {
   const actions = useLiveQuery(() => db.actions.toArray(), [], [] as Action[]);
   const [filtre, setFiltre] = useState<Filtre>('ouvertes');
-  const [role, setRole] = useState('');
+  const [params] = useSearchParams();
+  const [role, setRole] = useState(params.get('role') ?? '');
   const [source, setSource] = useState('');
   const [q, setQ] = useState('');
   const [vue, setVue] = useState<'roles' | 'liste'>('roles');

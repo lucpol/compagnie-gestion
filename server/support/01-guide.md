@@ -42,7 +42,7 @@ Sur ordinateur, le menu de gauche compte **8 catégories**, puis, en bas, **Aide
 
 | Catégorie | Sous-onglets |
 | --- | --- |
-| Accueil | Accueil, Suivi des actions, Tableaux de bord, Agenda |
+| Accueil | Accueil, Tableau de bord du lundi, Suivi des actions, Tableaux de bord, Agenda |
 | Carnet d'adresses | Institutions (avec la carte), Contacts, Échanges |
 | Démarchage | Cibles, Listes de diffusion, Courriers, Envoi groupé, Suivi du démarchage, Relances, Exporter |
 | Pièces et ventes | Catalogue, Projets, Ventes |
@@ -115,6 +115,30 @@ La page d'accueil est le tableau de bord du jour. De haut en bas :
 - **Relances des 30 prochains jours**, avec celles en retard en rouge. Le bouton « ✓ Fait » marque une relance comme faite.
 - **Où en est le démarchage** : le nombre d'institutions à chaque statut (À contacter, Contacté, En discussion, Intéressé, Programmé, Refusé, En sommeil). Un clic sur un chiffre ouvre la liste filtrée.
 - **Derniers échanges** : les six plus récents.
+
+## Tableau de bord du lundi (/tableau-de-bord)
+
+Une seule page, pensée pour Benjamin le lundi matin : en deux minutes, il voit où en est la compagnie et ce qu'il doit trancher. Rien à saisir : tout vient des Ventes, du Suivi des actions, des factures, des demandes du site et de la cloche.
+
+- **En haut, cinq chiffres** : les dates signées de la saison face à l'objectif du plan de diffusion, le chiffre signé (cessions des dates signées), le chiffre prévu (le signé plus le probable des pistes ouvertes, pondéré par la chance de signer de chaque étape), ce qui est encaissé dans l'année, et le nombre de sujets qui attendent Benjamin.
+- **Ce qui vous attend** : les actions de Benjamin encore ouvertes (rôle « Benjamin Oppert (PDG) » dans le Suivi des actions), les options posées qui arrivent à échéance dans 15 jours (à confirmer ou à lever), les demandes du site non traitées et les devis acceptés pas encore facturés. Les urgences (point rouge) passent en tête.
+- **Les 5 actions de la semaine** : les actions de l'équipe à pousser en priorité. L'ordre tient compte du retard, de l'échéance dans la semaine, de la priorité haute et des actions déjà commencées.
+- **Dates signées à venir**, avec le lieu, le mois, la pièce, le nombre de dates et le montant. Une ligne signale ce qui a été signé depuis lundi.
+- **Le chiffre des trois prochains mois** : dates et chiffre probables, mois par mois, face à l'objectif du plan.
+- **Relances et alertes** : les mêmes que la cloche (relances prêtes, actions en retard, factures impayées, dates limites…).
+
+Pour qu'une décision apparaisse dans « Ce qui vous attend », il suffit de créer une action dans le Suivi des actions avec le rôle « Benjamin Oppert (PDG) ». Le bouton « Imprimer » donne la page sur papier.
+
+### Le bilan mensuel en PDF
+
+En bas de la page, choisissez le mois puis **« Télécharger le bilan en PDF »**. Le bilan suit la charte des documents internes (fond blanc, titres Alegreya, filets laiton, logo) et tient en une ou deux pages :
+
+- **les chiffres du mois** : dates signées (face à l'objectif), cessions signées, représentations, lieux qui ont répondu, facturé, encaissé, messages envoyés et reçus, devis, actions terminées ;
+- **ce qui a avancé** : contrats signés, représentations jouées, actions terminées, dossiers de financement déposés ;
+- **ce qui bloque** : actions en retard ou en suspens, pistes à relancer ou sans prochaine action, factures impayées, échéances de l'association dépassées, relances prêtes ;
+- **ce qui vient** : dates et chiffre probables des trois mois suivants, et les échéances du mois suivant.
+
+Le mois proposé est le mois précédent (le mois en cours à partir du 25). Un mois en cours est arrêté au jour du téléchargement.
 
 ## Suivi des actions (/actions)
 

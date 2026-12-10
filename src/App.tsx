@@ -46,6 +46,7 @@ import Support from './pages/Support';
 import Actions from './pages/Actions';
 import ActionFiche from './pages/ActionFiche';
 import Newsletter from './pages/Newsletter';
+import TableauBord from './pages/TableauBord';
 import { useCallback, useEffect, useState } from 'react';
 import { EnTeteCategorie, MenuPrincipal, RechercheRapide, useMemoireOnglets, useRaccourciRecherche } from './components/Navigation';
 import { appliquerCharte } from './lib/charte';
@@ -77,6 +78,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
         <GardePage>
         <Routes>
           <Route path="/" element={<Accueil />} />
+          <Route path="/tableau-de-bord" element={<TableauBord />} />
           <Route path="/institutions" element={<Institutions />} />
           <Route path="/institutions/:id" element={<InstitutionFiche />} />
           <Route path="/institutions/:id/rendez-vous" element={<RendezVous />} />
