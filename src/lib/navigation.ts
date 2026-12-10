@@ -1,4 +1,4 @@
-/** Le menu : 7 catégories, chacune avec ses sous-onglets, et Réglages à part. */
+/** Le menu : 8 catégories, chacune avec ses sous-onglets, et Réglages à part. */
 export interface Onglet {
   to: string;
   label: string;
@@ -15,7 +15,6 @@ export const CATEGORIES: Categorie[] = [
     { to: '/actions', label: 'Suivi des actions', court: 'Actions' },
     { to: '/pilotage', label: 'Tableaux de bord', court: 'Tableaux' },
     { to: '/agenda', label: 'Agenda' },
-    { to: '/newsletter', label: 'Newsletter', court: 'Veille' },
   ] },
   { cle: 'carnet', label: "Carnet d'adresses", court: 'Carnet', ico: '⌂', onglets: [
     { to: '/institutions', label: 'Institutions', aussi: ['/carte'] },
@@ -48,6 +47,10 @@ export const CATEGORIES: Categorie[] = [
     { to: '/site', label: 'Site internet', court: 'Site' },
     { to: '/demandes', label: 'Demandes du site', court: 'Demandes' },
     { to: '/charte', label: 'Charte graphique', court: 'Charte' },
+  ] },
+  // La veille du vendredi : une catégorie à part, sous « Image et site ».
+  { cle: 'newsletter', label: 'Newsletter', court: 'Veille', ico: '✉', onglets: [
+    { to: '/newsletter', label: 'Newsletter', court: 'Veille' },
   ] },
 ];
 
@@ -95,7 +98,7 @@ export function destination(c: Categorie): string {
 
 /** Sur téléphone : la barre du bas, puis ce qu'ouvre « Plus ». */
 export const BARRE_MOBILE = ['accueil', 'carnet', 'demarchage', 'finances'];
-export const PLUS_MOBILE = ['pieces', 'association', 'image', 'aide', 'reglages'];
+export const PLUS_MOBILE = ['pieces', 'association', 'image', 'newsletter', 'aide', 'reglages'];
 
 /** Recherche rapide dans les onglets (sans accents ni majuscules). */
 export const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

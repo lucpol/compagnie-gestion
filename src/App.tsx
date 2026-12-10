@@ -1,6 +1,7 @@
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import logoM from './assets/mauteurs-M.png';
 import GardePage from './components/GardePage';
+import Cloche from './components/Cloche';
 import Accueil from './pages/Accueil';
 import Institutions from './pages/Institutions';
 import InstitutionFiche from './pages/InstitutionFiche';
@@ -69,6 +70,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
         <EtatSynchro utilisateur={utilisateur} />
       </nav>
       <main>
+        <Cloche />
         <EnTeteCategorie />
         <GardePage>
         <Routes>

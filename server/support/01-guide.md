@@ -38,29 +38,46 @@ L'icône M de Mauteurs apparaît alors avec vos autres applications.
 ## Se repérer : le menu
 
 
-Sur ordinateur, le menu de gauche compte **7 catégories**, puis, en bas, **Aide et support** et **Réglages** :
+Sur ordinateur, le menu de gauche compte **8 catégories**, puis, en bas, **Aide et support** et **Réglages** :
 
 | Catégorie | Sous-onglets |
 | --- | --- |
-| Accueil | Accueil, Suivi des actions, Tableaux de bord, Agenda, Newsletter |
+| Accueil | Accueil, Suivi des actions, Tableaux de bord, Agenda |
 | Carnet d'adresses | Institutions (avec la carte), Contacts, Échanges |
 | Démarchage | Cibles, Listes de diffusion, Courriers, Envoi groupé, Suivi du démarchage, Exporter |
 | Pièces et ventes | Catalogue, Projets, Ventes |
 | Finances | Devis et factures, Comptes et budgets, Financements |
 | Association | Association, RGPD |
 | Image et site | Site internet, Demandes du site, Charte graphique |
+| Newsletter | La veille du vendredi |
 | Aide et support | Le chat d'aide et le guide en ligne (icône de bulle avec un point d'interrogation) |
 | Réglages | Réglages, Import Open Data |
 
 - Les **sous-onglets** de la catégorie s'affichent en haut de la page.
 - Un clic sur une catégorie rouvre le **dernier sous-onglet** que vous y avez consulté.
-- Le petit chiffre à droite d'une catégorie indique son nombre de sous-onglets. Une pastille dorée signale ce qui attend : sur « Accueil », une veille du vendredi pas encore lue ; sur « Image et site », des demandes reçues par le site et pas encore traitées.
+- Le petit chiffre à droite d'une catégorie indique son nombre de sous-onglets. Une pastille dorée signale ce qui attend : sur « Newsletter », une veille du vendredi pas encore lue ; sur « Image et site », des demandes reçues par le site et pas encore traitées.
+- **La cloche**, en haut à droite de chaque page, rassemble les notifications (voir ci-dessous).
 - En bas du menu : votre identifiant et l'état de la synchronisation (« À jour », « Synchronisation… », « Hors ligne »).
+
+## Les notifications (la cloche)
+
+La **cloche**, en haut à droite de chaque page, rassemble ce qui demande votre attention. Le chiffre sur la cloche compte les notifications **nouvelles** ; un clic ouvre la liste, et chaque ligne mène à la bonne page.
+
+- **Nouvelle veille du vendredi** : un numéro pas encore ouvert. La notification disparaît quand vous ouvrez le numéro.
+- **Demandes du site** : les demandes reçues par le formulaire et pas encore traitées.
+- **Actions** : les actions du Suivi des actions en retard, et celles prévues pour aujourd'hui.
+- **Relances** : les relances de démarchage du jour ou en retard.
+- **Financements** : la date limite d'un appel approche (selon le rappel choisi sur l'appel).
+- **Factures** : les factures émises dont l'échéance de paiement est passée.
+- **Association** : une échéance dépassée ou dans les 7 jours.
+- **Sauvegarde** : la sauvegarde automatique n'est pas activée, n'a jamais eu lieu ou date de plus de 2 jours.
+
+Les plus urgentes sont en tête, avec une icône rouge. Ouvrir la cloche efface le chiffre ; une notification reste dans la liste tant que la situation dure (par exemple tant que la facture n'est pas payée), et le chiffre revient si elle change (une action de plus en retard). Comme la veille, ce qui a été vu est retenu **sur cet appareil**.
 
 ## Sur téléphone
 
 
-Sur téléphone, le menu devient une **barre en bas de l'écran** : Accueil, Carnet, Démarchage, Finances et **Plus**. « Plus » ouvre les autres catégories (Pièces et ventes, Association, Image et site, Aide et support, Réglages) sous forme de pastilles. Les sous-onglets restent en haut de la page et défilent du bout du doigt.
+Sur téléphone, le menu devient une **barre en bas de l'écran** : Accueil, Carnet, Démarchage, Finances et **Plus**. « Plus » ouvre les autres catégories (Pièces et ventes, Association, Image et site, Newsletter, Aide et support, Réglages) sous forme de pastilles. Les sous-onglets restent en haut de la page et défilent du bout du doigt.
 
 
 ## La recherche rapide (Ctrl K)
@@ -193,7 +210,7 @@ Un numéro s'affiche en trois parties :
 
 **Chercher** : la barre de recherche fouille toutes les veilles reçues. Chaque résultat renvoie au numéro qui le contient.
 
-**La notification** : tant qu'une nouvelle veille n'a pas été lue, une pastille apparaît sur « Accueil » dans le menu et sur l'onglet Newsletter, et un bandeau sur la page d'accueil. Ouvrir le numéro la fait disparaître (sur cet appareil).
+**La notification** : tant qu'une nouvelle veille n'a pas été lue, une pastille apparaît sur « Newsletter » dans le menu et sur la cloche des notifications, et un bandeau sur la page d'accueil. Ouvrir le numéro la fait disparaître (sur cet appareil).
 
 # Carnet d'adresses
 
