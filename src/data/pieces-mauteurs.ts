@@ -17,7 +17,7 @@ export const PIECES_MAUTEURS: Piece[] = [
     statut: 'Disponible en diffusion',
     surLeSite: true,
     univers: { dominante: '#489890', accent: '#f4c32e' },
-    accroche: "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Quatre comédiens, vingt personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
+    accroche: "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Deux comédiennes, deux comédiens, dix-huit personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
     theme: "le harcèlement, de l'école au travail",
     ageMin: 10,
     citations:
@@ -25,8 +25,9 @@ export const PIECES_MAUTEURS: Piece[] = [
       'Rythme soutenu avec brio et justesse ! Des scènes inspirées des méthodes du cinéma ! (Movifax)\n' +
       'Texte percutant qui interroge avec justesse et nuance les rouages de la violence. Bouleversant et nécessaire ! (Avignon-et-moi.fr)',
     photos:
-      'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
-      'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
+      'moustiques-lutte.jpg | Photo : Mona Le Thanh\nmoustiques-oreille.jpg | Photo : Mona Le Thanh\nmoustiques-cochons.jpg | Photo : Mona Le Thanh\n' +
+      'moustiques-bureau.jpg | Photo : Mona Le Thanh\nmoustiques-masque.jpg | Photo : Mona Le Thanh\nmoustiques-refuge.jpg | Photo : Mona Le Thanh\n' +
+      "moustiques-livre.jpg | Le texte, publié à L'Avant-Scène Théâtre | haut\nmoustiques-affiche.jpg | Affiche du spectacle",
     ateliers:
       "En classe : un atelier d'écriture sur le harcèlement, après la représentation, pour que les élèves mettent leurs propres mots sur ce qu'ils ont vu.\n\n" +
       "Pour les départements et les collectivités : du théâtre-forum, où les participants rejouent une scène et cherchent ensemble comment en changer la fin. C'est la forme de la commande du Conseil départemental de Seine-et-Marne.\n\n" +
@@ -40,9 +41,9 @@ export const PIECES_MAUTEURS: Piece[] = [
     soutiens: "Région Île-de-France, Spedidam, Association Traits d'Union, Théâtre Le Hublot, Fonds Émergence & création du Festival Off Avignon",
     resume:
       "Dans un couloir du collège Saint-Exupéry, Léo exige de Tom 50 € pour le lendemain. Olive passe et demande si ça va. Tom répond « oui oui, pas de problème ». Puis la scène se fige, et deux témoins la rembobinent pour trouver l'instant où tout a basculé.\n\n" +
-      "Vingt personnages, joués par deux comédiennes et deux comédiens, se croisent dans des histoires entremêlées, avec une enquête en fil rouge : une personne a disparu. La pièce traverse toutes les formes de harcèlement (physique, verbal, moral, sexuel, en ligne) et suit leur trace de l'enfance au monde du travail. Elle montre sans expliquer : comment on devient harceleur, pourquoi on se fait harceler, pourquoi les témoins se taisent.\n\n" +
+      "Dix-huit personnages, joués par deux comédiennes et deux comédiens, se croisent dans des histoires entremêlées, avec une enquête en fil rouge : une personne a disparu. La pièce traverse toutes les formes de harcèlement (physique, verbal, moral, sexuel, en ligne) et suit leur trace de l'enfance au monde du travail. Elle montre sans expliquer : comment on devient harceleur, pourquoi on se fait harceler, pourquoi les témoins se taisent.\n\n" +
       "La mise en scène emprunte au cinéma : retours en arrière, arrêts sur image, scènes rejouées au moment de la bascule pour repartir autrement. L'humour laisse au public le temps de respirer. RFI parle d'« une pièce qui fait mouche, prend à la gorge et nous fait respirer ».\n\n" +
-      "La pièce est née d'une commande du Conseil départemental de Seine-et-Marne, pour du théâtre-forum en collège, prolongée par une résidence d'écriture au lycée Newton de Clichy-la-Garenne soutenue par la Région Île-de-France. Elle a été créée au festival Off d'Avignon 2025 : 20 représentations à l'Espace Alya, avec le soutien du fonds Émergence et création du Off.",
+      "La pièce est née d'une commande du Conseil départemental de Seine-et-Marne, pour du théâtre-forum en collège, prolongée par une résidence d'écriture au lycée Newton de Clichy-la-Garenne soutenue par la Région Île-de-France. Elle a été créée au festival Off d'Avignon 2025 : 20 représentations à l'Espace Alya, avec le soutien du fonds Émergence et création du Off. Le texte est publié à L'Avant-Scène Théâtre.",
     distribution:
       'Texte et mise en scène : Benjamin Oppert\n' +
       'Avec : Magali Faure, Géraldine Moreau-Geoffrey, Günther Vanseveren, Olivier Troyon\n' +
@@ -128,11 +129,20 @@ const CHAMPS_SITE = ['accroche', 'resume', 'theme', 'ageMin', 'citations', 'phot
  * reçoit le nouveau texte (« Compléter les fiches pour le site ») ; un texte retouché à la main n'est jamais remplacé.
  */
 const ANCIENS_TEXTES: Record<string, string[]> = {
+  photos: [
+    'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
+      'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
+  ],
   accroche: [
+    "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Quatre comédiens, vingt personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
     "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Vingt personnages, joués par quatre comédiens, remontent le fil du harcèlement, de la cour de récréation au monde du travail.",
     "Dans une société au bord du précipice, deux autistes sont propulsés à la tête du gouvernement. Une farce sociale et surréaliste pour changer le regard sur l'autisme et la différence.",
   ],
   resume: [
+      "Dans un couloir du collège Saint-Exupéry, Léo exige de Tom 50 € pour le lendemain. Olive passe et demande si ça va. Tom répond « oui oui, pas de problème ». Puis la scène se fige, et deux témoins la rembobinent pour trouver l'instant où tout a basculé.\n\n" +
+      "Vingt personnages, joués par deux comédiennes et deux comédiens, se croisent dans des histoires entremêlées, avec une enquête en fil rouge : une personne a disparu. La pièce traverse toutes les formes de harcèlement (physique, verbal, moral, sexuel, en ligne) et suit leur trace de l'enfance au monde du travail. Elle montre sans expliquer : comment on devient harceleur, pourquoi on se fait harceler, pourquoi les témoins se taisent.\n\n" +
+      "La mise en scène emprunte au cinéma : retours en arrière, arrêts sur image, scènes rejouées au moment de la bascule pour repartir autrement. L'humour laisse au public le temps de respirer. RFI parle d'« une pièce qui fait mouche, prend à la gorge et nous fait respirer ».\n\n" +
+      "La pièce est née d'une commande du Conseil départemental de Seine-et-Marne, pour du théâtre-forum en collège, prolongée par une résidence d'écriture au lycée Newton de Clichy-la-Garenne soutenue par la Région Île-de-France. Elle a été créée au festival Off d'Avignon 2025 : 20 représentations à l'Espace Alya, avec le soutien du fonds Émergence et création du Off.",
     "Vingt personnages, joués par quatre comédiens, se croisent dans des intrigues entremêlées avec une enquête en fil rouge : une personne a disparu. A-t-elle été effacée ou s'est-elle fait disparaître ?\n\n" +
       "La pièce aborde tous les types de harcèlement (physique, moral, verbal, sexuel, cyberharcèlement), de l'enfance au monde du travail. Elle pose le débat sans pathos ni manichéisme : comment devient-on harceleur ? Pourquoi se fait-on harceler ? Entre messages de fond et respirations humoristiques, elle ouvre des chemins pour dépasser collectivement un traumatisme.\n\n" +
       "Née d'une commande d'écriture du Conseil départemental de Seine-et-Marne (théâtre-forum en collèges), prolongée par une résidence au lycée Newton de Clichy-la-Garenne (Région Île-de-France). Créée au festival Off d'Avignon 2025, en tournée depuis.",

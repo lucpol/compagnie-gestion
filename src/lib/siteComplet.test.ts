@@ -27,8 +27,10 @@ describe('site complet', () => {
     expect(s.pages['agenda.html']).toContain('"@type":"TheaterEvent"');
     expect(s.pages['sitemap.xml']).toContain('https://mauteurs.fr/spectacles/moustiques');
     expect(s.pages['sitemap.xml']).not.toContain('/pro');
-    expect(s.images).toContain('moustiques-3.jpg');
-    expect(s.pages['index.html']).toContain('moustiques-3.jpg" style="object-position: 50% 55%"');
+    expect(s.images).toContain('moustiques-lutte.jpg');
+    expect(s.images).toContain('moustiques-livre.jpg');
+    expect(s.pages['index.html']).toContain('moustiques-lutte.jpg" style="object-position: 52% 40%"');
+    expect(s.pages['spectacles/moustiques.html']).toContain('Photo : Mona Le Thanh');
     const cadre = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], photos: 'a.jpg | Jean | bas\nb.jpg | Jean | 60%' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT });
     expect(cadre.pages['spectacles/moustiques.html']).toContain('a.jpg" style="object-position: 50% 90%"');
     expect(cadre.pages['spectacles/moustiques.html']).toContain('b.jpg" style="object-position: 50% 60%"');
@@ -73,7 +75,14 @@ describe('site complet', () => {
     const c = complementsSite([{ ...pieces[0], accroche: 'Mienne', citations: undefined, photos: '' }]);
     expect(c[0].changements.accroche).toBeUndefined();
     expect(c[0].changements.citations).toContain('RFI');
-    expect(c[0].changements.photos).toContain('moustiques-3.jpg');
+    expect(c[0].changements.photos).toContain('moustiques-lutte.jpg');
+  });
+
+  it('remplace les anciennes photos par défaut de #Moustiques par celles de Mona Le Thanh', () => {
+    const anciennes = 'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
+      'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]';
+    expect(complementsSite([{ ...pieces[0], photos: anciennes }])[0].changements.photos).toContain('Mona Le Thanh');
+    expect(complementsSite([{ ...pieces[0], photos: 'ma-photo.jpg | X' }])[0]?.changements.photos).toBeUndefined();
   });
 
   it('transforme une demande en structure, contact et échange avec relance', async () => {
