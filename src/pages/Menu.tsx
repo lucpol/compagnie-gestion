@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { CATEGORIES, PLUS_MOBILE, REGLAGES, TOUTES } from '../lib/navigation';
-import { useNouvellesDemandes } from '../components/Navigation';
+import { AIDE, CATEGORIES, PLUS_MOBILE, REGLAGES, TOUTES } from '../lib/navigation';
+import { IconeCategorie, useNouvellesDemandes } from '../components/Navigation';
 
 /** Sur téléphone, « Plus » : les catégories absentes de la barre du bas, avec leurs onglets en pastilles. */
 export default function Menu() {
@@ -23,7 +23,7 @@ export default function Menu() {
         <section>
           <h2 className="surtitre">Toutes les catégories</h2>
           <div className="pastilles">
-            {[...CATEGORIES, REGLAGES].map((c) => <Link key={c.cle} to={c.onglets[0].to} className="pastille-lien discret">{c.ico} {c.label}</Link>)}
+            {[...CATEGORIES, AIDE, REGLAGES].map((c) => <Link key={c.cle} to={c.onglets[0].to} className="pastille-lien discret"><IconeCategorie c={c} /> {c.label}</Link>)}
           </div>
         </section>
       </div>

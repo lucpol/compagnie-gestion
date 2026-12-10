@@ -38,28 +38,29 @@ L'icône M de Mauteurs apparaît alors avec vos autres applications.
 ## Se repérer : le menu
 
 
-Sur ordinateur, le menu de gauche compte **7 catégories**, plus Réglages en bas :
+Sur ordinateur, le menu de gauche compte **7 catégories**, puis, en bas, **Aide et support** et **Réglages** :
 
 | Catégorie | Sous-onglets |
 | --- | --- |
-| Accueil | Accueil, Tableaux de bord, Agenda |
+| Accueil | Accueil, Suivi des actions, Tableaux de bord, Agenda, Newsletter |
 | Carnet d'adresses | Institutions (avec la carte), Contacts, Échanges |
 | Démarchage | Cibles, Listes de diffusion, Courriers, Envoi groupé, Suivi du démarchage, Exporter |
 | Pièces et ventes | Catalogue, Projets, Ventes |
 | Finances | Devis et factures, Comptes et budgets, Financements |
 | Association | Association, RGPD |
 | Image et site | Site internet, Demandes du site, Charte graphique |
+| Aide et support | Le chat d'aide (icône de bulle) |
 | Réglages | Réglages, Import Open Data |
 
 - Les **sous-onglets** de la catégorie s'affichent en haut de la page.
 - Un clic sur une catégorie rouvre le **dernier sous-onglet** que vous y avez consulté.
-- Le petit chiffre à droite d'une catégorie indique son nombre de sous-onglets. Une pastille dorée sur « Image et site » signale des demandes reçues par le site et pas encore traitées.
+- Le petit chiffre à droite d'une catégorie indique son nombre de sous-onglets. Une pastille dorée signale ce qui attend : sur « Accueil », une veille du vendredi pas encore lue ; sur « Image et site », des demandes reçues par le site et pas encore traitées.
 - En bas du menu : votre identifiant et l'état de la synchronisation (« À jour », « Synchronisation… », « Hors ligne »).
 
 ## Sur téléphone
 
 
-Sur téléphone, le menu devient une **barre en bas de l'écran** : Accueil, Carnet, Démarchage, Finances et **Plus**. « Plus » ouvre les autres catégories (Pièces et ventes, Association, Image et site, Réglages) sous forme de pastilles. Les sous-onglets restent en haut de la page et défilent du bout du doigt.
+Sur téléphone, le menu devient une **barre en bas de l'écran** : Accueil, Carnet, Démarchage, Finances et **Plus**. « Plus » ouvre les autres catégories (Pièces et ventes, Association, Image et site, Aide et support, Réglages) sous forme de pastilles. Les sous-onglets restent en haut de la page et défilent du bout du doigt.
 
 
 ## La recherche rapide (Ctrl K)
@@ -86,13 +87,48 @@ Si une page rencontre une erreur, elle affiche « Cette page a rencontré un pro
 La page d'accueil est le tableau de bord du jour. De haut en bas :
 
 - **Deux boutons** : « + Noter un échange » et « Rédiger un courrier ».
+- **La nouvelle veille du vendredi**, tant qu'elle n'a pas été lue sur l'appareil : son titre, le premier point « à retenir » et le lien « Lire la veille ».
 - **Les alertes** en bandeau jaune, seulement quand il y a quelque chose à faire : nouvelles demandes reçues par le site, factures en retard de paiement, points RGPD bloquants, compagnie pas encore renseignée dans les Réglages.
+- **Actions de l'équipe** : combien sont en cours, en suspens et à faire, et la liste de celles qui sont en retard, prioritaires ou à rendre dans les 14 jours (voir Suivi des actions).
 - **Dossiers à déposer bientôt** : les appels à projets et subventions dont la date limite approche (le nombre de jours restants est indiqué, par exemple « J-20 »).
 - **Obligations de l'association** : celles des 30 prochains jours ou en retard, avec un lien vers l'échéancier.
 - **Les deux prochaines semaines** : représentations, répétitions, rendez-vous, jalons et tâches de projet.
 - **Relances des 30 prochains jours**, avec celles en retard en rouge. Le bouton « ✓ Fait » marque une relance comme faite.
 - **Où en est le démarchage** : le nombre d'institutions à chaque statut (À contacter, Contacté, En discussion, Intéressé, Programmé, Refusé, En sommeil). Un clic sur un chiffre ouvre la liste filtrée.
 - **Derniers échanges** : les six plus récents.
+
+## Suivi des actions (/actions)
+
+
+Le suivi des actions rassemble tout ce que l'équipe doit faire, rôle par rôle : les actions décidées en réunion d'équipe, celles tranchées par Benjamin, celles conseillées par l'analyse de marché ou par la veille du vendredi. Chaque action a un **état**, et chaque changement d'état est daté dans son journal.
+
+**Les états** : À faire, En cours, En suspens, Complétée, Abandonnée.
+
+**En haut de la page** : le nombre d'actions en cours, en suspens, à faire, en retard et complétées. Un clic sur un chiffre filtre la liste sur cet état.
+
+**Filtrer et chercher** :
+
+- les boutons d'état : Ouvertes (tout sauf complétées et abandonnées), En cours, En suspens, À faire, Complétées, Toutes ;
+- le **rôle** (Benjamin Oppert, PDG ; directeur de projet, marketing, diffusion, stratégie, communication, design, technique et produit, création ; copywriter ; lobbyiste ; administrateur de production ; attaché de presse ; responsable des publics) ;
+- la **source** (réunion d'équipe, décision de Benjamin, analyse de marché, veille hebdo, autre) ;
+- la recherche, qui fouille aussi les commentaires.
+
+**Deux présentations** : « Par rôle » range les actions sous chaque rôle, avec un bouton « + » pour en ajouter une à ce rôle, et signale les rôles sans action ouverte ; « Liste » les met toutes à la suite. Sur chaque ligne, le menu d'état change l'état sans ouvrir la fiche. Un point ● marque les actions de priorité haute.
+
+Si des actions déjà décidées manquent, le bouton « Ajouter les actions déjà décidées » les crée d'un coup. Les actions conseillées par la veille du vendredi y arrivent toutes seules (source « Veille hebdo »).
+
+### La fiche d'une action
+
+
+« + Action » (ou « + » sous un rôle) ouvre une fiche :
+
+- **l'action**, en une phrase ;
+- le **rôle** qui la porte, la **source**, l'**origine** (quelle réunion, quel numéro de veille…), l'**échéance**, la **priorité** (haute, normale, basse) et les détails ;
+- **l'état** : un clic sur un bouton (À faire, En cours, En suspens, Complétée, Abandonnée) change l'état et l'inscrit au journal. Une note facultative (« en attente de la réponse du département ») l'accompagne dans le journal ;
+- les **commentaires** : où on en est, ce qui bloque, qui a été appelé. Chacun est daté ;
+- le **journal** : la date de création et chaque changement d'état.
+
+Une action passée la date d'échéance sans être complétée compte « en retard ». Pour garder la trace d'une action qu'on ne fera pas, choisissez « Abandonnée » plutôt que de la supprimer.
 
 ## Tableaux de bord (/pilotage)
 
@@ -141,6 +177,23 @@ Les cases de la légende, en haut, affichent ou masquent chaque type. « ‹ » 
 
 
 Renseignez le titre, le type, la date (et la fin si elle dure plusieurs jours), l'heure, le lieu, puis si besoin l'institution, le projet et la pièce. Pour une **représentation**, deux champs de plus alimentent l'agenda du site : le public de la séance (tout public, séance scolaire…) et le lien de réservation. Une représentation à venir apparaît sur le site à la prochaine publication.
+
+## Newsletter (/newsletter)
+
+
+La **veille du vendredi** arrive chaque semaine à 10 h : par e-mail à la compagnie, en PDF, et dans cet onglet. Elle suit les aides et appels à projets, l'éducation artistique, les scènes, les festivals, les politiques culturelles, le champ social, la veille légale, les thèmes des pièces et l'actualité des compagnies.
+
+Un numéro s'affiche en trois parties :
+
+- **À retenir** : les points essentiels de la semaine ;
+- **les articles, par thème**, chacun avec son lien vers la source ;
+- **les actions conseillées**, avec le rôle responsable et l'échéance. Ces actions sont **ajoutées d'elles-mêmes au Suivi des actions**, à l'état « À faire », avec la source « Veille hebdo » (un bandeau le signale). Benjamin Oppert les valide en les passant « En cours », ou les écarte en les passant « Abandonnée ».
+
+« Ouvrir le PDF » ouvre la version imprimable du numéro. La colonne « Tous les numéros » donne accès aux veilles précédentes ; un numéro pas encore ouvert sur l'appareil porte la mention « nouveau ».
+
+**Chercher** : la barre de recherche fouille toutes les veilles reçues. Chaque résultat renvoie au numéro qui le contient.
+
+**La notification** : tant qu'une nouvelle veille n'a pas été lue, une pastille apparaît sur « Accueil » dans le menu et sur l'onglet Newsletter, et un bandeau sur la page d'accueil. Ouvrir le numéro la fait disparaître (sur cet appareil).
 
 # Carnet d'adresses
 
@@ -640,6 +693,19 @@ La charte est l'identité de la compagnie, utilisée par le site, l'en-tête des
 
 « Couleurs et polices Mauteurs » remet celles de la charte officielle. « Enregistrer la charte » applique les changements.
 
+# Aide et support
+
+## Aide et support (/support)
+
+
+L'onglet **Aide et support** a sa propre ligne dans le menu, juste au-dessus de Réglages, avec son icône de bulle de dialogue. C'est un **chat** : on y pose une question sur l'utilisation de l'outil, en français courant, et l'assistant répond à partir de ce guide, avec des liens vers les onglets concernés.
+
+- Tapez la question puis Entrée (Maj + Entrée pour aller à la ligne), ou cliquez sur un des **exemples de questions** (ajouter une institution et un contact, préparer un envoi groupé, transformer un devis en facture, voir les relances du jour, faire une sauvegarde).
+- On peut enchaîner les questions : l'assistant tient compte de la conversation. « Nouvelle conversation » efface l'échange gardé sur l'appareil.
+- L'assistant **ne voit pas les fiches** de la compagnie et **ne modifie rien**. Seule la conversation est envoyée à Claude (Anthropic) pour obtenir la réponse.
+- Le nombre de questions est limité : 40 par personne et par jour, et un plafond mensuel pour la compagnie. Le nombre de questions restantes s'affiche sous la zone de saisie.
+- Sans connexion internet, le chat ne répond pas : ce guide reste disponible en PDF sur le Drive.
+
 # Réglages
 
 ## Réglages (/reglages)
@@ -749,6 +815,13 @@ Ces bases ne donnent pas les e-mails nominatifs : les contacts se trouvent ensui
 4. À la réponse : « Accepté » ou « Refusé ». Si accepté, saisissez la subvention reçue dans les comptes (catégorie Subventions publiques ou Aides), rattachée au projet.
 5. N'oubliez pas le compte rendu financier : il figure dans l'échéancier de l'association.
 
+## Après la réunion d'équipe du lundi
+
+1. Accueil, Suivi des actions, présentation « Par rôle ».
+2. Pour chaque décision de la réunion : « + » sous le rôle concerné, source « Réunion d'équipe », origine (date de la réunion), échéance et priorité.
+3. Passez en revue les actions en cours et en suspens : changez leur état depuis la liste, ajoutez un commentaire si besoin.
+4. Le vendredi, lisez la veille (onglet Newsletter) et reportez les actions conseillées retenues, avec la source « Veille hebdo ».
+
 ## Faire le point pour le conseil d'administration
 
 1. Accueil, Tableaux de bord, tableau « Association » (ou « Vue d'ensemble »).
@@ -776,6 +849,10 @@ Le message est trop long pour passer par le lien. Utilisez « Copier le texte »
 ## L'outil ne connaît pas l'e-mail d'une structure importée
 
 Les bases publiques donnent rarement les e-mails. Cherchez-le sur le site de la structure et notez-en la source dans la fiche.
+
+## Je ne trouve pas comment faire quelque chose
+
+Posez la question dans **Aide et support** : le chat répond à partir de ce guide, avec des liens vers les bons onglets.
 
 ## J'ai oublié mon mot de passe
 
@@ -819,3 +896,5 @@ Les données ne sont pas perdues. Cliquez sur « Recharger ». Si cela revient, 
 | Adresse reconstituée | E-mail déduit d'un format (prenom.nom@…), à vérifier avant tout envoi |
 | Liste d'opposition | Adresses et domaines à ne plus jamais solliciter |
 | Open Data | Bases publiques et gratuites utilisées pour créer des fiches |
+| Action | Tâche d'un rôle de l'équipe, suivie de « À faire » à « Complétée » dans le Suivi des actions |
+| Veille du vendredi | La newsletter hebdomadaire de veille, rangée dans l'onglet Newsletter |

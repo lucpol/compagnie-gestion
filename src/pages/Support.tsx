@@ -1,5 +1,7 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import texteGuide from '../../server/support/01-guide.md?raw';
+import { decouperGuide, filtrerGuide, PDF_GUIDE } from '../lib/guide';
 import {
   enBlocs, etatSupport, garderConversation, lireConversation, poser, QUESTIONS_EXEMPLES, type MessageSupport, type Morceau,
 } from '../lib/support';
@@ -23,7 +25,39 @@ export function Reponse({ texte }: { texte: string }) {
   })}</>;
 }
 
+const GUIDE = decouperGuide(texteGuide);
+
+/** Le guide d'utilisateur en ligne : catégories et onglets dépliables, avec une recherche. */
+function GuideEnLigne() {
+  const [recherche, setRecherche] = useState('');
+  const sections = useMemo(() => filtrerGuide(GUIDE.sections, recherche), [recherche]);
+  const ouvrir = recherche.trim().length > 1;
+  return (
+    <div className="guide-en-ligne">
+      <input type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Chercher dans le guide (ex. relance, facture, sauvegarde)" aria-label="Chercher dans le guide" />
+      {ouvrir && <p className="discret">{sections.length ? `${sections.reduce((n, s) => n + Math.max(1, s.parties.length), 0)} passage(s) trouvé(s).` : 'Rien trouvé : essayez un autre mot, ou posez la question au chat.'}</p>}
+      {sections.map((s) => (
+        <details key={`${s.titre}-${ouvrir}`} className="section-guide" open={ouvrir}>
+          <summary><span className="titre-section">{s.titre}</span>{s.parties.length > 0 && <span className="discret"> · {s.parties.length}</span>}</summary>
+          {s.intro && <div className="corps-guide"><Reponse texte={s.intro} /></div>}
+          {s.parties.map((p) => (
+            <details key={`${p.titre}-${ouvrir}`} className="partie-guide" open={ouvrir}>
+              <summary>{p.titre}{p.adresse && <span className="discret"> ({p.adresse})</span>}</summary>
+              <div className="corps-guide">
+                <Reponse texte={p.corps} />
+                {p.adresse && p.adresse !== '/support' && <p><Link to={p.adresse}>Ouvrir l'onglet {p.titre} →</Link></p>}
+              </div>
+            </details>
+          ))}
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default function Support() {
+  const [params, setParams] = useSearchParams();
+  const vue = params.get('vue') === 'guide' ? 'guide' : 'chat';
   const [messages, setMessages] = useState<MessageSupport[]>(lireConversation);
   const [question, setQuestion] = useState('');
   const [attente, setAttente] = useState(false);
@@ -54,12 +88,20 @@ export default function Support() {
     <div className="support">
       <div className="entete">
         <h1>Aide et support</h1>
-        {messages.length > 0 && <button onClick={() => { setMessages([]); setErreur(''); }}>Nouvelle conversation</button>}
+        <a className="bouton" href={PDF_GUIDE} download>⬇ Télécharger le guide utilisateur (PDF)</a>
       </div>
-      <p className="discret">
+      <div className="onglets-rapports" role="tablist">
+        <button role="tab" aria-selected={vue === 'chat'} className={vue === 'chat' ? 'actif' : ''} onClick={() => setParams({}, { replace: true })}>Poser une question</button>
+        <button role="tab" aria-selected={vue === 'guide'} className={vue === 'guide' ? 'actif' : ''} onClick={() => setParams({ vue: 'guide' }, { replace: true })}>Guide en ligne</button>
+      </div>
+      {vue === 'guide' ? <GuideEnLigne /> : <>
+      <div className="actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+      <p className="discret" style={{ margin: 0 }}>
         Posez votre question sur l'utilisation de l'outil : l'assistant répond à partir du guide d'utilisateur.
         Il ne voit pas vos fiches et ne modifie rien. Seule la conversation est envoyée à Claude (Anthropic) pour obtenir la réponse.
       </p>
+      {messages.length > 0 && <button onClick={() => { setMessages([]); setErreur(''); }}>Nouvelle conversation</button>}
+      </div>
 
       <div className="fil-support" aria-live="polite">
         {messages.length === 0 && (
@@ -90,6 +132,7 @@ export default function Support() {
         <button className="principal" disabled={attente || !question.trim()}>{attente ? '…' : 'Envoyer'}</button>
       </form>
       {restant !== null && <p className="discret">{restant > 0 ? `${restant} question${restant > 1 ? 's' : ''} encore possible${restant > 1 ? 's' : ''} aujourd'hui.` : 'Limite du jour atteinte : le chat revient demain.'}</p>}
+      </>}
     </div>
   );
 }
