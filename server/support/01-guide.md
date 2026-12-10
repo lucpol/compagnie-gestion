@@ -63,6 +63,7 @@ Sur ordinateur, le menu de gauche compte **8 catégories**, puis, en bas, **Aide
 
 La **cloche**, en haut à droite de chaque page, rassemble ce qui demande votre attention. Le chiffre sur la cloche compte les notifications **nouvelles** ; un clic ouvre la liste, et chaque ligne mène à la bonne page.
 
+
 - **Nouvelle veille du vendredi** : un numéro pas encore ouvert. La notification disparaît quand vous ouvrez le numéro.
 - **Demandes du site** : les demandes reçues par le formulaire et pas encore traitées.
 - **Actions** : les actions du Suivi des actions en retard, et celles prévues pour aujourd'hui.
@@ -147,18 +148,6 @@ Si des actions déjà décidées manquent, le bouton « Ajouter les actions déj
 
 Une action passée la date d'échéance sans être complétée compte « en retard ». Pour garder la trace d'une action qu'on ne fera pas, choisissez « Abandonnée » plutôt que de la supprimer.
 
-### Confier une action à Claude
-
-Sur la fiche d'une action, la case **« À confier à Claude »** signale que Claude peut préparer le travail : un courrier, un dossier, une recherche, une page du site… Les actions cochées portent l'étiquette « À confier à Claude » dans la liste, et le bouton **« À confier à Claude »** (en haut, et parmi les filtres) les rassemble.
-
-Quand Benjamin Oppert dit à Claude « lance les actions cochées », Claude lit ces actions, fait le travail, puis :
-
-- passe chaque action **« En cours »** (le journal note « travail lancé par Claude ») ;
-- **décoche** la case ;
-- écrit dans les **commentaires** ce qu'il a fait et où le trouver (commentaire qui commence par « Claude : »).
-
-Claude ne voit que les actions (pas le carnet d'adresses ni les factures), et ne peut que les passer « En cours » et les commenter. C'est Benjamin qui les marque « Complétée » après relecture.
-
 ## Tableaux de bord (/pilotage)
 
 
@@ -206,23 +195,6 @@ Les cases de la légende, en haut, affichent ou masquent chaque type. « ‹ » 
 
 
 Renseignez le titre, le type, la date (et la fin si elle dure plusieurs jours), l'heure, le lieu, puis si besoin l'institution, le projet et la pièce. Pour une **représentation**, deux champs de plus alimentent l'agenda du site : le public de la séance (tout public, séance scolaire…) et le lien de réservation. Une représentation à venir apparaît sur le site à la prochaine publication.
-
-## Newsletter (/newsletter)
-
-
-La **veille du vendredi** arrive chaque semaine à 10 h : par e-mail à la compagnie, en PDF, et dans cet onglet. Elle suit les aides et appels à projets, l'éducation artistique, les scènes, les festivals, les politiques culturelles, le champ social, la veille légale, les thèmes des pièces et l'actualité des compagnies.
-
-Un numéro s'affiche en trois parties :
-
-- **À retenir** : les points essentiels de la semaine ;
-- **les articles, par thème**, chacun avec son lien vers la source ;
-- **les actions conseillées**, avec le rôle responsable et l'échéance. Ces actions sont **ajoutées d'elles-mêmes au Suivi des actions**, à l'état « À faire », avec la source « Veille hebdo » (un bandeau le signale). Benjamin Oppert les valide en les passant « En cours », ou les écarte en les passant « Abandonnée ».
-
-« Ouvrir le PDF » ouvre la version imprimable du numéro. La colonne « Tous les numéros » donne accès aux veilles précédentes ; un numéro pas encore ouvert sur l'appareil porte la mention « nouveau ».
-
-**Chercher** : la barre de recherche fouille toutes les veilles reçues. Chaque résultat renvoie au numéro qui le contient.
-
-**La notification** : tant qu'une nouvelle veille n'a pas été lue, une pastille apparaît sur « Newsletter » dans le menu et sur la cloche des notifications, et un bandeau sur la page d'accueil. Ouvrir le numéro la fait disparaître (sur cet appareil).
 
 # Carnet d'adresses
 
@@ -722,6 +694,25 @@ La charte est l'identité de la compagnie, utilisée par le site, l'en-tête des
 
 « Couleurs et polices Mauteurs » remet celles de la charte officielle. « Enregistrer la charte » applique les changements.
 
+# Newsletter
+
+## Newsletter (/newsletter)
+
+
+La Newsletter a sa propre ligne dans le menu, juste sous « Image et site ». La **veille du vendredi** arrive chaque semaine à 10 h : par e-mail à la compagnie, en PDF, et dans cet onglet. Elle suit les aides et appels à projets, l'éducation artistique, les scènes, les festivals, les politiques culturelles, le champ social, la veille légale, les thèmes des pièces et l'actualité des compagnies.
+
+Un numéro s'affiche en trois parties :
+
+- **À retenir** : les points essentiels de la semaine ;
+- **les articles, par thème**, chacun avec son lien vers la source ;
+- **les actions conseillées**, avec le rôle responsable et l'échéance. Ces actions sont **ajoutées d'elles-mêmes au Suivi des actions**, à l'état « À faire », avec la source « Veille hebdo » (un bandeau le signale). Benjamin Oppert les valide en les passant « En cours », ou les écarte en les passant « Abandonnée ».
+
+« Ouvrir le PDF » ouvre la version imprimable du numéro. La colonne « Tous les numéros » donne accès aux veilles précédentes ; un numéro pas encore ouvert sur l'appareil porte la mention « nouveau ».
+
+**Chercher** : la barre de recherche fouille toutes les veilles reçues. Chaque résultat renvoie au numéro qui le contient.
+
+**La notification** : tant qu'une nouvelle veille n'a pas été lue, une pastille apparaît sur « Newsletter » dans le menu et sur la cloche des notifications, et un bandeau sur la page d'accueil. Ouvrir le numéro la fait disparaître (sur cet appareil).
+
 # Aide et support
 
 ## Aide et support (/support)
@@ -857,7 +848,7 @@ Ces bases ne donnent pas les e-mails nominatifs : les contacts se trouvent ensui
 1. Accueil, Suivi des actions, présentation « Par rôle ».
 2. Pour chaque décision de la réunion : « + » sous le rôle concerné, source « Réunion d'équipe », origine (date de la réunion), échéance et priorité.
 3. Passez en revue les actions en cours et en suspens : changez leur état depuis la liste, ajoutez un commentaire si besoin.
-4. Le vendredi, lisez la veille (onglet Newsletter) et reportez les actions conseillées retenues, avec la source « Veille hebdo ».
+4. Le vendredi, lisez la veille (onglet Newsletter). Ses actions conseillées arrivent d'elles-mêmes dans le suivi (source « Veille hebdo ») : passez « En cours » celles que vous retenez, « Abandonnée » les autres.
 
 ## Faire le point pour le conseil d'administration
 
