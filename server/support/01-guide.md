@@ -49,7 +49,7 @@ Sur ordinateur, le menu de gauche compte **7 catégories**, puis, en bas, **Aide
 | Finances | Devis et factures, Comptes et budgets, Financements |
 | Association | Association, RGPD |
 | Image et site | Site internet, Demandes du site, Charte graphique |
-| Aide et support | Le chat d'aide (icône de bulle) |
+| Aide et support | Le chat d'aide et le guide en ligne (icône de bulle avec un point d'interrogation) |
 | Réglages | Réglages, Import Open Data |
 
 - Les **sous-onglets** de la catégorie s'affichent en haut de la page.
@@ -698,13 +698,21 @@ La charte est l'identité de la compagnie, utilisée par le site, l'en-tête des
 ## Aide et support (/support)
 
 
-L'onglet **Aide et support** a sa propre ligne dans le menu, juste au-dessus de Réglages, avec son icône de bulle de dialogue. C'est un **chat** : on y pose une question sur l'utilisation de l'outil, en français courant, et l'assistant répond à partir de ce guide, avec des liens vers les onglets concernés.
+L'onglet **Aide et support** a sa propre ligne dans le menu, juste au-dessus de Réglages, avec son icône de bulle marquée d'un point d'interrogation. Sur téléphone, il est dans « Plus ». Il a deux vues, et un bouton **« ⬇ Télécharger le guide utilisateur (PDF) »** qui télécharge ce guide.
+
+### Poser une question (le chat)
+
+On y pose une question sur l'utilisation de l'outil, en français courant, et l'assistant répond à partir de ce guide, avec des liens vers les onglets concernés.
 
 - Tapez la question puis Entrée (Maj + Entrée pour aller à la ligne), ou cliquez sur un des **exemples de questions** (ajouter une institution et un contact, préparer un envoi groupé, transformer un devis en facture, voir les relances du jour, faire une sauvegarde).
 - On peut enchaîner les questions : l'assistant tient compte de la conversation. « Nouvelle conversation » efface l'échange gardé sur l'appareil.
 - L'assistant **ne voit pas les fiches** de la compagnie et **ne modifie rien**. Seule la conversation est envoyée à Claude (Anthropic) pour obtenir la réponse.
 - Le nombre de questions est limité : 40 par personne et par jour, et un plafond mensuel pour la compagnie. Le nombre de questions restantes s'affiche sous la zone de saisie.
-- Sans connexion internet, le chat ne répond pas : ce guide reste disponible en PDF sur le Drive.
+- Sans connexion internet, le chat ne répond pas : utilisez le guide en ligne ou le PDF.
+
+### Guide en ligne
+
+Ce guide, consultable directement dans l'outil : chaque catégorie et chaque onglet se déplient d'un clic, et un lien « Ouvrir l'onglet » mène à la page décrite. La recherche (par exemple « relance », « facture », « sauvegarde ») ouvre les passages qui contiennent le mot.
 
 # Réglages
 
@@ -852,7 +860,7 @@ Les bases publiques donnent rarement les e-mails. Cherchez-le sur le site de la 
 
 ## Je ne trouve pas comment faire quelque chose
 
-Posez la question dans **Aide et support** : le chat répond à partir de ce guide, avec des liens vers les bons onglets.
+Posez la question dans **Aide et support** : le chat répond à partir de ce guide, avec des liens vers les bons onglets. La vue « Guide en ligne » du même onglet permet aussi de chercher un mot dans le guide.
 
 ## J'ai oublié mon mot de passe
 
