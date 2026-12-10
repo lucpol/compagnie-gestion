@@ -1,4 +1,4 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import logoM from './assets/mauteurs-M.png';
 import GardePage from './components/GardePage';
 import Accueil from './pages/Accueil';
@@ -39,6 +39,7 @@ import Comptes from './pages/Comptes';
 import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
+import Support from './pages/Support';
 import Actions from './pages/Actions';
 import ActionFiche from './pages/ActionFiche';
 import Newsletter from './pages/Newsletter';
@@ -56,6 +57,9 @@ export default function App({ utilisateur }: { utilisateur: string }) {
   const ouvrirRecherche = useCallback(() => setRecherche(true), []);
   useRaccourciRecherche(ouvrirRecherche);
   useMemoireOnglets();
+  // Dernière page ouverte avant l'aide : le chat de support s'en sert pour situer la question.
+  const { pathname } = useLocation();
+  useEffect(() => { if (pathname !== '/support') sessionStorage.setItem('derniere-page', pathname); }, [pathname]);
   return (
     <div className="coque">
       <nav className="nav">
@@ -109,6 +113,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/ventes/:id" element={<PisteFiche />} />
           <Route path="/factures" element={<Factures />} />
           <Route path="/factures/:id" element={<FactureFiche />} />
+          <Route path="/support" element={<Support />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
         </GardePage>
