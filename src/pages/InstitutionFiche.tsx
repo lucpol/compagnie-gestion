@@ -152,6 +152,7 @@ export default function InstitutionFiche() {
           <button className="principal" onClick={enregistrer} disabled={!modifie && !nouvelle}>Enregistrer</button>
           {f.siteWeb && <a className="bouton" href={f.siteWeb.startsWith('http') ? f.siteWeb : `https://${f.siteWeb}`} target="_blank" rel="noreferrer">Site ↗</a>}
           {f.telephone && <a className="bouton" href={`tel:${f.telephone}`}>Appeler</a>}
+          {!nouvelle && <Link className="bouton" to={`/institutions/${num}/rendez-vous`}>Préparer le rendez-vous</Link>}
           {!nouvelle && <button className="danger" onClick={supprimer}>Supprimer</button>}
         </div>
       </div>

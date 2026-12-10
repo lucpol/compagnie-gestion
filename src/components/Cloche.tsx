@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { aujourdhui, db } from '../db';
 import { calculerNotifications, marquerVues, nonVues, suivreVues, vues, type Notification } from '../lib/notifications';
+import { chargerRelances } from '../lib/relances';
 import { lireEtatSauvegarde, type EtatSauvegarde } from '../lib/sauvegarde';
 import { lues, suivreLues } from '../lib/veille';
 
@@ -16,6 +17,7 @@ export function useNotifications() {
     newsletters: await db.newsletters.toArray(), demandes: await db.demandes.toArray(), actions: await db.actions.toArray(),
     echanges: await db.echanges.where('relanceLe').above('').toArray(), appels: await db.appels.toArray(),
     factures: await db.factures.toArray(), obligations: await db.obligations.toArray(),
+    relancesAuto: await chargerRelances(db, aujourdhui()),
   }), []);
   const [sauvegarde, setSauvegarde] = useState<EtatSauvegarde | null | undefined>(undefined);
   useEffect(() => { lireEtatSauvegarde().then(setSauvegarde); }, []);

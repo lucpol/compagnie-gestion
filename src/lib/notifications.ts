@@ -2,6 +2,7 @@ import type { Appel, Demande, Echange, Facture, Newsletter, Obligation } from '.
 import { enRetard as actionEnRetard, type Action } from './actions';
 import { appelsARappeler } from './agenda';
 import { enRetard as factureEnRetard } from './facturation';
+import type { RelanceAuto } from './relances';
 import { decrireSauvegardeAuto, type EtatSauvegarde } from './sauvegarde';
 import { dateNumero, nonLues } from './veille';
 
@@ -32,6 +33,8 @@ export interface SourcesNotifications {
   obligations: Obligation[];
   /** undefined : pas encore lu ; null : serveur injoignable (on ne notifie rien). */
   sauvegarde?: EtatSauvegarde | null;
+  /** Relances automatiques (pistes et envois sans réponse), voir relances.ts. */
+  relancesAuto?: RelanceAuto[];
 }
 
 const pluriel = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`;
@@ -78,8 +81,19 @@ export function calculerNotifications(s: SourcesNotifications, auj: string, main
     });
   }
 
-  // 4. Relances de démarchage en retard ou du jour.
-  const relances = s.echanges.filter((e) => e.relanceLe && !e.relanceFaite && e.relanceLe <= auj);
+  // 4. Relances préparées par l'outil (envois sans réponse) : brouillons prêts sur la page Relances.
+  const auto = (s.relancesAuto ?? []).filter((r) => !r.aClore && !r.bloque);
+  if (auto.length) {
+    res.push({
+      cle: `relances-auto:${auto.map((r) => `${r.institution.id}.${r.rang}`).sort().join(',')}`, genre: 'relance',
+      titre: `${pluriel(auto.length, 'relance prête', 'relances prêtes')} à envoyer`,
+      detail: auto.slice(0, 3).map((r) => r.institution.nom).join(', ') + (auto.length > 3 ? '…' : ''),
+      lien: '/relances', date: auj, urgente: auto.some((r) => r.due < auj),
+    });
+  }
+  // Relances prévues à la main, hors des institutions déjà couvertes ci-dessus.
+  const couvertes = new Set((s.relancesAuto ?? []).map((r) => r.institution.id));
+  const relances = s.echanges.filter((e) => e.relanceLe && !e.relanceFaite && e.relanceLe <= auj && !(e.institutionId != null && couvertes.has(e.institutionId)));
   if (relances.length) {
     const enRetard = relances.filter((e) => e.relanceLe < auj).length;
     res.push({

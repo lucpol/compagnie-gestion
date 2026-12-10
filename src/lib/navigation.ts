@@ -27,6 +27,7 @@ export const CATEGORIES: Categorie[] = [
     { to: '/courriers', label: 'Courriers', aussi: ['/modeles'] },
     { to: '/envoi', label: 'Envoi groupé', court: 'Envoi' },
     { to: '/demarchage', label: 'Suivi du démarchage', court: 'Suivi' },
+    { to: '/relances', label: 'Relances' },
     { to: '/export', label: 'Exporter' },
   ] },
   { cle: 'pieces', label: 'Pièces et ventes', court: 'Pièces', ico: '❡', onglets: [

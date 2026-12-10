@@ -75,6 +75,7 @@ export default function PisteFiche() {
         <div className="actions">
           <button className="principal" onClick={enregistrer}>Enregistrer</button>
           {f.institutionId && <Link className="bouton" to={`/institutions/${f.institutionId}`}>Fiche de l'institution</Link>}
+          {f.institutionId && <Link className="bouton" to={`/institutions/${f.institutionId}/rendez-vous`}>Préparer le rendez-vous</Link>}
           {f.institutionId && ['Option posée', 'Devis envoyé'].includes(f.etape) && <Link className="bouton" to={`/factures/nouvelle?type=devis&institution=${f.institutionId}`}>Préparer le devis</Link>}
           {!nouveau && <button className="danger" onClick={async () => { if (confirm('Supprimer cette piste ?')) { await db.pistes.delete(Number(id)); navigate('/ventes'); } }}>Supprimer</button>}
         </div>
