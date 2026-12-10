@@ -46,6 +46,7 @@ export default function EvenementFiche() {
         </div>
         <div className="actions">
           <button className="principal" onClick={enregistrer}>Enregistrer</button>
+          {f.institutionId && f.type === 'Rendez-vous' && <Link className="bouton" to={`/institutions/${f.institutionId}/rendez-vous`}>Préparer le rendez-vous</Link>}
           {!nouveau && <button className="danger" onClick={async () => { if (confirm('Supprimer cette date ?')) { await db.evenements.delete(Number(id)); navigate('/agenda'); } }}>Supprimer</button>}
         </div>
       </div>

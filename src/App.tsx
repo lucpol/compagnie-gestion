@@ -40,6 +40,8 @@ import Comptes from './pages/Comptes';
 import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
+import RendezVous from './pages/RendezVous';
+import Relances from './pages/Relances';
 import Support from './pages/Support';
 import Actions from './pages/Actions';
 import ActionFiche from './pages/ActionFiche';
@@ -77,6 +79,8 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/" element={<Accueil />} />
           <Route path="/institutions" element={<Institutions />} />
           <Route path="/institutions/:id" element={<InstitutionFiche />} />
+          <Route path="/institutions/:id/rendez-vous" element={<RendezVous />} />
+          <Route path="/relances" element={<Relances />} />
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/contacts/:id" element={<ContactFiche />} />
           <Route path="/echanges" element={<Echanges />} />

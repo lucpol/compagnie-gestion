@@ -608,3 +608,7 @@ main { position: relative; }
 .tag-claude { margin-left: .4rem; background: var(--accent-doux); color: var(--accent); border-color: var(--laiton); font-weight: 600; }
 .case-claude { display: flex; gap: .6rem; align-items: flex-start; margin: .4rem 0 .8rem; font-size: .92rem; cursor: pointer; }
 .case-claude input { width: auto; margin-top: .2rem; }
+
+/* Listes à puces légères (fiche « préparer le rendez-vous ») */
+.liste-simple { margin: .2rem 0 .8rem; padding-left: 1.1rem; }
+.liste-simple li { margin: .25rem 0; }

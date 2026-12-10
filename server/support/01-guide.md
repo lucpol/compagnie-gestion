@@ -44,7 +44,7 @@ Sur ordinateur, le menu de gauche compte **8 catégories**, puis, en bas, **Aide
 | --- | --- |
 | Accueil | Accueil, Suivi des actions, Tableaux de bord, Agenda |
 | Carnet d'adresses | Institutions (avec la carte), Contacts, Échanges |
-| Démarchage | Cibles, Listes de diffusion, Courriers, Envoi groupé, Suivi du démarchage, Exporter |
+| Démarchage | Cibles, Listes de diffusion, Courriers, Envoi groupé, Suivi du démarchage, Relances, Exporter |
 | Pièces et ventes | Catalogue, Projets, Ventes |
 | Finances | Devis et factures, Comptes et budgets, Financements |
 | Association | Association, RGPD |
@@ -67,7 +67,8 @@ La **cloche**, en haut à droite de chaque page, rassemble ce qui demande votre 
 - **Nouvelle veille du vendredi** : un numéro pas encore ouvert. La notification disparaît quand vous ouvrez le numéro.
 - **Demandes du site** : les demandes reçues par le formulaire et pas encore traitées.
 - **Actions** : les actions du Suivi des actions en retard, et celles prévues pour aujourd'hui.
-- **Relances** : les relances de démarchage du jour ou en retard.
+- **Relances prêtes à envoyer** : les institutions qui n'ont pas répondu à un envoi depuis 10 jours ; le brouillon de relance est prêt sur la page Relances.
+- **Relances** : les autres relances prévues à la main, du jour ou en retard.
 - **Financements** : la date limite d'un appel approche (selon le rappel choisi sur l'appel).
 - **Factures** : les factures émises dont l'échéance de paiement est passée.
 - **Association** : une échéance dépassée ou dans les 7 jours.
@@ -240,7 +241,7 @@ Une fiche contient :
 - **RGPD** : la source des coordonnées, et « Contact uniquement par formulaire ? » (si la structure ne publie aucune adresse nominative, il ne faut pas en reconstituer).
 - **Notes** libres.
 
-Les boutons : « Enregistrer », « Site ↗ », « Appeler » (sur téléphone), « Supprimer ». Supprimer une institution garde ses contacts et ses échanges, sans institution. À l'enregistrement, l'outil prévient s'il existe déjà une institution semblable (même SIRET, ou même nom dans la même ville).
+Les boutons : « Enregistrer », « Site ↗ », « Appeler » (sur téléphone), « Préparer le rendez-vous » (voir ci-dessous), « Supprimer ». Supprimer une institution garde ses contacts et ses échanges, sans institution. À l'enregistrement, l'outil prévient s'il existe déjà une institution semblable (même SIRET, ou même nom dans la même ville).
 
 Plus bas sur la fiche :
 
@@ -250,6 +251,18 @@ Plus bas sur la fiche :
 - **Courriers** envoyés à l'institution, avec « ✉ Rédiger ».
 - **Intérêt a priori** : la note de 0 à 100 que l'assistant donne à l'institution pour chacune des pièces, avec sa raison. « ★ Noter l'intérêt par pièce » ou « Recalculer la note » la (re)calcule.
 - **Conseil d'approche** : voir Démarchage, Cibles.
+
+### Préparer le rendez-vous (/institutions/…/rendez-vous)
+
+Avant d'appeler un programmateur, le bouton « Préparer le rendez-vous » (sur la fiche de l'institution, sur une piste, sur un rendez-vous de l'agenda ou sur la page Relances) ouvre une page qui rassemble :
+
+- **Le lieu** : adresse, téléphone, e-mail, site et notes, puis les **interlocuteurs** (celui qui décide sur la piste est signalé).
+- **Ce que l'on sait de leur programmation** : si la ville a déjà accueilli une pièce de la compagnie, ce que dit le dernier conseil d'approche (pourquoi, bon moment, points à vérifier). L'outil ne connaît pas leur saison : regardez leur site avant l'appel.
+- **La pièce à proposer** : celle de la piste en cours, sinon celle du dernier conseil, sinon la mieux notée, sinon celle qui parle le plus au marché de l'institution (scènes, collèges et départements, handicap, entreprises). Avec son accroche, ses arguments pour les programmateurs (les plus proches du marché en tête), le prolongement (atelier, théâtre-forum), deux citations de presse, la formule et le prix catalogue proposé.
+- **Questions à poser** et **financements à évoquer**, selon le marché.
+- **L'historique avec la compagnie** : échanges, pistes, dates, devis et factures, demandes reçues par le site.
+
+« Télécharger en PDF » produit la même fiche sur une page A4, à emporter. Après l'appel, **« Le compte rendu »** en bas de page note ce qui s'est dit et la prochaine étape : un échange est ajouté (il arrête les relances), la piste reprend la prochaine étape et l'institution passe « En discussion ».
 
 ### L'intérêt a priori et l'assistant
 
@@ -424,6 +437,32 @@ Le suivi montre où en est chaque **vague** (une liste de diffusion envoyée). C
 - « ✓ Relancé » note une relance ;
 - « Réponse reçue » ouvre un petit formulaire : le nouveau statut (En discussion, Intéressé, Programmé, Refusé, En sommeil) et ce qu'ils ont répondu. L'échange est noté et la vague mise à jour.
 
+## Relances (/relances)
+
+Quand une institution n'a pas répondu **10 jours** après un envoi (ou à la date de relance prévue sur l'échange), l'outil prépare la relance et l'annonce dans la cloche. Le délai se change en haut de la page (7, 10, 14 ou 21 jours).
+
+Le texte part du modèle qui convient à la situation :
+
+- institution de la **vague 1** ou de la **vague 2** : les relances J+7 puis « dernier message » de la vague ;
+- piste à l'étape **« Devis envoyé »** : « Relance · devis envoyé, sans réponse » ;
+- **intérêt déjà exprimé** (piste « Intéressée » ou « Option posée », institution « Intéressé » ou « En discussion ») : « Relance · après un premier intérêt » ;
+- sinon : « Relance après envoi de dossier ».
+
+La deuxième relance est toujours un dernier message (« Sortie propre » hors vagues). L'outil remplit le titre de la pièce, la date et l'objet du premier envoi ; les passages [entre crochets] restent à compléter.
+
+Pour chaque relance :
+
+- « Lire et modifier » déplie le texte ;
+- « Ouvrir dans la messagerie » prépare le mail ;
+- « Noter comme envoyée », une fois le mail parti : l'échange est noté, le courrier archivé, et la relance suivante programmée ;
+- « Garder en brouillon » le range dans Courriers ;
+- « Reporter d'une semaine » ;
+- « Préparer l'appel » ouvre la fiche « Préparer le rendez-vous ».
+
+Une réponse (échange reçu, appel ou rendez-vous noté), un statut « Programmé », « Refusé » ou « En sommeil », une piste close ou une prochaine action datée plus tard sur la piste arrêtent les relances. Une adresse sur la liste d'opposition est signalée et rien n'est proposé à l'envoi.
+
+**Sans réponse après le dernier message** : « Mettre en veille » passe la piste à « Perdue ou en veille » et l'institution à « En sommeil » ; « Revoir dans 30 jours » la retire de la liste pour un mois.
+
 ## Exporter (/export)
 
 
@@ -520,6 +559,8 @@ Créez une piste avec « + Piste », ou depuis la fiche d'une institution (« + 
 - selon l'étape : l'échéance de l'option, la date de signature du contrat, ou la raison de la perte ;
 - la **prochaine action** et sa date ;
 - des notes (budget, décideur, besoin, échéance de décision).
+
+« Préparer le rendez-vous » ouvre la fiche à consulter avant d'appeler l'institution.
 
 À l'étape « Option posée » ou « Devis envoyé », le bouton « Préparer le devis » ouvre un devis pour l'institution.
 

@@ -446,4 +446,18 @@ Pour le Producteur                                   Pour l'Organisateur
     objet: "Re : [objet du premier mail]",
     corps: "{{formule_appel}}\n\nJe ne vous relance plus au sujet de « [titre] » : je ne veux pas encombrer votre boîte.\n\nSi le sujet revient un jour, tout est ici : [lien vers la page pro de la pièce]. Et si une autre personne de votre structure s'en occupe, son nom m'aiderait beaucoup.\n\nBelle continuation,\n\n{{compagnie.signataire}}\n{{compagnie.nom}} · {{compagnie.telephone}}",
   },
+  {
+    id: 51,
+    titre: "Relance · devis envoyé, sans réponse",
+    categorie: "Relances",
+    objet: "Re : devis pour « [titre] »",
+    corps: "{{formule_appel}}\n\nJe reviens vers vous au sujet du devis pour « [titre] », envoyé le [date de l'envoi].\n\nS'il faut changer quelque chose (nombre de séances, date, conditions techniques), dites-le-moi : nous pouvons l'adapter à votre budget. Et si la décision dépend d'une autre personne, je peux lui écrire directement.\n\nUn appel de dix minutes suffit souvent pour avancer. Quel moment vous arrange ?\n\n{{compagnie.signataire}}\n{{compagnie.nom}} · {{compagnie.telephone}}",
+  },
+  {
+    id: 52,
+    titre: "Relance · après un premier intérêt",
+    categorie: "Relances",
+    objet: "Re : « [titre] » chez {{institution.nom}}",
+    corps: "{{formule_appel}}\n\nVous m'aviez dit votre intérêt pour « [titre] » et je ne voudrais pas laisser filer l'idée.\n\nPour avancer, il me manque deux choses : la période qui vous conviendrait et le public visé. Avec ça, je vous envoie une proposition chiffrée dans la semaine.\n\nJe peux aussi vous appeler, si c'est plus simple : dites-moi quand.\n\n{{compagnie.signataire}}\n{{compagnie.nom}} · {{compagnie.telephone}}",
+  },
 ];
