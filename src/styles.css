@@ -571,3 +571,14 @@ select.etat-rapide { width: auto; flex: 0 0 auto; border: 0; padding: .15rem .5r
 .tuiles button.tuile { text-align: left; align-items: flex-start; justify-content: flex-start; }
 .onglets.filtre-etats { flex-wrap: wrap; }
 @media (max-width: 520px) { .onglets.filtre-etats button { flex: 1 1 30%; padding: .4rem .3rem; } }
+.icone-aide { vertical-align: -0.2em; }
+/* Guide en ligne (Aide et support) */
+.guide-en-ligne input[type=search] { width: 100%; margin-bottom: .6rem; }
+.section-guide { border-bottom: 1px solid var(--ligne); }
+.section-guide > summary { cursor: pointer; padding: .7rem 0; font-family: var(--police-titre); font-size: 1.2rem; color: var(--accent); font-weight: 700; }
+.partie-guide { margin: 0 0 .2rem 1rem; }
+.partie-guide > summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
+.corps-guide { padding: .2rem 0 .8rem 1rem; line-height: 1.5; max-width: 46rem; }
+.corps-guide p { margin: 0 0 .5rem; }
+.corps-guide ol, .corps-guide ul { margin: .3rem 0 .6rem; padding-left: 1.3rem; }
+.support .entete { flex-wrap: wrap; gap: .5rem; }

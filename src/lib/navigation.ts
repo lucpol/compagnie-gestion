@@ -54,10 +54,14 @@ export const CATEGORIES: Categorie[] = [
 export const REGLAGES: Categorie = { cle: 'reglages', label: 'Réglages', ico: '⚙', onglets: [
   { to: '/reglages', label: 'Réglages' },
   { to: '/import', label: 'Import Open Data', court: 'Import' },
+] };
+
+/** Le chat d'aide : un onglet à part, juste au-dessus de Réglages. */
+export const AIDE: Categorie = { cle: 'aide', label: 'Aide et support', court: 'Aide', ico: '?', onglets: [
   { to: '/support', label: 'Aide et support', court: 'Aide' },
 ] };
 
-export const TOUTES = [...CATEGORIES, REGLAGES];
+export const TOUTES = [...CATEGORIES, AIDE, REGLAGES];
 
 const correspond = (chemin: string, debut: string) =>
   debut === '/' ? chemin === '/' : chemin === debut || chemin.startsWith(`${debut}/`);
@@ -91,7 +95,7 @@ export function destination(c: Categorie): string {
 
 /** Sur téléphone : la barre du bas, puis ce qu'ouvre « Plus ». */
 export const BARRE_MOBILE = ['accueil', 'carnet', 'demarchage', 'finances'];
-export const PLUS_MOBILE = ['pieces', 'association', 'image', 'reglages'];
+export const PLUS_MOBILE = ['pieces', 'association', 'image', 'aide', 'reglages'];
 
 /** Recherche rapide dans les onglets (sans accents ni majuscules). */
 export const sansAccents = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

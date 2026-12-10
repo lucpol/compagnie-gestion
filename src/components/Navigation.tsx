@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, nomContact } from '../db';
 import { nonLues, suivreLues } from '../lib/veille';
 import {
-  BARRE_MOBILE, CATEGORIES, PLUS_MOBILE, chercherOnglets, destination, REGLAGES, retenir, sansAccents, situer, TOUTES, type Categorie,
+  AIDE, BARRE_MOBILE, CATEGORIES, PLUS_MOBILE, chercherOnglets, destination, REGLAGES, retenir, sansAccents, situer, TOUTES, type Categorie,
 } from '../lib/navigation';
 
 /** Nombre de demandes du site encore « Nouvelle ». */
@@ -26,10 +26,24 @@ export function useMemoireOnglets() {
   useEffect(() => { const s = situer(pathname); if (s) retenir(s.categorie.cle, pathname + search); }, [pathname, search]);
 }
 
+/** Icône du chat d'aide : une bulle de dialogue avec un point d'interrogation. */
+export function IconeAide() {
+  return (
+    <svg className="icone-aide" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden focusable="false">
+      <path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9.6 9.2a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="15.2" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Icône d'une catégorie (texte, ou dessin pour l'aide). */
+export const IconeCategorie = ({ c }: { c: Categorie }) => (c.cle === 'aide' ? <IconeAide /> : <>{c.ico}</>);
+
 function LigneMenu({ c, active, badge, mobile }: { c: Categorie; active: boolean; badge?: number; mobile?: boolean }) {
   return (
     <Link to={destination(c)} className={`${active ? 'active' : ''} ${mobile ? '' : 'seul-ordi'}`} aria-current={active ? 'page' : undefined}>
-      <span className="ico" aria-hidden>{c.ico}</span>
+      <span className="ico" aria-hidden><IconeCategorie c={c} /></span>
       <span className="libelle-long">{c.label}</span><span className="libelle-court">{c.court ?? c.label}</span>
       {badge ? <span className="compteur" title={c.cle === 'accueil' ? 'Nouvelle veille à lire' : 'Demandes nouvelles'}>{badge}</span> : <span className="nb-onglets">{c.onglets.length}</span>}
     </Link>
@@ -46,7 +60,7 @@ export function MenuPrincipal({ onRecherche }: { onRecherche: () => void }) {
     <>
       <button type="button" className="recherche-rapide seul-ordi" onClick={onRecherche}><span>Rechercher…</span><kbd>Ctrl K</kbd></button>
       {CATEGORIES.map((c) => <LigneMenu key={c.cle} c={c} active={ici === c.cle} badge={c.cle === 'image' ? nouvelles : c.cle === 'accueil' ? veille : 0} mobile={BARRE_MOBILE.includes(c.cle)} />)}
-      <div className="nav-bas seul-ordi"><LigneMenu c={REGLAGES} active={ici === 'reglages'} /></div>
+      <div className="nav-bas seul-ordi"><LigneMenu c={AIDE} active={ici === 'aide'} /><LigneMenu c={REGLAGES} active={ici === 'reglages'} /></div>
       <Link to="/menu" className={`seul-mobile${ici === 'plus' || PLUS_MOBILE.includes(ici) ? ' active' : ''}`}><span className="ico" aria-hidden>☰</span>Plus</Link>
     </>
   );

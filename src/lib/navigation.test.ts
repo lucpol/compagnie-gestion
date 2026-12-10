@@ -11,7 +11,7 @@ describe('navigation', () => {
       ['/institutions/3', 'carnet', '/institutions'], ['/carte', 'carnet', '/institutions'], ['/contacts/nouveau', 'carnet', '/contacts'],
       ['/cibles', 'demarchage', '/cibles'], ['/modeles/4', 'demarchage', '/courriers'], ['/export', 'demarchage', '/export'],
       ['/ventes/2', 'pieces', '/ventes'], ['/factures/9', 'finances', '/factures'], ['/rgpd', 'association', '/rgpd'],
-      ['/demandes', 'image', '/demandes'], ['/charte', 'image', '/charte'], ['/import', 'reglages', '/import'],
+      ['/demandes', 'image', '/demandes'], ['/charte', 'image', '/charte'], ['/import', 'reglages', '/import'], ['/support', 'aide', '/support'],
     ];
     for (const [chemin, cat, onglet] of cas) {
       const s = situer(chemin);
