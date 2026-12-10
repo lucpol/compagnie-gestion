@@ -45,6 +45,6 @@ node scripts/veille/construire.mjs /tmp/veille/numero.json /tmp/veille/numero.md
 VEILLE_JETON=… node scripts/veille/deposer.mjs /tmp/veille/numero.json /tmp/veille/Veille-Mauteurs-AAAA-MM-JJ.pdf
 ```
 
-L'en-tête porte le numéro (n° 1 le 11 décembre 2026, puis +1 chaque vendredi), la semaine ISO et la date, calculés par le script.
+L'en-tête porte le numéro (n° 1 le 4 décembre 2026, n° 2 le 11 décembre, puis +1 chaque vendredi), la semaine ISO et la date, calculés par le script.
 `construire.mjs` complète `numero.json` (points à retenir, articles avec liens, actions) à partir du Markdown :
 c'est ce JSON que l'onglet Newsletter affiche et dans lequel il cherche.

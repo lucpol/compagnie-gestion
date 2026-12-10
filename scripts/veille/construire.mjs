@@ -136,7 +136,7 @@ export function semaineIso(date) {
 
 /** Numéro de la veille : n° 1 le vendredi 11 décembre 2026, puis un de plus chaque semaine (0 pour le numéro d'essai). */
 export function numeroVeille(date) {
-  return Math.max(0, Math.floor((Date.parse(`${date}T12:00:00Z`) - Date.parse('2026-12-11T00:00:00Z')) / (7 * 86400000)) + 1);
+  return Math.max(0, Math.floor((Date.parse(`${date}T12:00:00Z`) - Date.parse('2026-12-04T00:00:00Z')) / (7 * 86400000)) + 1);
 }
 
 export function pageHtml(numero, corps) {
