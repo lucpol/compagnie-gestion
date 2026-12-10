@@ -47,7 +47,7 @@ export const SITE_DEFAUT: SiteReglages = {
     'Vous dirigez un collège ou un lycée | « #Moustiques » se joue pour les lycéens, suivie d\'un atelier d\'écriture sur le harcèlement. « Je rêvais d\'un autre monde » est étudié en classe. | etablissements-scolaires.html | Organiser une séance scolaire\n' +
     'Vous accompagnez des personnes handicapées | « Je rêvais d\'un autre monde » a été programmé avec l\'ADAPEI des Landes, l\'APEI Moselle, l\'ADAPEI 63 et d\'autres associations, souvent avec leur ville. | spectacles/je-revais-d-un-autre-monde.html | Découvrir la pièce\n' +
     'Vous êtes une entreprise ou une collectivité employeuse | « #Moustiques » suit le harcèlement jusqu\'au bureau. La représentation peut être suivie d\'un échange avec l\'équipe. | contact.html | Demander une proposition',
-  photoAccueil: 'moustiques-lutte.jpg | Photo : Mona Le Thanh',
+  photoAccueil: 'moustiques-lutte.jpg | Mona Le Thanh',
   presentation:
     'Association professionnelle créée en 2023, la Compagnie Mauteurs s\'inscrit dans une démarche citoyenne : sensibiliser tous les publics à de grandes causes par la création, la production et la diffusion de spectacles.\n\nSa première réalisation, « Je rêvais d\'un autre monde », tourne depuis trois ans et traite du handicap, de l\'autisme et de la différence. « #Moustiques », enquête théâtrale sur le harcèlement, a été créée au festival Off d\'Avignon 2025.',
   auteur:
@@ -71,7 +71,7 @@ export const SITE_DEFAUT: SiteReglages = {
 
 /** Textes par défaut des versions précédentes : s'ils sont restés tels quels dans les réglages, le nouveau texte les remplace. */
 const ANCIENS_DEFAUTS: Partial<Record<keyof SiteReglages, string[]>> = {
-  photoAccueil: ['moustiques-3.jpg | [crédit photo à confirmer]'],
+  photoAccueil: ['moustiques-3.jpg | [crédit photo à confirmer]', 'moustiques-lutte.jpg | Photo : Mona Le Thanh'],
   accroche: ['Un théâtre citoyen, qui fait entendre ce qu\'on tait'],
   introduction: ['La Compagnie Mauteurs crée et fait tourner des pièces de Benjamin Oppert sur le harcèlement, l\'autisme et la différence. Pour les théâtres, les collèges et lycées, les collectivités, les associations et les entreprises.'],
   publics: ['Vous programmez une saison | Théâtre, ville ou festival : deux spectacles déjà joués et salués par la presse, et la captation intégrale sur demande. | pro.html | Ouvrir l\'espace programmateurs\n' +

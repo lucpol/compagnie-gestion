@@ -73,6 +73,9 @@ const CADRAGES: Record<string, string> = {
   // Photos de scène de #Moustiques (Mona Le Thanh), au format paysage : cadrage horizontal sur les personnages.
   'moustiques-lutte.jpg': '52% 40%', 'moustiques-oreille.jpg': '40% 30%', 'moustiques-cochons.jpg': '45% 30%',
   'moustiques-bureau.jpg': '30% 30%', 'moustiques-masque.jpg': '62% 30%', 'moustiques-refuge.jpg': '50% 45%',
+  // Images de la bande-annonce (16/9).
+  'moustiques-video-trio-ados.jpg': '70% 40%', 'moustiques-video-duo.jpg': '45% 30%', 'moustiques-video-ombre.jpg': '45% 50%',
+  'moustiques-video-professeur.jpg': '55% 50%', 'moustiques-video-plateau.jpg': '50% 50%',
 };
 const MOTS_CADRAGE: Record<string, string> = { haut: '50% 10%', centre: '50% 50%', milieu: '50% 50%', bas: '50% 90%' };
 
@@ -114,7 +117,7 @@ export function genererPages(d: DonneesSite): SiteGenere {
     return p.locale ? `${prefixe}images/${e(p.src)}` : e(p.src);
   };
   /** « Photo : Nom » (sans doubler le « Photo : » déjà saisi), ou rien si le crédit est à confirmer. */
-  const texteCredit = (p: Photo) => (p.credit && !/^\[.*\]$/.test(p.credit) ? (/^photo\s*:/i.test(p.credit) ? p.credit : `Photo : ${p.credit}`) : '');
+  const texteCredit = (p: Photo) => (p.credit && !/^\[.*\]$/.test(p.credit) ? (/^(photo|affiche|couverture)\b|:/i.test(p.credit) ? p.credit : `Photo : ${p.credit}`) : '');
   const credit = (p: Photo) => (texteCredit(p) ? `<figcaption>${e(texteCredit(p))}</figcaption>` : r.brouillon ? `<figcaption>${manque('crédits photo')}</figcaption>` : '');
 
   // ---------- gabarit commun ----------
@@ -235,7 +238,7 @@ ${o.contenu}
 ${c.baseline && r.accroche ? `<p class="baseline">${e(c.baseline)}</p>` : ''}
 <p class="intro">${e(r.introduction)}</p>
 <p><a class="bouton principal" href="spectacles.html">Voir les deux spectacles</a> <a class="bouton clair" href="pro.html">Espace programmateurs : captation, devis</a></p>
-</div>${ph ? `<span class="credit-une">${ph.credit && !/^\[.*\]$/.test(ph.credit) ? `Photo : ${e(ph.credit)}` : ''}</span>` : ''}</section>
+</div>${ph ? `<span class="credit-une">${e(texteCredit(ph))}</span>` : ''}</section>
 ${publics.length ? `<section class="cadre"><h2>Ce que nous proposons, selon votre structure</h2><div class="cartes actions publics">${publics.map(([t, txt, lienP, libelle]) => `<div class="action"><h3>${e(t)}</h3><p>${e(txt)}</p>${lienP ? `<p><a href="${e(lienP)}">${e(libelle || 'En savoir plus')} →</a></p>` : ''}</div>`).join('')}</div></section>` : ''}
 <section class="cadre"><h2>${pieces.length > 1 ? `${pieces.length} spectacles en tournée` : 'En tournée'}</h2><div class="cartes">${pieces.map((p) => carte(p, pre)).join('')}</div></section>
 ${pieces.some((p) => p.teaser) ? `<section class="cadre" id="bandes-annonces"><h2>Les bandes-annonces</h2><div class="extraits">${pieces.filter((p) => p.teaser).map((p) => video(p.teaser!, `Bande-annonce de ${p.titre}`, universDe(p), pre)).join('')}</div></section>` : ''}
