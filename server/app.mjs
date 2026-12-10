@@ -1,5 +1,6 @@
 // Serveur de l'outil : comptes, sessions, synchronisation des données (SQLite) et fichiers de l'appli.
 import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -369,7 +370,33 @@ const TYPES = {
   '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.ico': 'image/x-icon',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.pdf': 'application/pdf',
   '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
 };
+
+/**
+ * Envoie une vidéo par morceaux : les navigateurs (Safari sur iPhone en premier) demandent
+ * une plage d'octets (« Range ») et ne lisent pas une vidéo envoyée d'un bloc.
+ */
+export async function envoyerVideo(req, res, complet, entetes = {}) {
+  const taille = (await stat(complet)).size;
+  const base = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400', ...entetes };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? '').trim());
+  if (!m || (m[1] === '' && m[2] === '')) {
+    res.writeHead(200, { ...base, 'Content-Length': taille });
+    if (req.method === 'HEAD') return res.end();
+    return createReadStream(complet).pipe(res);
+  }
+  let debut, fin;
+  if (m[1] === '') { debut = Math.max(0, taille - Number(m[2])); fin = taille - 1; }
+  else { debut = Number(m[1]); fin = m[2] === '' ? taille - 1 : Math.min(Number(m[2]), taille - 1); }
+  if (debut > fin || debut >= taille) {
+    res.writeHead(416, { ...base, 'Content-Range': `bytes */${taille}` });
+    return res.end();
+  }
+  res.writeHead(206, { ...base, 'Content-Range': `bytes ${debut}-${fin}/${taille}`, 'Content-Length': fin - debut + 1 });
+  if (req.method === 'HEAD') return res.end();
+  return createReadStream(complet, { start: debut, end: fin }).pipe(res);
+}
 
 /**
  * En-têtes de sécurité communs : pas d'affichage de l'appli dans un cadre d'un autre site (clic piégé),
@@ -758,12 +785,13 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
     return json(res, 404, { erreur: 'Inconnu.' });
   }
 
-  async function fichier(res, chemin) {
+  async function fichier(req, res, chemin) {
     const relatif = normalize(decodeURIComponent(chemin)).replace(/^([/\\])+/, '');
     let complet = join(dossierStatique, relatif);
     if (!complet.startsWith(dossierStatique)) { res.writeHead(403); return res.end(); }
     try { if (!(await stat(complet)).isFile()) throw 0; } catch { complet = join(dossierStatique, 'index.html'); }
     const ext = extname(complet);
+    if (ext === '.mp4') return envoyerVideo(req, res, complet);
     const cache = complet.includes(`${join(dossierStatique, 'assets')}`) ? 'public, max-age=31536000, immutable' : 'no-cache';
     res.writeHead(200, { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': cache });
     res.end(await readFile(complet));
@@ -787,6 +815,17 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
         return res.end(await readFile(complet));
       } catch { /* essai suivant */ }
     }
+    // Vidéos fournies avec l'outil (public/videos) : trop lourdes pour être publiées avec le site, servies d'ici.
+    if (/^videos[/\\][a-z0-9-]+\.(mp4|jpg|vtt)$/i.test(r)) {
+      const complet = join(dossierStatique, r);
+      try {
+        if ((await stat(complet)).isFile()) {
+          if (extname(complet) === '.mp4') return envoyerVideo(req, res, complet, entetes);
+          res.writeHead(200, { 'Content-Type': TYPES[extname(complet)], ...entetes, 'Cache-Control': 'public, max-age=86400' });
+          return res.end(await readFile(complet));
+        }
+      } catch { /* introuvable : page 404 */ }
+    }
     let page404 = null;
     try { page404 = await readFile(join(dossierSite, '404.html')); } catch { /* pas de page */ }
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', ...entetes });
@@ -805,7 +844,7 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
         if (chemin === '/site') { res.writeHead(301, { Location: '/site/' }); res.end(); }
         else await pageSite(req, res, chemin.slice('/site/'.length), { noindex: true });
       }
-      else await fichier(res, chemin);
+      else await fichier(req, res, chemin);
     } catch (e) {
       // Adresse mal encodée (« %E0 ») ou corps JSON illisible : erreur de la requête, pas du serveur.
       const malFormee = e instanceof URIError || e instanceof SyntaxError;

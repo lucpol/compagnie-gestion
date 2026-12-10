@@ -16,6 +16,7 @@ export const PIECES_MAUTEURS: Piece[] = [
     nbInterpretes: 4,
     statut: 'Disponible en diffusion',
     surLeSite: true,
+    teaser: 'moustiques-bande-annonce.mp4',
     univers: { dominante: '#489890', accent: '#f4c32e' },
     accroche: "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Deux comédiennes, deux comédiens, dix-huit personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
     theme: "le harcèlement, de l'école au travail",
@@ -75,6 +76,7 @@ export const PIECES_MAUTEURS: Piece[] = [
     nbInterpretes: 3,
     statut: 'Disponible en diffusion',
     surLeSite: true,
+    teaser: 'je-revais-bande-annonce.mp4',
     univers: { dominante: '#2f84b3', accent: '#f1803c' },
     accroche: "Le pays est au bord du précipice. Pour le sauver, on confie le gouvernement à deux autistes, Zenitha et Doubist. Face à eux, Pop, le peuple, veut tout et son contraire, tout de suite.",
     theme: "l'autisme, le handicap et la différence",
@@ -122,7 +124,7 @@ export const PIECES_MAUTEURS: Piece[] = [
 
 const cle = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 
-const CHAMPS_SITE = ['accroche', 'resume', 'theme', 'ageMin', 'citations', 'photos', 'ateliers', 'soutiens', 'pourQui', 'argumentsPro'] as const;
+const CHAMPS_SITE = ['teaser', 'accroche', 'resume', 'theme', 'ageMin', 'citations', 'photos', 'ateliers', 'soutiens', 'pourQui', 'argumentsPro'] as const;
 
 /**
  * Textes des versions précédentes de ces fiches. Une fiche qui contient encore mot pour mot l'un d'eux

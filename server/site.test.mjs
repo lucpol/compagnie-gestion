@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { request } from 'node:http';
@@ -9,6 +9,9 @@ let base, serveur, cookie;
 beforeAll(async () => {
   const dossier = mkdtempSync(join(tmpdir(), 'cg-'));
   writeFileSync(join(dossier, 'index.html'), '<h1>appli</h1>');
+  mkdirSync(join(dossier, 'videos'));
+  writeFileSync(join(dossier, 'videos', 'piece-bande-annonce.mp4'), Buffer.from('0123456789'));
+  writeFileSync(join(dossier, 'videos', 'piece-bande-annonce.vtt'), 'WEBVTT\n');
   serveur = creerServeur({ db: ouvrirBase(':memory:'), dossierStatique: dossier, dossierSite: join(dossier, 'publie'), hotesSite: ['mauteurs.test'] });
   await new Promise((r) => serveur.listen(0, r));
   base = `http://localhost:${serveur.address().port}`;
@@ -83,5 +86,24 @@ describe('site public', () => {
   it('nettoie les demandes', () => {
     expect(nettoyerDemande(null)).toBeNull();
     expect(nettoyerDemande({ structure: ' A ', nom: 'B', email: 'b@c.fr', consentement: true })).toMatchObject({ structure: 'A', nom: 'B', email: 'b@c.fr', message: '' });
+  });
+
+  it('sert les vidéos de l\'outil par morceaux, sur le site comme dans l\'appli', async () => {
+    for (const chemin of ['/site/videos/piece-bande-annonce.mp4', '/videos/piece-bande-annonce.mp4']) {
+      const tout = await fetch(base + chemin);
+      expect(tout.status).toBe(200);
+      expect(tout.headers.get('accept-ranges')).toBe('bytes');
+      expect(await tout.text()).toBe('0123456789');
+      const bout = await fetch(base + chemin, { headers: { Range: 'bytes=2-5' } });
+      expect(bout.status).toBe(206);
+      expect(bout.headers.get('content-range')).toBe('bytes 2-5/10');
+      expect(await bout.text()).toBe('2345');
+      const fin = await fetch(base + chemin, { headers: { Range: 'bytes=-3' } });
+      expect(await fin.text()).toBe('789');
+      expect((await fetch(base + chemin, { headers: { Range: 'bytes=20-' } })).status).toBe(416);
+    }
+    const st = await fetch(`${base}/site/videos/piece-bande-annonce.vtt`);
+    expect(st.headers.get('content-type')).toContain('text/vtt');
+    expect((await fetch(`${base}/site/videos/../index.html`)).status).not.toBe(206);
   });
 });

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { BaseCompagnie, COMPAGNIE_VIDE, nouvelEvenement, nouvelleInstitution, type Demande } from '../db';
 import { CHARTE_DEFAUT } from './charte';
-import { genererPages, idYoutube, slugPiece } from './site';
+import { genererPages, idYoutube, slugPiece, videoLocale } from './site';
 import { SITE_DEFAUT } from './siteReglages';
 import { PIECES_MAUTEURS, complementsSite } from '../data/pieces-mauteurs';
 import { traiterDemande } from './demandes';
@@ -10,10 +10,26 @@ import { traiterDemande } from './demandes';
 const pieces = PIECES_MAUTEURS.map((p, i) => ({ ...p, id: i + 1 }));
 
 describe('site complet', () => {
+  it('montre les bandes-annonces fournies avec l\'outil, sous-titrées, sur les fiches et l\'accueil', () => {
+    expect(videoLocale('moustiques-bande-annonce.mp4')).toEqual({ base: 'moustiques-bande-annonce' });
+    expect(videoLocale('https://youtu.be/abcdefghijk')).toBeNull();
+    expect(videoLocale('../secret.mp4')).toBeNull();
+    const s = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces, evenements: [], institutions: [], aujourdhui: '2026-12-10', reglages: SITE_DEFAUT });
+    const fiche = s.pages['spectacles/moustiques.html'];
+    expect(fiche).toContain('<div id="bande-annonce">');
+    expect(fiche).toContain('<source src="../videos/moustiques-bande-annonce.mp4" type="video/mp4">');
+    expect(fiche).toContain('poster="../videos/moustiques-bande-annonce.jpg"');
+    expect(fiche).toContain('src="../videos/moustiques-bande-annonce.vtt" default');
+    expect(fiche).toContain('preload="none"');
+    expect(s.pages['index.html']).toContain('id="bandes-annonces"');
+    expect(s.pages['index.html']).toContain('src="videos/je-revais-bande-annonce.mp4"');
+    expect(s.manques.join()).not.toContain('bande-annonce');
+  });
+
   it('fabrique les pages des pièces, l\'espace pro non indexé, le plan du site et les images', () => {
     const s = genererPages({
       charte: CHARTE_DEFAUT, compagnie: { ...COMPAGNIE_VIDE, nom: 'Compagnie Mauteurs', email: 'theatre.mauteurs@gmail.com' },
-      pieces: [{ ...pieces[0], teaser: 'https://youtu.be/abcdefghijk' }, pieces[1]],
+      pieces: [{ ...pieces[0], teaser: 'https://youtu.be/abcdefghijk' }, { ...pieces[1], teaser: '' }],
       evenements: [nouvelEvenement({ debut: '2027-04-02', pieceId: 2, institutionId: 9, billetterie: 'https://billet.fr/x' }), nouvelEvenement({ debut: '2025-07-10', pieceId: 1, lieu: 'Espace Alya' })],
       institutions: [nouvelleInstitution({ id: 9, nom: 'Théâtre de Pau', ville: 'Pau' })], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT,
     });
@@ -34,7 +50,7 @@ describe('site complet', () => {
     const cadre = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], photos: 'a.jpg | Jean | bas\nb.jpg | Jean | 60%' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT });
     expect(cadre.pages['spectacles/moustiques.html']).toContain('a.jpg" style="object-position: 50% 90%"');
     expect(cadre.pages['spectacles/moustiques.html']).toContain('b.jpg" style="object-position: 50% 60%"');
-    expect(s.manques).toEqual(expect.arrayContaining(['teaser de Je rêvais d\'un autre monde', 'adresse du siège']));
+    expect(s.manques).toEqual(expect.arrayContaining(['bande-annonce de Je rêvais d\'un autre monde', 'adresse du siège']));
     expect(s.pages['index.html']).toContain('Version de test');
     expect(s.pages['contact.html']).toContain('À compléter : adresse du siège');
     // La captation reste privée.

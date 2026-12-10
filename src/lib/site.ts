@@ -25,6 +25,15 @@ export function idYoutube(lien: string): string | null {
   return m ? m[1] : null;
 }
 
+/**
+ * Vidéo fournie avec l'outil (dossier public/videos) : « moustiques-bande-annonce.mp4 ».
+ * À côté : la même base en .jpg (image d'aperçu) et en .vtt (sous-titres). Sinon null.
+ */
+export function videoLocale(lien: string): { base: string } | null {
+  const m = (lien ?? '').trim().match(/^(?:videos\/)?([a-z0-9-]+)\.mp4$/i);
+  return m ? { base: m[1] } : null;
+}
+
 /** Pièces montrées sur le site : cochées « sur le site », jamais les archivées. */
 export const piecesDuSite = (pieces: Piece[]) => pieces.filter((p) => p.surLeSite && p.statut !== 'Archivée');
 
@@ -166,7 +175,9 @@ ${o.contenu}
     return m ? { texte: m[1], source: m[2] } : { texte: l, source: '' };
   });
   const photosDe = (p: Piece) => lignes(p.photos).map(photo).filter((x): x is Photo => !!x);
-  const video = (lien: string, titre: string, u: { dominante: string; accent: string }) => {
+  const video = (lien: string, titre: string, u: { dominante: string; accent: string }, pre = '../') => {
+    const v = videoLocale(lien);
+    if (v) return `<figure class="video locale"><video controls preload="none" playsinline poster="${pre}videos/${e(v.base)}.jpg" aria-label="${e(titre)}"><source src="${pre}videos/${e(v.base)}.mp4" type="video/mp4"><track kind="subtitles" srclang="fr" label="Français" src="${pre}videos/${e(v.base)}.vtt" default></video><figcaption>${e(titre)} · sous-titres en français</figcaption></figure>`;
     const id = idYoutube(lien);
     if (!id) return lien ? `<p><a href="${e(lien)}" target="_blank" rel="noopener">${e(titre)} ↗</a></p>` : '';
     return `<div class="video" style="--d: ${u.dominante}; --a: ${u.accent}"><button type="button" data-yt="${id}" aria-label="Lire la vidéo : ${e(titre)}"><span class="lecture" aria-hidden="true">▶</span><span>${e(titre)}</span><small>La vidéo se charge depuis YouTube quand vous cliquez.</small></button></div>`;
@@ -225,6 +236,7 @@ ${c.baseline && r.accroche ? `<p class="baseline">${e(c.baseline)}</p>` : ''}
 </div>${ph ? `<span class="credit-une">${ph.credit && !/^\[.*\]$/.test(ph.credit) ? `Photo : ${e(ph.credit)}` : ''}</span>` : ''}</section>
 ${publics.length ? `<section class="cadre"><h2>Ce que nous proposons, selon votre structure</h2><div class="cartes actions publics">${publics.map(([t, txt, lienP, libelle]) => `<div class="action"><h3>${e(t)}</h3><p>${e(txt)}</p>${lienP ? `<p><a href="${e(lienP)}">${e(libelle || 'En savoir plus')} →</a></p>` : ''}</div>`).join('')}</div></section>` : ''}
 <section class="cadre"><h2>${pieces.length > 1 ? `${pieces.length} spectacles en tournée` : 'En tournée'}</h2><div class="cartes">${pieces.map((p) => carte(p, pre)).join('')}</div></section>
+${pieces.some((p) => p.teaser) ? `<section class="cadre" id="bandes-annonces"><h2>Les bandes-annonces</h2><div class="extraits">${pieces.filter((p) => p.teaser).map((p) => video(p.teaser!, `Bande-annonce de ${p.titre}`, universDe(p), pre)).join('')}</div></section>` : ''}
 ${citations(pieces.flatMap((p) => citationsDe(p).slice(0, 2).map((x) => ({ ...x, piece: p.titre }))).slice(0, 4))}
 <section class="cadre"><h2>Prochaines dates</h2>${prochaines.length ? listeDates(prochaines, pre) : `<p>Les prochaines dates seront bientôt annoncées.</p>${manque('dates de la tournée 2027 dans l\'agenda')}`}<p><a href="agenda.html">Tout l'agenda →</a></p></section>
 <section class="cadre bloc-pro"><div><h2>Programmer un spectacle</h2><p>Dossier de diffusion, fiche technique, conditions et captation intégrale sont dans l'espace programmateurs. Votre demande de devis arrive directement à ${e(k.signataire || 'la compagnie')}, qui vous répond sous 48 heures.</p></div><p><a class="bouton principal" href="pro.html">Ouvrir l'espace programmateurs</a></p></section>`,
@@ -260,7 +272,7 @@ ${ph ? `<img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="$
     const extraits = lignes(p.extraits).map(paire);
     const sesDates = dates.filter((x) => x.pieceId === p.id);
     const passees = archives.filter((x) => x.pieceId === p.id);
-    if (!p.teaser) manque(`teaser de ${p.titre}`);
+    if (!p.teaser) manque(`bande-annonce de ${p.titre}`);
     if (!p.dureeMinutes) manque(`durée de ${p.titre}`);
     if (!phs.length) manque(`photos de ${p.titre}`);
     page({
@@ -275,7 +287,7 @@ ${p.accroche ? `<p class="accroche">${e(p.accroche)}</p>` : ''}
 </div></section>
 <div class="cadre colonnes">
 <div class="principal">
-${p.teaser ? video(p.teaser, `Teaser de ${p.titre}`, u) : manque(`teaser de ${p.titre}`)}
+${p.teaser ? `<div id="bande-annonce">${video(p.teaser, `Bande-annonce de ${p.titre}`, u)}</div>` : manque(`bande-annonce de ${p.titre}`)}
 <h2>Le spectacle</h2>${paragraphes(p.resume)}
 ${p.theme ? `<p class="discret">Thème : ${e(p.theme)}</p>` : ''}
 ${extraits.length ? `<h2>Extraits</h2><div class="extraits">${extraits.map(([l, t], i) => video(l, t || `Extrait ${i + 1}`, u)).join('')}</div>` : ''}
@@ -308,7 +320,7 @@ ${lignes(p.argumentsPro ?? '').length ? `<h2>Pourquoi la programmer</h2><ul clas
 ${p.lienDossier && /^https?:/.test(p.lienDossier) ? `<p><a class="bouton" href="${e(p.lienDossier)}" target="_blank" rel="noopener">Télécharger le dossier de diffusion ↗</a></p>` : manque(`lien du dossier de diffusion de ${p.titre}`)}
 <h2 id="demande">Recevoir la captation et un devis</h2><p>La demande ne vous engage à rien.</p>${formulaire(pre, 'Devis pour une représentation', p.titre)}
 </div><aside>
-${p.teaser ? video(p.teaser, `Teaser de ${p.titre}`, u) : ''}
+${p.teaser ? video(p.teaser, `Bande-annonce de ${p.titre}`, u) : ''}
 <div class="encadre"><h2>En bref</h2><p>${paragraphes(p.accroche || p.resume.split('\n')[0])}</p><p><a href="${pre}spectacles/${s}.html">Page publique du spectacle →</a></p></div>
 ${k.email ? `<div class="encadre"><h2>Contact direct</h2><p><a href="mailto:${e(k.email)}">${e(k.email)}</a>${k.telephone ? `<br>${e(k.telephone)}` : ''}</p></div>` : ''}
 </aside></div>`,
@@ -485,6 +497,8 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .encadre h2 { font-size: 1.2rem; margin-top: 1rem; }
 .encadre.accent { border-top: 4px solid var(--a, var(--s)); }
 .video { margin: 1.2rem 0; }
+.video.locale video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+.video.locale figcaption { font-size: .85rem; opacity: .75; margin-top: .35rem; }
 .video button, .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
 .video button { background: var(--d, var(--p)); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; font: inherit; font-weight: 700; font-size: 1.15rem; }
 .video .lecture { width: 72px; height: 72px; border-radius: 50%; background: var(--a, var(--s)); color: #16222c; display: grid; place-items: center; font-size: 1.8rem; padding-left: 6px; }
