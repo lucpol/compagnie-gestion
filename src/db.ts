@@ -537,6 +537,22 @@ export interface Obligation {
   notes: string;
 }
 
+/** Un numéro de la veille du vendredi, déposé par la tâche planifiée (lecture seule dans l'outil). */
+export interface ArticleVeille { theme: string; titre: string; resume: string; lien: string }
+export interface ActionVeille { action: string; responsable: string; echeance: string; section: string }
+export interface Newsletter {
+  id?: number;
+  /** Date du numéro (AAAA-MM-JJ). */
+  date: string;
+  titre: string;
+  aRetenir: string[];
+  articles: ArticleVeille[];
+  actions: ActionVeille[];
+  /** Adresse du PDF sur le serveur (api/veille/AAAA-MM-JJ.pdf). */
+  pdf: string;
+  recueLe: string;
+}
+
 /** Régime de TVA de la compagnie : il détermine la mention portée sur les factures. */
 export const REGIMES_TVA = {
   franchise: 'TVA non applicable, art. 293 B du CGI',
@@ -628,6 +644,7 @@ export class BaseCompagnie extends Dexie {
   reunions!: Table<Reunion, number>;
   obligations!: Table<Obligation, number>;
   pistes!: Table<Piste, number>;
+  newsletters!: Table<Newsletter, number>;
 
   constructor(nom = 'compagnie-gestion') {
     super(nom);
@@ -660,15 +677,18 @@ export class BaseCompagnie extends Dexie {
       reunions: '++id, date, type',
       obligations: '++id, echeance, modele',
     });
+    this.version(10).stores({ newsletters: '++id, date' });
     // Fiches anciennes, importées ou synchronisées : un champ texte absent ne doit jamais faire planter une page.
     this.institutions.hook('reading', (i) => completer(i, DEFAUTS_INSTITUTION));
     this.contacts.hook('reading', (c) => completer(c, DEFAUTS_CONTACT));
     this.factures.hook('reading', (f) => completer(f, DEFAUTS_FACTURE));
     this.listes.hook('reading', (l) => completer(l, DEFAUTS_LISTE));
+    this.newsletters.hook('reading', (n) => completer(n, DEFAUTS_NEWSLETTER));
   }
 }
 
 const DEFAUTS_INSTITUTION = { nom: '', type: '', ville: '', departement: '', region: '', adresse: '', siteWeb: '', email: '', telephone: '', statut: 'À contacter', tags: [] as string[], notes: '' };
+const DEFAUTS_NEWSLETTER = { date: '', titre: '', aRetenir: [] as string[], articles: [] as unknown[], actions: [] as unknown[], pdf: '', recueLe: '' };
 const DEFAUTS_LISTE = { nom: '', institutionIds: [] as number[], contactIds: [] as number[] };
 const DEFAUTS_CONTACT = { civilite: '', prenom: '', nom: '', fonction: '', email: '', telephone: '', notes: '' };
 const DEFAUTS_FACTURE = { numero: '', date: '', echeance: '', client: '', sirenClient: '', objet: '', lignes: [] as unknown[], statut: 'Brouillon', payeeLe: '', notes: '' };
@@ -685,6 +705,7 @@ export function completer<T extends object>(fiche: T, defauts: Record<string, un
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
   'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'pistes', 'operations', 'membres', 'reunions', 'obligations',
+  'newsletters',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 

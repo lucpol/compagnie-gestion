@@ -14,6 +14,7 @@ export const CATEGORIES: Categorie[] = [
     { to: '/', label: 'Accueil' },
     { to: '/pilotage', label: 'Tableaux de bord', court: 'Tableaux' },
     { to: '/agenda', label: 'Agenda' },
+    { to: '/newsletter', label: 'Newsletter', court: 'Veille' },
   ] },
   { cle: 'carnet', label: "Carnet d'adresses", court: 'Carnet', ico: '⌂', onglets: [
     { to: '/institutions', label: 'Institutions', aussi: ['/carte'] },
