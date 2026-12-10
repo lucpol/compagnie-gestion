@@ -77,7 +77,7 @@ export default function PieceFiche() {
           <Champ label="Accroche (une ou deux phrases)" large><textarea rows={2} value={f.accroche ?? ''} onChange={(e) => set('accroche', e.target.value)} /></Champ>
           <Champ label="Thème (pour Google)"><input value={f.theme ?? ''} placeholder="le harcèlement scolaire…" onChange={(e) => set('theme', e.target.value)} /></Champ>
           <Champ label="Âge minimum conseillé"><input type="number" min={0} value={f.ageMin ?? ''} onChange={(e) => set('ageMin', nombre(e.target.value))} /></Champ>
-          <Champ label="Teaser (lien YouTube)" large><input value={f.teaser ?? ''} placeholder="https://youtu.be/…" onChange={(e) => set('teaser', e.target.value)} /></Champ>
+          <Champ label="Bande-annonce (lien YouTube, ou vidéo fournie avec l'outil : moustiques-bande-annonce.mp4)" large><input value={f.teaser ?? ''} placeholder="https://youtu.be/… ou moustiques-bande-annonce.mp4" onChange={(e) => set('teaser', e.target.value)} /></Champ>
           <Champ label="Extraits vidéo (un par ligne : lien | titre)" large><textarea rows={3} value={f.extraits ?? ''} placeholder="https://youtu.be/… | La scène du préau" onChange={(e) => set('extraits', e.target.value)} /></Champ>
           <Champ label="Captation intégrale (lien privé, jamais publié)" large><input value={f.captation ?? ''} placeholder="https://vimeo.com/…" onChange={(e) => set('captation', e.target.value)} /></Champ>
           <Champ label="Photos (une par ligne : fichier ou lien | crédit | cadrage : haut, centre, bas ou 40%)" large><textarea rows={4} value={f.photos ?? ''} placeholder="https://… | Photo : Prénom Nom" onChange={(e) => set('photos', e.target.value)} /></Champ>

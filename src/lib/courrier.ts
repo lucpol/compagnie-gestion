@@ -269,7 +269,7 @@ Pour le Producteur                                   Pour l'Organisateur
     titre: "Vague 1 · Relance J+7, département (#Moustiques)",
     categorie: "Démarchage · vague 1",
     objet: "Re : [objet du premier mail]",
-    corps: "{{formule_appel}}\n\nJe me permets de revenir vers vous avec le teaser de « #Moustiques » : [lien du teaser].\n\nUne scène, pour le ton. Dans un couloir de collège, Léo bloque Tom : « C'est partout ma place ici. » En théâtre-forum, c'est ce moment que les élèves reprennent, pour trouver où quelqu'un aurait pu intervenir.\n\nJe reste disponible pour un appel de 20 minutes, à l'heure qui vous arrange. [Élu·e : si le sujet relève de vos services, dites-moi simplement à qui m'adresser.]\n\n{{compagnie.signataire}}",
+    corps: "{{formule_appel}}\n\nJe me permets de revenir vers vous avec la bande-annonce de « #Moustiques » : {{compagnie.site}}/spectacles/moustiques.html#bande-annonce.\n\nUne scène, pour le ton. Dans un couloir de collège, Léo bloque Tom : « C'est partout ma place ici. » En théâtre-forum, c'est ce moment que les élèves reprennent, pour trouver où quelqu'un aurait pu intervenir.\n\nJe reste disponible pour un appel de 20 minutes, à l'heure qui vous arrange. [Élu·e : si le sujet relève de vos services, dites-moi simplement à qui m'adresser.]\n\n{{compagnie.signataire}}",
   },
   {
     id: 25,
@@ -290,7 +290,7 @@ Pour le Producteur                                   Pour l'Organisateur
     titre: "Vague 2 · Relance J+7, établissements et délégations (#Moustiques)",
     categorie: "Démarchage · vague 2",
     objet: "Re : [objet du premier mail]",
-    corps: "{{formule_appel}}\n\nJe vous laisse le teaser de « #Moustiques », pour vous faire une idée : [lien du teaser].\n\nEt une réplique, pour le ton. Dans un couloir de collège, Léo bloque Tom : « C'est partout ma place ici. » Plus tard, la scène se rembobine pour retrouver le moment où quelqu'un aurait pu intervenir. C'est ce moment que l'atelier d'écriture fait reprendre aux élèves.\n\n[Établissements : La captation intégrale et le kit enseignant sont ici : {{compagnie.site}}/pro/moustiques.html?objet=captation#demande] [Délégations : Un mot en réponse et je vous envoie la captation.]\n\n{{compagnie.signataire}}",
+    corps: "{{formule_appel}}\n\nJe vous laisse la bande-annonce de « #Moustiques », pour vous faire une idée : {{compagnie.site}}/spectacles/moustiques.html#bande-annonce.\n\nEt une réplique, pour le ton. Dans un couloir de collège, Léo bloque Tom : « C'est partout ma place ici. » Plus tard, la scène se rembobine pour retrouver le moment où quelqu'un aurait pu intervenir. C'est ce moment que l'atelier d'écriture fait reprendre aux élèves.\n\n[Établissements : La captation intégrale et le kit enseignant sont ici : {{compagnie.site}}/pro/moustiques.html?objet=captation#demande] [Délégations : Un mot en réponse et je vous envoie la captation.]\n\n{{compagnie.signataire}}",
   },
   {
     id: 28,
@@ -311,7 +311,7 @@ Pour le Producteur                                   Pour l'Organisateur
     titre: "Scène ou théâtre · #Moustiques",
     categorie: "Démarchage · scènes et villes",
     objet: "#Moustiques, créé au Off 2025, pour votre saison",
-    corps: "{{formule_appel}}\n\n[Une phrase sur le lieu : sa ligne de programmation, un spectacle de la saison qui parle du même public, son action culturelle…]\n\n« #Moustiques » est une enquête théâtrale sur le harcèlement : une personne a disparu, et quatre comédiens, dans vingt rôles, remontent le fil de la cour de récréation jusqu'au bureau. La mise en scène emprunte au cinéma, avec ses retours en arrière et ses arrêts sur image. Créée au Off d'Avignon 2025 (20 représentations), la pièce a été saluée par RFI : « une pièce qui fait mouche, prend à la gorge et nous fait respirer ».\n\nElle peut se jouer en soirée tout public et, le même jour, en séance pour les lycéens, avec un atelier d'écriture en classe.\n\nTeaser et dossier : {{compagnie.site}}/spectacles/moustiques.html\n\nSi elle a sa place dans votre saison [saison], répondez à ce message : je vous envoie la captation intégrale et les conditions.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+    corps: "{{formule_appel}}\n\n[Une phrase sur le lieu : sa ligne de programmation, un spectacle de la saison qui parle du même public, son action culturelle…]\n\n« #Moustiques » est une enquête théâtrale sur le harcèlement : une personne a disparu, et deux comédiennes et deux comédiens, dans dix-huit rôles, remontent le fil de la cour de récréation jusqu'au bureau. La mise en scène emprunte au cinéma, avec ses retours en arrière et ses arrêts sur image. Créée au Off d'Avignon 2025 (20 représentations), la pièce a été saluée par RFI : « une pièce qui fait mouche, prend à la gorge et nous fait respirer ».\n\nElle peut se jouer en soirée tout public et, le même jour, en séance pour les lycéens, avec un atelier d'écriture en classe.\n\nBande-annonce et dossier : {{compagnie.site}}/spectacles/moustiques.html#bande-annonce\n\nSi elle a sa place dans votre saison [saison], répondez à ce message : je vous envoie la captation intégrale et les conditions.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
   },
   {
     id: 32,
@@ -339,7 +339,7 @@ Pour le Producteur                                   Pour l'Organisateur
     titre: "Professionnel venu voir #Moustiques à Avignon 2025",
     categorie: "Démarchage · réseau",
     objet: "#Moustiques, après Avignon : la tournée 2027",
-    corps: "{{formule_appel}}\n\nVous étiez à l'Espace Alya en juillet 2025 pour voir « #Moustiques » [date si connue]. Merci encore d'être venu.\n\nDepuis, la pièce part en tournée. Je construis le calendrier 2027-2028 en groupant les dates par région, pour limiter les frais de route des lieux qui l'accueillent.\n\nPour vous remettre la pièce en tête, voici le teaser : [lien du teaser]. La captation intégrale est disponible sur demande.\n\nEst-ce qu'une date chez vous est envisageable ? Un mot en réponse et je vous fais une proposition.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
+    corps: "{{formule_appel}}\n\nVous étiez à l'Espace Alya en juillet 2025 pour voir « #Moustiques » [date si connue]. Merci encore d'être venu.\n\nDepuis, la pièce part en tournée. Je construis le calendrier 2027-2028 en groupant les dates par région, pour limiter les frais de route des lieux qui l'accueillent.\n\nPour vous remettre la pièce en tête, voici la bande-annonce : {{compagnie.site}}/spectacles/moustiques.html#bande-annonce. La captation intégrale est disponible sur demande.\n\nEst-ce qu'une date chez vous est envisageable ? Un mot en réponse et je vous fais une proposition.\n\nBien cordialement,\n\n{{compagnie.signataire}}\nAuteur et metteur en scène, {{compagnie.nom}}\n{{compagnie.telephone}} · {{compagnie.email}}",
   },
   {
     id: 36,

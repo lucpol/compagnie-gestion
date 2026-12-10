@@ -37,7 +37,8 @@ export default function Site() {
 
   // Aperçu : les images pointent vers celles de l'outil, la page s'affiche sans ses liens internes.
   const dossierImages = new URL('site-images/', location.href).href;
-  const apercu = (site.pages[pageVue] ?? '').replace(/(?:\.\.\/)*images\//g, dossierImages);
+  const dossierVideos = new URL('videos/', location.href).href;
+  const apercu = (site.pages[pageVue] ?? '').replace(/(?:\.\.\/)*images\//g, dossierImages).replace(/(?:\.\.\/)*videos\//g, dossierVideos);
 
   const enregistrer = async () => { if (r) { await enregistrerSiteReglages(r); setR(null); } };
   const publier = async () => {

@@ -228,7 +228,7 @@ export interface Piece {
   ageMin?: number | '';
   /** Citations de presse, une par ligne : « texte » (Média). */
   citations?: string;
-  /** Lien YouTube du teaser. */
+  /** Bande-annonce : lien YouTube, ou vidéo fournie avec l'outil (« moustiques-bande-annonce.mp4 », dans public/videos). */
   teaser?: string;
   /** Extraits vidéo, un par ligne : lien | titre. */
   extraits?: string;
