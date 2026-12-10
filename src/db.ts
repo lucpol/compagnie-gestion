@@ -660,7 +660,25 @@ export class BaseCompagnie extends Dexie {
       reunions: '++id, date, type',
       obligations: '++id, echeance, modele',
     });
+    // Fiches anciennes, importées ou synchronisées : un champ texte absent ne doit jamais faire planter une page.
+    this.institutions.hook('reading', (i) => completer(i, DEFAUTS_INSTITUTION));
+    this.contacts.hook('reading', (c) => completer(c, DEFAUTS_CONTACT));
+    this.factures.hook('reading', (f) => completer(f, DEFAUTS_FACTURE));
+    this.listes.hook('reading', (l) => completer(l, DEFAUTS_LISTE));
   }
+}
+
+const DEFAUTS_INSTITUTION = { nom: '', type: '', ville: '', departement: '', region: '', adresse: '', siteWeb: '', email: '', telephone: '', statut: 'À contacter', tags: [] as string[], notes: '' };
+const DEFAUTS_LISTE = { nom: '', institutionIds: [] as number[], contactIds: [] as number[] };
+const DEFAUTS_CONTACT = { civilite: '', prenom: '', nom: '', fonction: '', email: '', telephone: '', notes: '' };
+const DEFAUTS_FACTURE = { numero: '', date: '', echeance: '', client: '', sirenClient: '', objet: '', lignes: [] as unknown[], statut: 'Brouillon', payeeLe: '', notes: '' };
+
+/** Remplit les champs absents (undefined ou null) d'une fiche lue, sans toucher aux autres. */
+export function completer<T extends object>(fiche: T, defauts: Record<string, unknown>): T {
+  if (!fiche) return fiche;
+  const f = fiche as Record<string, unknown>;
+  for (const [k, v] of Object.entries(defauts)) if (f[k] == null) f[k] = Array.isArray(v) ? [] : v;
+  return fiche;
 }
 
 /** Tables partagées avec le serveur. */

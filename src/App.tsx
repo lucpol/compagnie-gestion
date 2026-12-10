@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom';
 import logoM from './assets/mauteurs-M.png';
+import GardePage from './components/GardePage';
 import Accueil from './pages/Accueil';
 import Institutions from './pages/Institutions';
 import InstitutionFiche from './pages/InstitutionFiche';
@@ -62,6 +63,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
       </nav>
       <main>
         <EnTeteCategorie />
+        <GardePage>
         <Routes>
           <Route path="/" element={<Accueil />} />
           <Route path="/institutions" element={<Institutions />} />
@@ -103,6 +105,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/factures/:id" element={<FactureFiche />} />
           <Route path="*" element={<p>Page introuvable.</p>} />
         </Routes>
+        </GardePage>
       </main>
       <RechercheRapide ouverte={recherche} fermer={() => setRecherche(false)} />
     </div>

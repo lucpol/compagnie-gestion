@@ -19,7 +19,7 @@ export const CODE_OUTRE_MER = 'DOM';
 export const estEtranger = (i: Pick<Institution, 'pays'>) => !!i.pays?.trim() && !/^france$/i.test(i.pays.trim());
 
 export const cleGeocodage = (i: Pick<Institution, 'adresse' | 'ville' | 'pays'>) =>
-  (`${i.adresse.trim()}|${i.ville.trim()}` + (estEtranger(i) ? `|${i.pays!.trim()}` : '')).toLowerCase();
+  (`${(i.adresse ?? '').trim()}|${(i.ville ?? '').trim()}` + (estEtranger(i) ? `|${i.pays!.trim()}` : '')).toLowerCase();
 
 /** L'institution est-elle dans la zone choisie : un département, « ETR » (étranger) ou « DOM » (outre-mer) ? */
 export function dansZone(i: Pick<Institution, 'codeDepartement'>, zone: string): boolean {
@@ -39,8 +39,9 @@ export function lireReponseBan(json: unknown): ResultatGeocodage | null {
 
 /** Trouve la position d'une institution à partir de son adresse ou, à défaut, de sa ville. */
 export async function geocoder(i: Pick<Institution, 'adresse' | 'ville'>): Promise<ResultatGeocodage | null> {
-  const adresse = i.adresse.replace(/\s+/g, ' ').trim();
-  const essais = [adresse && `${adresse} ${i.ville}`.trim(), i.ville.trim()].filter(Boolean) as string[];
+  const adresse = (i.adresse ?? '').replace(/\s+/g, ' ').trim();
+  const ville = (i.ville ?? '').trim();
+  const essais = [adresse && `${adresse} ${ville}`.trim(), ville].filter(Boolean) as string[];
   for (const [n, q] of essais.entries()) {
     const type = n === essais.length - 1 && !adresse ? '&type=municipality' : '';
     const rep = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=1${type}`);
@@ -55,7 +56,7 @@ export async function geocoder(i: Pick<Institution, 'adresse' | 'ville'>): Promi
 export async function localiser<T extends Institution>(i: T): Promise<T> {
   // À l'étranger : pas de département, l'institution va dans la case « Étranger » de la carte.
   if (estEtranger(i)) return { ...i, lat: undefined, lon: undefined, codeDepartement: CODE_ETRANGER, geocodeDe: cleGeocodage(i) };
-  if (!i.ville.trim() && !i.adresse.trim()) return i;
+  if (!(i.ville ?? '').trim() && !(i.adresse ?? '').trim()) return i;
   let r: ResultatGeocodage | null;
   try { r = await geocoder(i); } catch { return i; } // hors connexion : on réessaiera plus tard
   if (!r) return { ...i, geocodeDe: cleGeocodage(i) }; // introuvable : on ne réessaie pas tant que rien ne change
@@ -65,4 +66,4 @@ export async function localiser<T extends Institution>(i: T): Promise<T> {
   };
 }
 
-export const aLocaliser = (i: Institution) => (i.ville.trim() || i.adresse.trim() || estEtranger(i)) && i.geocodeDe !== cleGeocodage(i);
+export const aLocaliser = (i: Institution) => ((i.ville ?? '').trim() || (i.adresse ?? '').trim() || estEtranger(i)) && i.geocodeDe !== cleGeocodage(i);

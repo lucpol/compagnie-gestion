@@ -67,8 +67,8 @@ export default function InstitutionFiche() {
     if (aLocaliser(donnees)) donnees = await localiser(donnees);
     const nid = await db.institutions.put(donnees);
     setModifie(false);
+    setF({ ...donnees, id: nid });
     if (nouvelle) navigate(`/institutions/${nid}`, { replace: true });
-    else setF({ ...donnees, id: nid });
   };
 
   const supprimer = async () => {

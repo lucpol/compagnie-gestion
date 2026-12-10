@@ -526,3 +526,13 @@ table.tableau-ventes td:first-child { white-space: normal; }
 .liste li > a, .liste li .ligne { padding-top: .4rem; padding-bottom: .4rem; }
 .nav a { padding: .42rem .7rem; }
 .bascule-carte.actif { background: var(--accent-doux); color: var(--accent); border-color: var(--accent); }
+
+/* Sous-onglets qui défilent (téléphone) : fondu du côté où il reste des onglets. */
+.sous-onglets.suite-droite { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+.sous-onglets.suite-gauche { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent); }
+.sous-onglets.suite-gauche.suite-droite { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+
+/* Écran affiché quand une page plante : le menu reste utilisable. */
+.page-en-erreur { max-width: 36rem; }
+.page-en-erreur details { margin-top: .8rem; color: var(--encre-douce); font-size: .85rem; }
+.page-en-erreur pre { white-space: pre-wrap; word-break: break-word; }

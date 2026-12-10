@@ -129,7 +129,7 @@ export default function ConseilApproche({ institution, contacts, echanges, ajout
   const [consigne, setConsigne] = useState('');
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState('');
-  const historique = useLiveQuery(async () => (await db.analyses.where('institutionId').equals(institution.id!).sortBy('date')).reverse(), [institution.id], [] as Analyse[]);
+  const historique = useLiveQuery(async () => (institution.id == null ? [] : (await db.analyses.where('institutionId').equals(institution.id).sortBy('date')).reverse()), [institution.id], [] as Analyse[]);
   const [choisie, setChoisie] = useState<number>();
   useEffect(() => setChoisie(undefined), [institution.id]);
   const affichee = historique.find((a) => a.id === choisie) ?? historique[0];

@@ -40,7 +40,7 @@ export function mouvements(operations: Operation[], factures: Facture[], factura
     const ttc = totaux(f.lignes, e.regimeTva === 'assujetti').ttc;
     const recette = f.type === 'facture';
     res.push({
-      cle: `f${f.id}`, date: f.payeeLe || f.date, libelle: `${recette ? 'Facture' : 'Avoir'} ${f.numero} · ${f.client.split('\n')[0]}`,
+      cle: `f${f.id}`, date: f.payeeLe || f.date, libelle: `${recette ? 'Facture' : 'Avoir'} ${f.numero} · ${(f.client ?? '').split('\n')[0]}`,
       montant: recette ? ttc : -ttc, sens: recette ? 'recette' : 'depense', categorie: recette ? 'Cessions / ventes du spectacle' : 'Avoirs remboursés',
       emetteurId: e.id, projetId: f.projetId, source: 'facture', id: f.id!, pointee: true,
     });

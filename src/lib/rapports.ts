@@ -132,7 +132,7 @@ export const INDICATEURS: Indicateur[] = [
   { cle: 'fin-cat-depenses', titre: 'Dépenses par catégorie', famille: 'Finances', type: 'barres', aide: 'Salaires, déplacements, communication…', calcul: ({ m, p }) => ({ type: 'barres', unite: '€', couleur: COULEURS.laiton, donnees: synthese(m, p).parCategorieDepenses }) },
   { cle: 'fin-attente', titre: 'Factures en attente de paiement', famille: 'Finances', type: 'tableau', aide: 'Les factures émises non payées, les plus anciennes d\'abord.',
     calcul: ({ ctx }) => { const t = ctx.factures.filter((x) => x.type === 'facture' && x.statut === 'Émise').sort((a, b) => (a.echeance || a.date).localeCompare(b.echeance || b.date));
-      return { type: 'tableau', colonnes: ['Numéro', 'Client', 'Échéance', 'Objet'], lignes: t.map((x) => [x.numero, x.client.split('\n')[0], fmt(x.echeance), x.objet]), liens: t.map((x) => `/factures/${x.id}`) }; } },
+      return { type: 'tableau', colonnes: ['Numéro', 'Client', 'Échéance', 'Objet'], lignes: t.map((x) => [x.numero, (x.client ?? '').split('\n')[0], fmt(x.echeance), x.objet]), liens: t.map((x) => `/factures/${x.id}`) }; } },
   // ---------- Agenda ----------
   { cle: 'ag-representations', titre: 'Représentations', famille: 'Agenda', type: 'tuile', aide: 'Sur la période, dont à venir.',
     calcul: ({ ctx, p }) => { const r = ctx.evenements.filter((e) => e.type === 'Représentation' && dans(e.debut.slice(0, 10), p)); return { type: 'tuile', valeur: String(r.length), sous: `dont ${r.filter((e) => e.debut >= ctx.aujourdhui).length} à venir` }; } },
