@@ -125,12 +125,28 @@ tr:nth-child(even) td { background: #fbfaf6; }
 .foot { margin-top: 4mm; padding-top: 3mm; border-top: 1px solid #c8a96b; color: #56697e; font-size: 8.5pt; }
 `;
 
+/** Semaine ISO de l'année (1 à 53). */
+export function semaineIso(date) {
+  const d = new Date(`${date}T12:00:00Z`);
+  const jour = (d.getUTCDay() + 6) % 7; // lundi = 0
+  d.setUTCDate(d.getUTCDate() - jour + 3); // jeudi de la même semaine
+  const premierJeudi = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((d - premierJeudi) / 86400000 - 3 + ((premierJeudi.getUTCDay() + 6) % 7)) / 7);
+}
+
+/** Numéro de la veille : n° 1 le vendredi 11 décembre 2026, puis un de plus chaque semaine (0 pour le numéro d'essai). */
+export function numeroVeille(date) {
+  return Math.max(0, Math.floor((Date.parse(`${date}T12:00:00Z`) - Date.parse('2026-12-11T00:00:00Z')) / (7 * 86400000)) + 1);
+}
+
 export function pageHtml(numero, corps) {
   const logo = pathToFileURL(join(racine, 'src/assets/mauteurs-M.png')).href;
-  const date = new Date(`${numero.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date(`${numero.date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const n = numero.numero ?? numeroVeille(numero.date);
+  const entete = `Veille du vendredi · N° ${n}${n === 0 ? ' (essai)' : ''} · Semaine ${semaineIso(numero.date)} · ${date}`;
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>${polices()}${CSS}</style></head><body><main>
-<header><img src="${logo}" alt=""><div><div class="kicker">${echapper(numero.surtitre ?? 'Veille du vendredi')}</div>
-<h1>${echapper(numero.titre)}</h1><div class="meta">Compagnie Mauteurs, pour Benjamin Oppert · ${date}</div></div></header>
+<header><img src="${logo}" alt=""><div><div class="kicker">${echapper(entete)}</div>
+<h1>${echapper(numero.titre)}</h1><div class="meta">Compagnie Mauteurs, pour Benjamin Oppert</div></div></header>
 ${markdown(corps)}
 <div class="foot">Compagnie Mauteurs · association loi 1901 · licence PLATESV-D-2023-003812 · theatre.mauteurs@gmail.com · document interne</div>
 </main></body></html>`;
@@ -144,6 +160,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   // Complète le JSON (points à retenir, articles, actions) à partir du Markdown, pour l'onglet Newsletter de l'outil.
   const tire = extraire(corps);
   for (const cle of ['aRetenir', 'articles', 'actions']) if (!numero[cle]?.length) numero[cle] = tire[cle];
+  numero.numero ??= numeroVeille(numero.date);
+  numero.semaine = semaineIso(numero.date);
   writeFileSync(json, JSON.stringify(numero, null, 2));
   const html = pageHtml(numero, corps);
   const cheminHtml = sortie.replace(/\.pdf$/, '.html');

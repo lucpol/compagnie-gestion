@@ -24,10 +24,11 @@ Chaque vendredi à 10 h (heure de Paris), une tâche planifiée prépare la veil
 9. `## 7. Veille légale : droit et gestion` (licence, intermittence, contrats de cession, conventions collectives, fiscalité des associations, facture électronique, RGPD) ; finir par « Rien de neuf cette semaine » pour les sujets sans nouveauté.
 10. `## 8. Les thèmes des pièces` (harcèlement, autisme et handicap)
 11. `## 9. Metteurs en scène et compagnies` (actualité générale des artistes et des compagnies)
-12. `## 10. Calendrier des huit prochaines semaines` : tableau Date | Quoi | Qui chez Mauteurs.
-13. `## 11. Actions conseillées et qui s'en charge` : tableau Action | Responsable | Échéance | Suite à, 10 à 15 actions,
+12. `## 10. Veille concurrentielle : pièces, textes et livres proches` : sous-titres « Proches de « #Moustiques » (harcèlement) », « Proches de « Je rêvais d'un autre monde » (autisme) », « Livres et textes publiés » ; pour chaque concurrent : qui, quoi, où, et **La différence de Mauteurs** ; finir par **Le bilan de la semaine.** Suivre aussi les concurrents déjà repérés (Cie Acaly « Seul », Marilù Collectif, « Cyber en scène », 1er Acte, « Le signalement », « Sérum » de Théâtre Diagonale, « Vers le spectre », Back to Back, Laurent Savard).
+13. `## 11. Calendrier des huit prochaines semaines` : tableau Date | Quoi | Qui chez Mauteurs.
+14. `## 12. Actions conseillées et qui s'en charge` : tableau Action | Responsable | Échéance | Suite à, 10 à 15 actions,
     précédé de la phrase « Ce que l'équipe propose de faire suite à cette veille. Chaque action remonte à Benjamin Oppert, qui valide ou écarte. »
-14. `## Sources de la semaine` : liste des sources en une phrase.
+15. `## Sources de la semaine` : liste des sources en une phrase.
 
 ## Responsables (un seul libellé exact par action, l'onglet Actions de l'outil s'en sert)
 
@@ -39,10 +40,11 @@ Lobbyiste, Administrateur de production, Attaché de presse, Responsable des pub
 
 ```
 npm ci
-echo '{"date":"AAAA-MM-JJ","titre":"Veille du vendredi JJ mois AAAA"}' > /tmp/veille/numero.json
+echo '{"date":"AAAA-MM-JJ","titre":"Un titre qui résume la semaine"}' > /tmp/veille/numero.json
 node scripts/veille/construire.mjs /tmp/veille/numero.json /tmp/veille/numero.md /tmp/veille/Veille-Mauteurs-AAAA-MM-JJ.pdf
 VEILLE_JETON=… node scripts/veille/deposer.mjs /tmp/veille/numero.json /tmp/veille/Veille-Mauteurs-AAAA-MM-JJ.pdf
 ```
 
+L'en-tête porte le numéro (n° 1 le 11 décembre 2026, puis +1 chaque vendredi), la semaine ISO et la date, calculés par le script.
 `construire.mjs` complète `numero.json` (points à retenir, articles avec liens, actions) à partir du Markdown :
 c'est ce JSON que l'onglet Newsletter affiche et dans lequel il cherche.
