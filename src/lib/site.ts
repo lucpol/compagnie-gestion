@@ -514,8 +514,10 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .video .lecture { width: 72px; height: 72px; border-radius: 50%; background: var(--a, var(--s)); color: #16222c; display: grid; place-items: center; font-size: 1.8rem; padding-left: 6px; }
 .video small { font-weight: 400; opacity: .8; font-size: .8rem; }
 .extraits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .8rem; }
-.galerie figure { margin: 0; } .galerie img { aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 25%; width: 100%; }
+/* Galerie en colonnes : chaque photo garde son format d'origine (horizontale ou verticale), sans recadrage. */
+.galerie { columns: 2 260px; column-gap: .8rem; }
+.galerie figure { margin: 0 0 .8rem; break-inside: avoid; }
+.galerie img { width: 100%; height: auto; display: block; }
 figcaption { font-size: .78rem; color: var(--doux); padding-top: .2rem; }
 .presse { background: var(--p); color: #fff; padding: 2rem 0; }
 .presse h2 { color: #fff; margin-top: 0; }
