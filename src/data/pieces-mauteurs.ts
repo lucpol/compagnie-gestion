@@ -25,9 +25,10 @@ export const PIECES_MAUTEURS: Piece[] = [
       'Rythme soutenu avec brio et justesse ! Des scènes inspirées des méthodes du cinéma ! (Movifax)\n' +
       'Texte percutant qui interroge avec justesse et nuance les rouages de la violence. Bouleversant et nécessaire ! (Avignon-et-moi.fr)',
     photos:
-      'moustiques-lutte.jpg | Photo : Mona Le Thanh\nmoustiques-oreille.jpg | Photo : Mona Le Thanh\nmoustiques-cochons.jpg | Photo : Mona Le Thanh\n' +
-      'moustiques-bureau.jpg | Photo : Mona Le Thanh\nmoustiques-masque.jpg | Photo : Mona Le Thanh\nmoustiques-refuge.jpg | Photo : Mona Le Thanh\n' +
-      "moustiques-livre.jpg | Le texte, publié à L'Avant-Scène Théâtre | haut\nmoustiques-affiche.jpg | Affiche du spectacle",
+      'moustiques-lutte.jpg | Mona Le Thanh\nmoustiques-oreille.jpg | Mona Le Thanh\nmoustiques-cochons.jpg | Mona Le Thanh\n' +
+      'moustiques-bureau.jpg | Mona Le Thanh\nmoustiques-masque.jpg | Mona Le Thanh\nmoustiques-refuge.jpg | Mona Le Thanh\n' +
+      'moustiques-video-trio-ados.jpg\nmoustiques-video-duo.jpg\nmoustiques-video-ombre.jpg\nmoustiques-video-professeur.jpg\nmoustiques-video-plateau.jpg\n' +
+      "moustiques-livre.jpg | Couverture : L'Avant-Scène Théâtre | haut\nmoustiques-affiche.jpg | Affiche du spectacle",
     ateliers:
       "En classe : un atelier d'écriture sur le harcèlement, après la représentation, pour que les élèves mettent leurs propres mots sur ce qu'ils ont vu.\n\n" +
       "Pour les départements et les collectivités : du théâtre-forum, où les participants rejouent une scène et cherchent ensemble comment en changer la fin. C'est la forme de la commande du Conseil départemental de Seine-et-Marne.\n\n" +
@@ -130,6 +131,9 @@ const CHAMPS_SITE = ['accroche', 'resume', 'theme', 'ageMin', 'citations', 'phot
  */
 const ANCIENS_TEXTES: Record<string, string[]> = {
   photos: [
+    'moustiques-lutte.jpg | Photo : Mona Le Thanh\nmoustiques-oreille.jpg | Photo : Mona Le Thanh\nmoustiques-cochons.jpg | Photo : Mona Le Thanh\n' +
+      'moustiques-bureau.jpg | Photo : Mona Le Thanh\nmoustiques-masque.jpg | Photo : Mona Le Thanh\nmoustiques-refuge.jpg | Photo : Mona Le Thanh\n' +
+      "moustiques-livre.jpg | Le texte, publié à L'Avant-Scène Théâtre | haut\nmoustiques-affiche.jpg | Affiche du spectacle",
     'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
       'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
   ],

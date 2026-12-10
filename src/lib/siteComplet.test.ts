@@ -31,6 +31,10 @@ describe('site complet', () => {
     expect(s.images).toContain('moustiques-livre.jpg');
     expect(s.pages['index.html']).toContain('moustiques-lutte.jpg" style="object-position: 52% 40%"');
     expect(s.pages['spectacles/moustiques.html']).toContain('Photo : Mona Le Thanh');
+    expect(s.pages['spectacles/moustiques.html']).not.toContain('Photo : Photo');
+    expect(s.pages['index.html']).not.toContain('Photo : Photo');
+    expect(s.pages['spectacles/moustiques.html']).toContain('Couverture : L&#39;Avant-Scène Théâtre');
+    expect(s.images).toContain('moustiques-video-trio-ados.jpg');
     const cadre = genererPages({ charte: CHARTE_DEFAUT, compagnie: COMPAGNIE_VIDE, pieces: [{ ...pieces[0], photos: 'a.jpg | Jean | bas\nb.jpg | Jean | 60%' }], evenements: [], institutions: [], aujourdhui: '2026-12-09', reglages: SITE_DEFAUT });
     expect(cadre.pages['spectacles/moustiques.html']).toContain('a.jpg" style="object-position: 50% 90%"');
     expect(cadre.pages['spectacles/moustiques.html']).toContain('b.jpg" style="object-position: 50% 60%"');
