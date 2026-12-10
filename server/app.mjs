@@ -2,7 +2,8 @@
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { join, extname, normalize, dirname } from 'node:path';
 
 export const COLLECTIONS = [
@@ -260,6 +261,85 @@ export async function triInteret(corps, fabrique = clientParDefaut) {
   return { resultats: JSON.parse(t).resultats, usage: reponse.usage };
 }
 
+// ---------- support : chat d'aide sur l'utilisation de l'outil ----------
+// Base de connaissances : les fichiers Markdown de server/support/ (le guide d'utilisateur), envoyés à Claude
+// en consignes mises en cache. Seule la conversation part chez Anthropic : aucune fiche de la base.
+export const DOSSIER_SUPPORT = join(dirname(fileURLToPath(import.meta.url)), 'support');
+
+export async function chargerGuide(dossier = DOSSIER_SUPPORT) {
+  const noms = (await readdir(dossier).catch(() => [])).filter((n) => n.endsWith('.md')).sort();
+  const textes = await Promise.all(noms.map((n) => readFile(join(dossier, n), 'utf8')));
+  return textes.join('\n\n---\n\n').trim();
+}
+
+/** Plafonds de questions (coût) : par personne et par jour, et pour toute la compagnie par mois. */
+export const LIMITES_SUPPORT = {
+  parJour: Number(process.env.SUPPORT_MAX_JOUR) || 40,
+  parMois: Number(process.env.SUPPORT_MAX_MOIS) || 600,
+};
+
+const CONSIGNES_SUPPORT = `Tu es l'assistant d'aide de l'outil de gestion de la compagnie de théâtre Mauteurs (application web installable). Tu réponds aux questions des personnes qui l'utilisent : où trouver une fonction, comment faire une tâche pas à pas, que veut dire un écran ou un message.
+Règles :
+- Réponds en français simple et vouvoie. Va droit au but : une phrase de réponse, puis les étapes numérotées si c'est une manipulation. Moins de 180 mots sauf si la question demande plus.
+- Appuie-toi uniquement sur le guide d'utilisateur ci-dessous. Si le guide ne répond pas, dis-le franchement et propose la piste la plus proche ; n'invente jamais un bouton, un onglet ou une fonction.
+- Quand tu cites un onglet, mets un lien vers lui au format Markdown avec l'adresse de l'appli précédée de « #», par exemple [Institutions](#/institutions) ou [Réglages](#/reglages).
+- Mise en forme autorisée : paragraphes courts, listes, **gras**, liens. Pas de tableaux, pas de titres.
+- Tu ne vois pas les données de la compagnie (fiches, factures…) et tu ne peux rien modifier : si on te le demande, explique où le faire dans l'outil.
+- Pour une question juridique, fiscale ou sociale, rappelle ce que fait l'outil puis conseille de vérifier auprès d'un expert-comptable ou de l'organisme concerné.
+- Pour un bug ou une panne, donne les vérifications simples (connexion, rechargement de la page, synchronisation, sauvegarde) puis conseille de le signaler à la personne qui s'occupe de l'outil, en décrivant l'onglet, ce qui a été fait et le message affiché.`;
+
+/** Garde une conversation propre : rôles alternés, commence et finit par une question, longueur bornée. */
+export function nettoyerConversation(messages) {
+  const propres = (Array.isArray(messages) ? messages : [])
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .map((m) => ({ role: m.role, content: m.content.trim().slice(0, m.role === 'user' ? 2000 : 6000) }))
+    .slice(-20);
+  const fusion = [];
+  for (const m of propres) {
+    const dernier = fusion[fusion.length - 1];
+    if (dernier && dernier.role === m.role) dernier.content += `\n\n${m.content}`;
+    else fusion.push({ ...m });
+  }
+  while (fusion.length && fusion[0].role !== 'user') fusion.shift();
+  if (!fusion.length || fusion[fusion.length - 1].role !== 'user') return [];
+  return fusion;
+}
+
+export async function repondreSupport(corps, guide, fabrique = clientParDefaut) {
+  const messages = nettoyerConversation(corps.messages);
+  if (!messages.length) throw Object.assign(new Error('Écrivez votre question.'), { code: 'DEMANDE' });
+  const page = typeof corps.page === 'string' && /^\/[\w\-/]{0,80}$/.test(corps.page) ? corps.page : '';
+  if (page) messages[messages.length - 1].content = `(Page ouverte dans l'outil : ${page})\n\n${messages[messages.length - 1].content}`;
+  const client = await fabrique();
+  const reponse = await client.messages.create({
+    model: MODELE,
+    max_tokens: 4000,
+    output_config: { effort: 'low' },
+    system: [
+      { type: 'text', text: CONSIGNES_SUPPORT },
+      { type: 'text', text: `Guide d'utilisateur de l'outil :\n\n${guide || '(guide indisponible)'}`, cache_control: { type: 'ephemeral' } },
+    ],
+    messages,
+  });
+  const texte = reponse.content.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+  if (reponse.stop_reason === 'refusal' || !texte) throw new Error(`Réponse vide (${reponse.stop_reason}).`);
+  return { reponse: texte, usage: reponse.usage };
+}
+
+/** Compte les questions du jour (par personne) et du mois (toute la compagnie) dans la table meta. */
+export function quotaSupport(db, identifiant, maintenant = new Date()) {
+  const jour = maintenant.toISOString().slice(0, 10);
+  const cleJour = `support:jour:${jour}:${identifiant}`;
+  const cleMois = `support:mois:${jour.slice(0, 7)}`;
+  const nJour = Number(lireMeta(db, cleJour)) || 0;
+  const nMois = Number(lireMeta(db, cleMois)) || 0;
+  return {
+    restantJour: Math.max(0, LIMITES_SUPPORT.parJour - nJour),
+    restantMois: Math.max(0, LIMITES_SUPPORT.parMois - nMois),
+    compter() { ecrireMeta(db, cleJour, String(nJour + 1)); ecrireMeta(db, cleMois, String(nMois + 1)); },
+  };
+}
+
 // ---------- utilitaires HTTP ----------
 const json = (res, code, corps, entetes = {}) => {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...entetes });
@@ -325,7 +405,8 @@ export const cheminSiteValide = (c) => typeof c === 'string' && c.length < 200 &
 let dernierIdServeur = 0;
 const idServeur = () => (dernierIdServeur = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierIdServeur + 1));
 
-export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '' }) {
+export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '', dossierSupport = DOSSIER_SUPPORT }) {
+  let guideSupport = null; // chargé à la première question, puis gardé en mémoire
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
   const envois = new Map(); // limite des demandes du site : ip -> { n, jusqua }
 
@@ -507,6 +588,29 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
       const corps = await lireCorps(req, 200_000);
       try {
         return json(res, 200, await conseilApproche(corps, assistant));
+      } catch (e) {
+        if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
+        if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });
+        console.error(e);
+        return json(res, 502, { erreur: messageErreurClaude(e) });
+      }
+    }
+
+    if (chemin === '/api/support/etat' && req.method === 'GET') {
+      const q = quotaSupport(db, moi.identifiant);
+      return json(res, 200, { restantJour: q.restantJour, restantMois: q.restantMois, parJour: LIMITES_SUPPORT.parJour });
+    }
+
+    if (chemin === '/api/support' && req.method === 'POST') {
+      const corps = await lireCorps(req, 100_000);
+      const q = quotaSupport(db, moi.identifiant);
+      if (!q.restantJour) return json(res, 429, { erreur: `Limite de ${LIMITES_SUPPORT.parJour} questions par jour atteinte : le chat revient demain. Le guide d'utilisateur reste disponible.` });
+      if (!q.restantMois) return json(res, 429, { erreur: 'Limite mensuelle de questions atteinte pour la compagnie : le chat revient le mois prochain. Le guide d\'utilisateur reste disponible.' });
+      try {
+        guideSupport ??= await chargerGuide(dossierSupport);
+        const r = await repondreSupport(corps, guideSupport, assistant);
+        q.compter();
+        return json(res, 200, { reponse: r.reponse, restantJour: q.restantJour - 1 });
       } catch (e) {
         if (e.code === 'SANS_CLE') return json(res, 503, { erreur: e.message });
         if (e.code === 'DEMANDE') return json(res, 400, { erreur: e.message });

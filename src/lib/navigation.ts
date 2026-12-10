@@ -52,6 +52,7 @@ export const CATEGORIES: Categorie[] = [
 export const REGLAGES: Categorie = { cle: 'reglages', label: 'Réglages', ico: '⚙', onglets: [
   { to: '/reglages', label: 'Réglages' },
   { to: '/import', label: 'Import Open Data', court: 'Import' },
+  { to: '/support', label: 'Aide et support', court: 'Aide' },
 ] };
 
 export const TOUTES = [...CATEGORIES, REGLAGES];

@@ -536,3 +536,14 @@ table.tableau-ventes td:first-child { white-space: normal; }
 .page-en-erreur { max-width: 36rem; }
 .page-en-erreur details { margin-top: .8rem; color: var(--encre-douce); font-size: .85rem; }
 .page-en-erreur pre { white-space: pre-wrap; word-break: break-word; }
+
+/* Aide et support : chat */
+.support { max-width: 48rem; }
+.fil-support { display: flex; flex-direction: column; gap: .7rem; margin: 1rem 0; }
+.bulle { border-radius: var(--rayon); padding: .7rem 1rem; max-width: 92%; line-height: 1.45; }
+.bulle p { margin: 0 0 .5rem; } .bulle p:last-child { margin-bottom: 0; }
+.bulle ol, .bulle ul { margin: .3rem 0 .5rem; padding-left: 1.3rem; }
+.bulle.question { align-self: flex-end; background: var(--accent-doux); white-space: pre-wrap; }
+.bulle.reponse { align-self: flex-start; background: var(--surface); border: 1px solid var(--ligne); border-left: 3px solid var(--laiton); }
+.saisie-support { display: flex; gap: .5rem; align-items: stretch; position: sticky; bottom: 0; background: var(--fond); padding: .5rem 0; }
+.saisie-support textarea { flex: 1; resize: vertical; min-height: 2.8rem; }
