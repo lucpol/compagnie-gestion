@@ -536,3 +536,10 @@ table.tableau-ventes td:first-child { white-space: normal; }
 .page-en-erreur { max-width: 36rem; }
 .page-en-erreur details { margin-top: .8rem; color: var(--encre-douce); font-size: .85rem; }
 .page-en-erreur pre { white-space: pre-wrap; word-break: break-word; }
+
+/* Newsletter (veille du vendredi) */
+.grille-veille { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .grille-veille { grid-template-columns: 1fr; } }
+.grille-veille h3 { margin: 1.2rem 0 .4rem; }
+.grille-veille li { margin-bottom: .45rem; }
+.notification-veille strong { margin-right: .2rem; }

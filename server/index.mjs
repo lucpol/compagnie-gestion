@@ -14,5 +14,8 @@ const serveur = creerServeur({
   securise: process.env.NODE_ENV === 'production',
   // Jeton de la sauvegarde hebdomadaire (secret Fly SAUVEGARDE_JETON, 32 caractères au moins).
   jetonSauvegarde: process.env.SAUVEGARDE_JETON ?? '',
+  // Veille du vendredi : PDF gardés à côté de la base ; jeton de dépôt (secret Fly VEILLE_JETON, 32 caractères au moins).
+  dossierVeille: resolve(process.env.VEILLE_DIR ?? join(dirname(cheminBase), 'veille')),
+  jetonVeille: process.env.VEILLE_JETON ?? '',
 });
 serveur.listen(port, () => console.log(`Serveur prêt sur http://localhost:${port}`));
