@@ -72,4 +72,15 @@ describe('identifiants', () => {
     expect((await base.modeles.get(22))!.categorie).toBe('Démarchage · vague 1');
     expect(await base.modeles.get(26)).toBeTruthy();
   });
+
+  it('corrige « vingt personnages » en « dix-huit » dans les modèles restés intacts', async () => {
+    const base = new BaseCompagnie('test-maj-dix-huit');
+    const ancien = ANCIENS_MODELES.filter((m) => m.id === 33).at(-1)!;
+    expect(ancien.corps).toContain('vingt personnages');
+    await base.modeles.put(ancien);
+    await base.reglages.put({ cle: 'modelesInstalles', valeur: MODELES_PAR_DEFAUT.map((m) => m.id!) });
+    await initialiser(base);
+    expect((await base.modeles.get(33))!.corps).toContain('dix-huit personnages');
+    expect(MODELES_PAR_DEFAUT.some((m) => m.corps.includes('vingt personnages'))).toBe(false);
+  });
 });

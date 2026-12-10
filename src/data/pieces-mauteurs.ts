@@ -17,7 +17,7 @@ export const PIECES_MAUTEURS: Piece[] = [
     statut: 'Disponible en diffusion',
     surLeSite: true,
     univers: { dominante: '#489890', accent: '#f4c32e' },
-    accroche: "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Quatre comédiens, vingt personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
+    accroche: "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Deux comédiennes, deux comédiens, dix-huit personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
     theme: "le harcèlement, de l'école au travail",
     ageMin: 10,
     citations:
@@ -41,7 +41,7 @@ export const PIECES_MAUTEURS: Piece[] = [
     soutiens: "Région Île-de-France, Spedidam, Association Traits d'Union, Théâtre Le Hublot, Fonds Émergence & création du Festival Off Avignon",
     resume:
       "Dans un couloir du collège Saint-Exupéry, Léo exige de Tom 50 € pour le lendemain. Olive passe et demande si ça va. Tom répond « oui oui, pas de problème ». Puis la scène se fige, et deux témoins la rembobinent pour trouver l'instant où tout a basculé.\n\n" +
-      "Vingt personnages, joués par deux comédiennes et deux comédiens, se croisent dans des histoires entremêlées, avec une enquête en fil rouge : une personne a disparu. La pièce traverse toutes les formes de harcèlement (physique, verbal, moral, sexuel, en ligne) et suit leur trace de l'enfance au monde du travail. Elle montre sans expliquer : comment on devient harceleur, pourquoi on se fait harceler, pourquoi les témoins se taisent.\n\n" +
+      "Dix-huit personnages, joués par deux comédiennes et deux comédiens, se croisent dans des histoires entremêlées, avec une enquête en fil rouge : une personne a disparu. La pièce traverse toutes les formes de harcèlement (physique, verbal, moral, sexuel, en ligne) et suit leur trace de l'enfance au monde du travail. Elle montre sans expliquer : comment on devient harceleur, pourquoi on se fait harceler, pourquoi les témoins se taisent.\n\n" +
       "La mise en scène emprunte au cinéma : retours en arrière, arrêts sur image, scènes rejouées au moment de la bascule pour repartir autrement. L'humour laisse au public le temps de respirer. RFI parle d'« une pièce qui fait mouche, prend à la gorge et nous fait respirer ».\n\n" +
       "La pièce est née d'une commande du Conseil départemental de Seine-et-Marne, pour du théâtre-forum en collège, prolongée par une résidence d'écriture au lycée Newton de Clichy-la-Garenne soutenue par la Région Île-de-France. Elle a été créée au festival Off d'Avignon 2025 : 20 représentations à l'Espace Alya, avec le soutien du fonds Émergence et création du Off. Le texte est publié à L'Avant-Scène Théâtre.",
     distribution:
@@ -134,6 +134,7 @@ const ANCIENS_TEXTES: Record<string, string[]> = {
       'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
   ],
   accroche: [
+    "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Quatre comédiens, vingt personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
     "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Vingt personnages, joués par quatre comédiens, remontent le fil du harcèlement, de la cour de récréation au monde du travail.",
     "Dans une société au bord du précipice, deux autistes sont propulsés à la tête du gouvernement. Une farce sociale et surréaliste pour changer le regard sur l'autisme et la différence.",
   ],
