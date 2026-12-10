@@ -67,6 +67,11 @@ export interface SiteGenere {
 /** Une photo de fiche : image locale (copiée dans images/) ou lien externe. */
 interface Photo { src: string; credit: string; locale: boolean; cadrage: string }
 
+/** Photo du bandeau et des cartes : la première photo de scène. L'affiche ne s'affiche qu'en tête de la galerie. */
+function photoUne(phs: Photo[]): Photo | undefined {
+  return phs.find((ph) => !/affiche/i.test(ph.src)) ?? phs[0];
+}
+
 /** Cadrage par défaut des photos fournies avec l'outil (position verticale des personnages). */
 const CADRAGES: Record<string, string> = {
   'moustiques-3.jpg': '50% 55%', 'je-revais-1.jpg': '50% 18%', 'je-revais-scene.jpg': '50% 60%', 'je-revais-trio-rire.jpg': '50% 5%', 'je-revais-porte-voix.jpg': '50% 25%', 'je-revais-arche-duo.jpg': '50% 30%',
@@ -250,7 +255,7 @@ ${citations(pieces.flatMap((p) => citationsDe(p).slice(0, 2).map((x) => ({ ...x,
 
   function carte(p: Piece, pre: string) {
     const u = universDe(p);
-    const ph = photosDe(p)[0];
+    const ph = photoUne(photosDe(p));
     return `<a class="carte-piece" href="${pre}spectacles/${slugPiece(p.titre)}.html" style="--d: ${u.dominante}; --a: ${u.accent}; --t: ${texteSur(u.dominante)}">
 ${ph ? `<img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="${e(p.titre)}, photo du spectacle" loading="lazy">` : ''}
 <span class="titre-affiche">${e(p.titre)}</span>
@@ -280,16 +285,17 @@ ${ph ? `<img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="$
     if (!p.teaser) manque(`bande-annonce de ${p.titre}`);
     if (!p.dureeMinutes) manque(`durée de ${p.titre}`);
     if (!phs.length) manque(`photos de ${p.titre}`);
+    const une = photoUne(phs);
     page({
       chemin: `spectacles/${s}.html`, titre: p.titre, actif: 'spectacles', univers: u,
       description: (p.accroche || p.resume).replace(/\s+/g, ' ').slice(0, 155),
       jsonld: [{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.titre, author: p.auteur ? { '@type': 'Person', name: p.auteur } : undefined, genre: p.genre || undefined, about: p.theme || undefined, description: p.resume.split('\n')[0] }, ...evenementsLd(sesDates)],
-      contenu: `<section class="tete-piece${phs[0] ? ' avec-photo' : ''}"${phs[0] ? ` style="--photo: url('${img(phs[0], pre)}'); --cadrage: ${phs[0].cadrage}"` : ''}><div class="cadre">
+      contenu: `<section class="tete-piece${une ? ' avec-photo' : ''}"${une ? ` style="--photo: url('${img(une, pre)}'); --cadrage: ${une.cadrage}"` : ''}><div class="cadre">
 <p class="sur-titre">${e(p.genre)}${p.auteur ? ` · de ${e(p.auteur)}` : ''}</p>
 <h1 class="titre-affiche">${e(p.titre)}</h1>
 ${p.accroche ? `<p class="accroche">${e(p.accroche)}</p>` : ''}
 <p class="infos">${infosPiece(p).map(e).join(' · ') || manque('durée, âge et public')}${!p.dureeMinutes ? ` ${manque(`durée de ${p.titre}`)}` : ''}</p>
-</div>${phs[0] && texteCredit(phs[0]) ? `<span class="credit-une">${e(texteCredit(phs[0]))}</span>` : ''}</section>
+</div>${une && texteCredit(une) ? `<span class="credit-une">${e(texteCredit(une))}</span>` : ''}</section>
 <div class="cadre colonnes">
 <div class="principal">
 ${p.teaser ? `<div id="bande-annonce">${video(p.teaser, `Bande-annonce de ${p.titre}`, u)}</div>` : manque(`bande-annonce de ${p.titre}`)}
