@@ -59,7 +59,12 @@ export interface SiteGenere {
 interface Photo { src: string; credit: string; locale: boolean; cadrage: string }
 
 /** Cadrage par défaut des photos fournies avec l'outil (position verticale des personnages). */
-const CADRAGES: Record<string, string> = { 'moustiques-3.jpg': '50% 55%', 'je-revais-1.jpg': '50% 18%' };
+const CADRAGES: Record<string, string> = {
+  'moustiques-3.jpg': '50% 55%', 'je-revais-1.jpg': '50% 18%',
+  // Photos de scène de #Moustiques (Mona Le Thanh), au format paysage : cadrage horizontal sur les personnages.
+  'moustiques-lutte.jpg': '52% 40%', 'moustiques-oreille.jpg': '40% 30%', 'moustiques-cochons.jpg': '45% 30%',
+  'moustiques-bureau.jpg': '30% 30%', 'moustiques-masque.jpg': '62% 30%', 'moustiques-refuge.jpg': '50% 45%',
+};
 const MOTS_CADRAGE: Record<string, string> = { haut: '50% 10%', centre: '50% 50%', milieu: '50% 50%', bas: '50% 90%' };
 
 /** « fichier | crédit | cadrage » : cadrage = haut, centre, bas ou un pourcentage vertical (ex. 40%). */
