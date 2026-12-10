@@ -41,6 +41,7 @@ import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
 import Actions from './pages/Actions';
 import ActionFiche from './pages/ActionFiche';
+import Newsletter from './pages/Newsletter';
 import { useCallback, useEffect, useState } from 'react';
 import { EnTeteCategorie, MenuPrincipal, RechercheRapide, useMemoireOnglets, useRaccourciRecherche } from './components/Navigation';
 import { appliquerCharte } from './lib/charte';
@@ -79,6 +80,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/modeles/:id" element={<ModeleFiche />} />
           <Route path="/reglages" element={<Reglages />} />
           <Route path="/agenda" element={<Agenda />} />
+          <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/agenda/:id" element={<EvenementFiche />} />
           <Route path="/projets" element={<Projets />} />
           <Route path="/projets/:id" element={<ProjetFiche />} />

@@ -1,3 +1,5 @@
+import type { Newsletter } from '../db';
+
 /**
  * Suivi des actions de l'équipe Mauteurs, par rôle.
  * Une action vient d'une réunion d'équipe, d'une décision de Benjamin, de l'analyse de marché ou de la veille du vendredi.
@@ -148,20 +150,13 @@ export function roleDepuisTexte(texte: string): Role {
   return 'projet';
 }
 
-/** Ce que la veille du vendredi apporte : un numéro avec ses actions conseillées. */
-export interface NumeroVeille {
-  id?: number;
-  date: string;
-  titre?: string;
-  actions?: { action: string; responsable?: string; echeance?: string; section?: string }[];
-}
 
 
 /**
  * Les actions conseillées des numéros de la veille qui ne sont pas encore dans le suivi.
  * Identifiant fixe (numéro × 1000 + rang) : deux appareils qui importent le même numéro écrivent la même fiche.
  */
-export function actionsDepuisVeille(numeros: NumeroVeille[], dejaImportes: readonly number[], quand = new Date().toISOString()): { actions: Action[]; numeros: number[] } {
+export function actionsDepuisVeille(numeros: Pick<Newsletter, 'id' | 'date' | 'actions'>[], dejaImportes: readonly number[], quand = new Date().toISOString()): { actions: Action[]; numeros: number[] } {
   const actions: Action[] = [];
   const faits: number[] = [];
   for (const n of numeros) {

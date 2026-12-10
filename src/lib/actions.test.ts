@@ -40,8 +40,8 @@ describe('actions', () => {
   it('reprend les actions de la veille une seule fois, avec un identifiant fixe', () => {
     const numeros = [{ id: 20261211, date: '2026-12-11', actions: [
       { action: 'Écrire aux DAAC', responsable: 'Directeur marketing', echeance: '2027-01-08', section: 'Éducation' },
-      { action: 'Suivre la loi de finances', responsable: 'Lobbyiste', echeance: 'avant fin janvier' },
-      { action: '' },
+      { action: 'Suivre la loi de finances', responsable: 'Lobbyiste', echeance: 'avant fin janvier', section: '' },
+      { action: '', responsable: '', echeance: '', section: '' },
     ] }];
     const r = actionsDepuisVeille(numeros, [], '2026-12-11T10:00:00Z');
     expect(r.numeros).toEqual([20261211]);

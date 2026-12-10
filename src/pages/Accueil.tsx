@@ -9,6 +9,8 @@ import { aSurveiller } from '../lib/association';
 import { ListeEntrees, useEntrees } from './Agenda';
 import { Echeance } from './Financements';
 import { enRetard as actionEnRetard, estOuverte, roleDe, trier } from '../lib/actions';
+import { useVeilleNonLues } from '../components/Navigation';
+import { dateNumero } from '../lib/veille';
 
 export default function Accueil() {
   const compagnie = useCompagnie();
@@ -44,6 +46,7 @@ export default function Accueil() {
   const actionsOuvertes = actions.filter(estOuverte);
   const actionsAVoir = trier(actionsOuvertes.filter((a) => actionEnRetard(a, aujourdhui()) || (a.echeance && a.echeance <= dansNJours(14)) || a.priorite === 'Haute'))
     .sort((a, b) => (a.echeance || '9').localeCompare(b.echeance || '9')).slice(0, 6);
+  const veille = useVeilleNonLues();
 
   const marquerFaite = (e: Echange) => db.echanges.update(e.id!, { relanceFaite: true });
 
@@ -56,6 +59,15 @@ export default function Accueil() {
           <Link className="bouton principal" to="/courriers/nouveau">✉ Rédiger un courrier</Link>
         </div>
       </div>
+
+      {veille[0] && (
+        <div className="avertissement notification-veille" role="status">
+          <strong>Nouvelle veille du vendredi</strong> : {veille[0].titre || `numéro du ${dateNumero(veille[0].date)}`}
+          {veille[0].aRetenir[0] ? <> · {veille[0].aRetenir[0].slice(0, 160)}{veille[0].aRetenir[0].length > 160 ? '…' : ''}</> : null}
+          {' '}<Link to={`/newsletter?n=${veille[0].id}`}>Lire la veille</Link>
+          {veille.length > 1 && <span className="discret"> ({veille.length} numéros non lus)</span>}
+        </div>
+      )}
 
       {!compagnie.nom && (
         <div className="avertissement">
