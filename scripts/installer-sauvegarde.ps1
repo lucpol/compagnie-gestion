@@ -4,8 +4,8 @@
 # 2. Enregistre la tâche planifiée « Sauvegarde compagnie-gestion » : chaque soir à 23 h,
 #    ou dès que le PC est allumé si l'heure est passée.
 # 3. Affiche la commande flyctl à lancer soi-même pour donner ce jeton au serveur.
-# Option -CopieVers : dossier où copier aussi chaque sauvegarde, par exemple
-#   .\installer-sauvegarde.ps1 -CopieVers "G:\Mon Drive\Mauteurs\5. Sauvegardes"
+# Option -CopieVers : un ou plusieurs dossiers (séparés par « ; ») où copier aussi chaque sauvegarde, par exemple
+#   .\installer-sauvegarde.ps1 -CopieVers "G:\Mi unidad\Sauvegardes compagnie-gestion;G:\Mi unidad\Mauteurs\7. Sauvegardes de l'outil"
 param(
   [string]$Dossier = "$env:USERPROFILE\Documents\Sauvegardes compagnie-gestion",
   [string]$CopieVers = ''
@@ -28,9 +28,9 @@ $declencheur = New-ScheduledTaskTrigger -Daily -At 11pm
 $reglages = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
 Register-ScheduledTask -TaskName 'Sauvegarde compagnie-gestion' -Action $action -Trigger $declencheur -Settings $reglages -Description 'Sauvegarde quotidienne des données de l''outil Mauteurs' -Force | Out-Null
 Write-Host "Tâche planifiée installée : chaque soir à 23 h, sauvegarde dans $Dossier"
-if ($CopieVers) {
-  if (Test-Path -LiteralPath $CopieVers -PathType Container) { Write-Host "Copie de chaque sauvegarde dans $CopieVers" }
-  else { Write-Host "Attention : le dossier $CopieVers n'existe pas pour l'instant ; la copie se fera dès qu'il existera." }
+foreach ($copie in ($CopieVers -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+  if (Test-Path -LiteralPath $copie -PathType Container) { Write-Host "Copie de chaque sauvegarde dans $copie" }
+  else { Write-Host "Attention : le dossier $copie n'existe pas pour l'instant ; la copie se fera dès qu'il existera." }
 }
 Write-Host 'On garde les 14 derniers jours et la sauvegarde du lundi des 12 dernières semaines.'
 Write-Host ''

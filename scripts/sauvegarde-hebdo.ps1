@@ -1,7 +1,7 @@
 ﻿# Sauvegarde quotidienne des données de l'outil compagnie-gestion.
 # Télécharge toutes les données partagées (format « Restaurer » de l'appli).
 # Garde les 14 derniers jours, plus la sauvegarde du lundi des 12 dernières semaines.
-# Avec -CopieVers (par exemple « G:\Mon Drive\Mauteurs\5. Sauvegardes ») : si ce dossier existe,
+# Avec -CopieVers (un ou plusieurs dossiers séparés par « ; », par exemple « G:\Mi unidad\Sauvegardes compagnie-gestion;G:\Mi unidad\Mauteurs\7. Sauvegardes de l'outil ») : pour chaque dossier qui existe,
 # y copie aussi la sauvegarde du jour, avec la même règle de conservation ; sinon, ne fait rien de plus.
 # Lancée chaque soir par la tâche planifiée « Sauvegarde compagnie-gestion » (voir installer-sauvegarde.ps1).
 param(
@@ -52,12 +52,12 @@ try {
 }
 
 # Copie (Google Drive…) : une erreur ici n'annule pas la sauvegarde locale, elle est seulement notée.
-if ($CopieVers) {
-  if (Test-Path -LiteralPath $CopieVers -PathType Container) {
+foreach ($copie in ($CopieVers -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+  if (Test-Path -LiteralPath $copie -PathType Container) {
     try {
-      Copy-Item -Force -LiteralPath $cible -Destination (Join-Path $CopieVers $nom)
-      Faire-Rotation $CopieVers
-      Noter "Copie OK  $CopieVers"
-    } catch { Noter "ÉCHEC de la copie vers $CopieVers : $($_.Exception.Message)" }
-  }
+      Copy-Item -Force -LiteralPath $cible -Destination (Join-Path $copie $nom)
+      Faire-Rotation $copie
+      Noter "Copie OK  $copie"
+    } catch { Noter "ÉCHEC de la copie vers $copie : $($_.Exception.Message)" }
+  } else { Noter "Copie ignorée : le dossier $copie n'existe pas" }
 }
