@@ -12,7 +12,7 @@ const serveur = creerServeur({
   // Noms de domaine qui affichent le site public (ex. « mauteurs.fr,www.mauteurs.fr »).
   hotesSite: (process.env.SITE_HOTES ?? '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean),
   securise: process.env.NODE_ENV === 'production',
-  // Jeton de la sauvegarde hebdomadaire (secret Fly SAUVEGARDE_JETON, 32 caractères au moins).
+  // Jeton de la sauvegarde quotidienne (secret Fly SAUVEGARDE_JETON, 32 caractères au moins).
   jetonSauvegarde: process.env.SAUVEGARDE_JETON ?? '',
 });
 serveur.listen(port, () => console.log(`Serveur prêt sur http://localhost:${port}`));

@@ -5,6 +5,7 @@ import { exporterTout, institutionsDepuisCsv, restaurer, telecharger, versCsv } 
 import { Champ, useInstitutions } from '../components/ui';
 import { changerMotDePasse, memoriser, seDeconnecter, utilisateurMemorise } from '../lib/compte';
 import { nbAEnvoyer, oublierDonneesLocales, synchroniser } from '../lib/synchro';
+import { decrireSauvegardeAuto, decrireSauvegardeManuelle, lireEtatSauvegarde, type EtatSauvegarde } from '../lib/sauvegarde';
 
 const CHAMPS: { cle: keyof Compagnie; label: string; large?: boolean }[] = [
   { cle: 'nom', label: 'Nom de la compagnie' },
@@ -27,6 +28,10 @@ export default function Reglages() {
     institutions: await db.institutions.count(), contacts: await db.contacts.count(),
     echanges: await db.echanges.count(), courriers: await db.courriers.count(),
   }), []);
+  const derniereManuelle = useLiveQuery(async () => (await db.reglages.get('derniereSauvegarde'))?.valeur as string | undefined, []);
+  const [etatAuto, setEtatAuto] = useState<EtatSauvegarde | null | undefined>(undefined);
+  useEffect(() => { lireEtatSauvegarde().then(setEtatAuto); }, []);
+  const auto = etatAuto === undefined ? null : decrireSauvegardeAuto(etatAuto);
 
   const [fa, setFa] = useState<Facturation | null>(null);
   useEffect(() => { lireCompagnie().then(setC); lireFacturation().then(setFa); }, []);
@@ -155,6 +160,10 @@ export default function Reglages() {
           {' '}{compte?.courriers ?? 0} courriers) sont partagées entre tous les comptes et tous les appareils, et restent
           utilisables sans connexion. Une sauvegarde téléchargée de temps en temps reste une bonne précaution.
         </p>
+        {auto && (auto.niveau === 'alerte'
+          ? <div className="avertissement">{auto.texte}</div>
+          : <p>{auto.texte}</p>)}
+        <p className="discret">{decrireSauvegardeManuelle(derniereManuelle)}</p>
         <div className="avertissement">Restaurer une sauvegarde remplace les données <strong>pour tout le monde</strong>.</div>
         <div className="actions">
           <button className="principal" onClick={sauvegarder}>Télécharger une sauvegarde</button>

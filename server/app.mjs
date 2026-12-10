@@ -64,6 +64,11 @@ export function ouvrirBase(chemin) {
       n INTEGER NOT NULL,
       PRIMARY KEY (jour, page)
     );
+    -- Valeurs internes du serveur (jamais synchronisées) : heure de la dernière sauvegarde automatique…
+    CREATE TABLE IF NOT EXISTS meta (
+      cle TEXT PRIMARY KEY,
+      valeur TEXT
+    );
   `);
   const ajouter = db.prepare('INSERT OR IGNORE INTO utilisateurs (identifiant, mdp, doit_changer, admin) VALUES (?, ?, 1, 1)');
   for (const u of UTILISATEURS_INITIAUX) ajouter.run(u, hacher(MDP_DEFAUT));
@@ -79,6 +84,9 @@ export function exporterSauvegarde(db) {
   }
   return { application: 'compagnie-gestion', version: 1, exporteLe: new Date().toISOString(), source: 'serveur', donnees };
 }
+
+export const lireMeta = (db, cle) => db.prepare('SELECT valeur FROM meta WHERE cle = ?').get(cle)?.valeur ?? null;
+export const ecrireMeta = (db, cle, valeur) => db.prepare('INSERT INTO meta (cle, valeur) VALUES (?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur').run(cle, valeur);
 
 /** Compare le jeton reçu au jeton de sauvegarde (32 caractères au moins), en temps constant. */
 export function jetonValide(recu, attendu) {
@@ -374,7 +382,7 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
       return json(res, 200, { identifiant: u.identifiant, doitChanger: !!u.doit_changer }, { 'Set-Cookie': cookieSession(jeton, DUREE_SESSION / 1000) });
     }
 
-    // Sauvegarde hebdomadaire : téléchargée par la tâche planifiée du poste d'administration avec un jeton
+    // Sauvegarde quotidienne : téléchargée par la tâche planifiée du poste d'administration avec un jeton
     // (secret SAUVEGARDE_JETON sur Fly), ou par un compte connecté.
     if (chemin === '/api/sauvegarde' && req.method === 'GET') {
       const e = echecs.get(ip);
@@ -386,11 +394,19 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
         return json(res, 401, { erreur: 'Non autorisé.' });
       }
       const jour = new Date().toISOString().slice(0, 10);
-      return json(res, 200, exporterSauvegarde(db), { 'Content-Disposition': `attachment; filename="sauvegarde-compagnie-${jour}.json"` });
+      const sauvegarde = exporterSauvegarde(db);
+      // On note l'heure de la sauvegarde automatique (par jeton) pour l'afficher dans Réglages.
+      if (parJeton) ecrireMeta(db, 'derniere_sauvegarde_auto', sauvegarde.exporteLe);
+      return json(res, 200, sauvegarde, { 'Content-Disposition': `attachment; filename="sauvegarde-compagnie-${jour}.json"` });
     }
 
     const moi = utilisateurCourant(req);
     if (!moi) return json(res, 401, { erreur: 'Non connecté.' });
+
+    // État de la sauvegarde automatique, pour Réglages (le jeton lui-même n'est jamais renvoyé).
+    if (chemin === '/api/sauvegarde/etat' && req.method === 'GET') {
+      return json(res, 200, { jetonConfigure: (jetonSauvegarde ?? '').length >= 32, derniereAuto: lireMeta(db, 'derniere_sauvegarde_auto') });
+    }
 
     if (chemin === '/api/moi' && req.method === 'GET') {
       return json(res, 200, { identifiant: moi.identifiant, doitChanger: moi.doitChanger });
