@@ -26,10 +26,11 @@ export const PIECES_MAUTEURS: Piece[] = [
       'Rythme soutenu avec brio et justesse ! Des scènes inspirées des méthodes du cinéma ! (Movifax)\n' +
       'Texte percutant qui interroge avec justesse et nuance les rouages de la violence. Bouleversant et nécessaire ! (Avignon-et-moi.fr)',
     photos:
+      'moustiques-affiche.jpg | Affiche du spectacle\n' +
       'moustiques-lutte.jpg | Mona Le Thanh\nmoustiques-oreille.jpg | Mona Le Thanh\nmoustiques-cochons.jpg | Mona Le Thanh\n' +
       'moustiques-bureau.jpg | Mona Le Thanh\nmoustiques-masque.jpg | Mona Le Thanh\nmoustiques-refuge.jpg | Mona Le Thanh\n' +
       'moustiques-video-trio-ados.jpg\nmoustiques-video-duo.jpg\nmoustiques-video-ombre.jpg\nmoustiques-video-professeur.jpg\nmoustiques-video-plateau.jpg\n' +
-      "moustiques-livre.jpg | Couverture : L'Avant-Scène Théâtre | haut\nmoustiques-affiche.jpg | Affiche du spectacle",
+      "moustiques-livre.jpg | Couverture : L'Avant-Scène Théâtre | haut",
     ateliers:
       "En classe : un atelier d'écriture sur le harcèlement, après la représentation, pour que les élèves mettent leurs propres mots sur ce qu'ils ont vu.\n\n" +
       "Pour les départements et les collectivités : du théâtre-forum, où les participants rejouent une scène et cherchent ensemble comment en changer la fin. C'est la forme de la commande du Conseil départemental de Seine-et-Marne.\n\n" +
@@ -86,7 +87,7 @@ export const PIECES_MAUTEURS: Piece[] = [
       'Surréaliste, humoristique, onirique ! (Sud Ouest)\n' +
       'Éblouissant, bouleversant ! (La Montagne)\n' +
       "Une farce sociale d'un burlesque grinçant, qui a de la verve, de la drôlerie, une force de frappe ! (Gilles Costaz)",
-    photos: 'je-revais-trio-rire.jpg\nje-revais-porte-voix.jpg\nje-revais-arche-duo.jpg\nje-revais-arche-telephone.jpg\nje-revais-plateau-escabeau.jpg\nje-revais-plateau-trio.jpg\nje-revais-telescope.jpg\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    photos: 'je-revais-affiche.jpg | Affiche du spectacle\nje-revais-trio-rire.jpg\nje-revais-porte-voix.jpg\nje-revais-arche-duo.jpg\nje-revais-arche-telephone.jpg\nje-revais-plateau-escabeau.jpg\nje-revais-plateau-trio.jpg\nje-revais-telescope.jpg\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]',
     ateliers:
       "Rencontre avec l'auteur et l'équipe après la représentation.\n\n" +
       "Atelier d'écriture en classe sur la différence et le handicap, avant la représentation : Benjamin Oppert intervient dans les classes depuis la création.\n\n" +
@@ -141,6 +142,11 @@ const ANCIENS_TEXTES: Record<string, string[]> = {
     'je-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
     'je-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
     'je-revais-trio-rire.jpg\nje-revais-porte-voix.jpg\nje-revais-arche-duo.jpg\nje-revais-comedienne.jpg\nje-revais-telescope.jpg\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    'je-revais-trio-rire.jpg\nje-revais-porte-voix.jpg\nje-revais-arche-duo.jpg\nje-revais-arche-telephone.jpg\nje-revais-plateau-escabeau.jpg\nje-revais-plateau-trio.jpg\nje-revais-telescope.jpg\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    'moustiques-lutte.jpg | Mona Le Thanh\nmoustiques-oreille.jpg | Mona Le Thanh\nmoustiques-cochons.jpg | Mona Le Thanh\n' +
+      'moustiques-bureau.jpg | Mona Le Thanh\nmoustiques-masque.jpg | Mona Le Thanh\nmoustiques-refuge.jpg | Mona Le Thanh\n' +
+      'moustiques-video-trio-ados.jpg\nmoustiques-video-duo.jpg\nmoustiques-video-ombre.jpg\nmoustiques-video-professeur.jpg\nmoustiques-video-plateau.jpg\n' +
+      "moustiques-livre.jpg | Couverture : L'Avant-Scène Théâtre | haut\nmoustiques-affiche.jpg | Affiche du spectacle",
   ],
   accroche: [
     "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Quatre comédiens, vingt personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
