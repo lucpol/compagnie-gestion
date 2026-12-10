@@ -587,10 +587,9 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
         return json(res, 401, { erreur: 'Non autorisé.' });
       }
       if (!routeAction[1] && req.method === 'GET') {
-        const toutes = new URL(req.url, 'http://x').searchParams.get('toutes') === '1';
         const actions = db.prepare("SELECT donnees FROM enregistrements WHERE collection = 'actions' AND donnees IS NOT NULL").all()
           .map((l) => JSON.parse(l.donnees))
-          .filter((a) => toutes || (a.aConfierAClaude && ETATS_OUVERTS.includes(a.etat ?? 'À faire')))
+          .filter((a) => a.aConfierAClaude === true && ETATS_OUVERTS.includes(a.etat ?? 'À faire'))
           .map(vueAction)
           .sort((a, b) => String(a.echeance || '9').localeCompare(String(b.echeance || '9')));
         return json(res, 200, { actions });

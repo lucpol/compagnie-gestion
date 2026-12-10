@@ -40,8 +40,11 @@ describe('actions confiées à Claude', () => {
     const r = await (await appel('/api/claude/actions')).json();
     expect(r.actions.map((a) => a.id)).toEqual([1]);
     expect(r.actions[0]).not.toHaveProperty('journal');
-    const toutes = await (await appel('/api/claude/actions?toutes=1')).json();
-    expect(toutes.actions).toHaveLength(3);
+    // Aucun paramètre ne permet de voir une action non cochée.
+    for (const q of ['?toutes=1', '?confiees=0', '?etat=Complétée']) {
+      const ids = (await (await appel(`/api/claude/actions${q}`)).json()).actions.map((a) => a.id);
+      expect(ids).toEqual([1]);
+    }
   });
 
   it('lance une action : En cours, case décochée, commentaire et journal, visibles par la synchro', async () => {

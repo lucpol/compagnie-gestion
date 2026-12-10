@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { AIDE, CATEGORIES, PLUS_MOBILE, REGLAGES, TOUTES } from '../lib/navigation';
-import { IconeCategorie, useNouvellesDemandes } from '../components/Navigation';
+import { IconeCategorie, useNouvellesDemandes, useVeilleNonLues } from '../components/Navigation';
 
 /** Sur téléphone, « Plus » : les catégories absentes de la barre du bas, avec leurs onglets en pastilles. */
 export default function Menu() {
   const nouvelles = useNouvellesDemandes();
+  const veille = useVeilleNonLues().length;
   const categories = TOUTES.filter((c) => PLUS_MOBILE.includes(c.cle));
   return (
     <>
@@ -15,7 +16,7 @@ export default function Menu() {
             <h2 className="surtitre">{c.label}</h2>
             <div className="pastilles">
               {c.onglets.map((o) => (
-                <Link key={o.to} to={o.to} className="pastille-lien">{o.label}{o.to === '/demandes' && nouvelles > 0 && <span className="compteur">{nouvelles}</span>}</Link>
+                <Link key={o.to} to={o.to} className="pastille-lien">{o.label}{o.to === '/demandes' && nouvelles > 0 && <span className="compteur">{nouvelles}</span>}{o.to === '/newsletter' && veille > 0 && <span className="compteur">{veille}</span>}</Link>
               ))}
             </div>
           </section>

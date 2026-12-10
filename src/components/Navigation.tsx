@@ -45,7 +45,7 @@ function LigneMenu({ c, active, badge, mobile }: { c: Categorie; active: boolean
     <Link to={destination(c)} className={`${active ? 'active' : ''} ${mobile ? '' : 'seul-ordi'}`} aria-current={active ? 'page' : undefined}>
       <span className="ico" aria-hidden><IconeCategorie c={c} /></span>
       <span className="libelle-long">{c.label}</span><span className="libelle-court">{c.court ?? c.label}</span>
-      {badge ? <span className="compteur" title={c.cle === 'accueil' ? 'Nouvelle veille à lire' : 'Demandes nouvelles'}>{badge}</span> : <span className="nb-onglets">{c.onglets.length}</span>}
+      {badge ? <span className="compteur" title={c.cle === 'newsletter' ? 'Nouvelle veille à lire' : 'Demandes nouvelles'}>{badge}</span> : <span className="nb-onglets">{c.onglets.length}</span>}
     </Link>
   );
 }
@@ -59,7 +59,7 @@ export function MenuPrincipal({ onRecherche }: { onRecherche: () => void }) {
   return (
     <>
       <button type="button" className="recherche-rapide seul-ordi" onClick={onRecherche}><span>Rechercher…</span><kbd>Ctrl K</kbd></button>
-      {CATEGORIES.map((c) => <LigneMenu key={c.cle} c={c} active={ici === c.cle} badge={c.cle === 'image' ? nouvelles : c.cle === 'accueil' ? veille : 0} mobile={BARRE_MOBILE.includes(c.cle)} />)}
+      {CATEGORIES.map((c) => <LigneMenu key={c.cle} c={c} active={ici === c.cle} badge={c.cle === 'image' ? nouvelles : c.cle === 'newsletter' ? veille : 0} mobile={BARRE_MOBILE.includes(c.cle)} />)}
       <div className="nav-bas seul-ordi"><LigneMenu c={AIDE} active={ici === 'aide'} /><LigneMenu c={REGLAGES} active={ici === 'reglages'} /></div>
       <Link to="/menu" className={`seul-mobile${ici === 'plus' || PLUS_MOBILE.includes(ici) ? ' active' : ''}`}><span className="ico" aria-hidden>☰</span>Plus</Link>
     </>
