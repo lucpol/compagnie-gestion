@@ -163,8 +163,7 @@ export const pourquoiPrioritaire = (a: Action, auj: string) => {
   if (actionEnRetard(a, auj)) return 'en retard';
   if (a.echeance && a.echeance <= dimanche) return 'pour cette semaine';
   if (a.priorite === 'Haute') return 'priorité haute';
-  if (a.etat === 'En cours') return 'en cours';
-  return roleDe(a.role).court;
+  return '';
 };
 
 // ---------------------------------------------------------------------------

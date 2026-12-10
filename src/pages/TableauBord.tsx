@@ -101,7 +101,7 @@ export default function TableauBord() {
                 <li key={a.id}>
                   <Link className="ligne" to={`/actions/${a.id}`}>
                     <div className="titre">{a.titre}</div>
-                    <div className="discret">{roleDe(a.role).court} · {a.etat} · <span className={pourquoiPrioritaire(a, auj) === 'en retard' ? 'retard' : ''}>{pourquoiPrioritaire(a, auj)}</span>{a.echeance && ` · pour le ${formatDate(a.echeance)}`}</div>
+                    <div className="discret">{roleDe(a.role).court} · {a.etat}{pourquoiPrioritaire(a, auj) && <> · <span className={pourquoiPrioritaire(a, auj) === 'en retard' ? 'retard' : ''}>{pourquoiPrioritaire(a, auj)}</span></>}{a.echeance && ` · pour le ${formatDate(a.echeance)}`}</div>
                   </Link>
                 </li>
               ))}
@@ -179,7 +179,7 @@ export default function TableauBord() {
         <div className="tuiles">
           <div className="tuile"><span>Dates signées</span><strong>{bilan.chiffres.datesSignees}{bilan.chiffres.objectifSignees != null ? ` / ${bilan.chiffres.objectifSignees}` : ''}</strong><small className="discret">{eur(bilan.chiffres.montantSigne)}</small></div>
           <div className="tuile"><span>Facturé / encaissé</span><strong>{eur(bilan.chiffres.encaisse)}</strong><small className="discret">{eur(bilan.chiffres.facture)} facturés</small></div>
-          <div className="tuile"><span>Messages envoyés</span><strong>{bilan.chiffres.envoyes}</strong><small className="discret">{bilan.chiffres.lieuxRepondu} lieux ont répondu sur {bilan.chiffres.lieuxEcrits}</small></div>
+          <div className="tuile"><span>Messages envoyés</span><strong>{bilan.chiffres.envoyes}</strong><small className="discret">{bilan.chiffres.lieuxRepondu} sur {bilan.chiffres.lieuxEcrits} lieux écrits ont répondu</small></div>
           <div className="tuile"><span>Actions terminées</span><strong>{bilan.chiffres.actionsTerminees}</strong><small className="discret">{bilan.avance.length} avancées · {bilan.bloque.length} blocages</small></div>
         </div>
       </div>
