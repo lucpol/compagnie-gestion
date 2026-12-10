@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionsDepuisVeille, ajouterCommentaire, changerEtat, enRetard, modifier, nouvelleAction, resumeParRole, roleDepuisTexte, trier } from './actions';
+import { actionsDepuisVeille, ajouterCommentaire, changerEtat, confierAClaude, enRetard, modifier, nouvelleAction, resumeParRole, roleDepuisTexte, trier } from './actions';
 import { ACTIONS_INITIALES } from '../data/actions-initiales';
 
 describe('actions', () => {
@@ -22,6 +22,16 @@ describe('actions', () => {
     expect(c.commentaires[0]).toMatchObject({ texte: 'Relancé par téléphone', date: '2026-12-11T08:00:00Z' });
     expect(c.journal.at(-1)?.type).toBe('commentaire');
     expect(ajouterCommentaire(c, '   ')).toBe(c);
+  });
+
+  it('coche et décoche « À confier à Claude » avec une ligne au journal', () => {
+    const a = nouvelleAction({ titre: 'A' }, '2026-12-10T08:00:00Z');
+    const b = confierAClaude(a, true, '2026-12-10T09:00:00Z');
+    expect(b).toMatchObject({ aConfierAClaude: true, confieeLe: '2026-12-10T09:00:00Z' });
+    expect(b.journal.at(-1)?.texte).toBe('À confier à Claude');
+    expect(confierAClaude(b, true)).toBe(b);
+    expect(confierAClaude(b, false)).toMatchObject({ aConfierAClaude: false, confieeLe: '' });
+    expect(modifier(b, { ...b, titre: 'B', aConfierAClaude: false }).aConfierAClaude).toBe(true);
   });
 
   it('retrouve le rôle à partir d’un libellé libre', () => {

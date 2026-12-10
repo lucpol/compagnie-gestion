@@ -17,5 +17,7 @@ const serveur = creerServeur({
   // Veille du vendredi : PDF gardés à côté de la base ; jeton de dépôt (secret Fly VEILLE_JETON, 32 caractères au moins).
   dossierVeille: resolve(process.env.VEILLE_DIR ?? join(dirname(cheminBase), 'veille')),
   jetonVeille: process.env.VEILLE_JETON ?? '',
+  // Actions cochées « À confier à Claude » : lecture et lancement par jeton (secret Fly ACTIONS_JETON, 32 caractères au moins).
+  jetonActions: process.env.ACTIONS_JETON ?? '',
 });
 serveur.listen(port, () => console.log(`Serveur prêt sur http://localhost:${port}`));

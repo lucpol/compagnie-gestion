@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, formatDate } from '../db';
 import { Champ } from '../components/ui';
 import {
-  ajouterCommentaire, changerEtat, ETATS, modifier, nouvelleAction, PRIORITES, roleDe, ROLES, SOURCES,
+  ajouterCommentaire, changerEtat, confierAClaude, ETATS, modifier, nouvelleAction, PRIORITES, roleDe, ROLES, SOURCES,
   type Action, type EtatAction,
 } from '../lib/actions';
 import { classeEtat } from './Actions';
@@ -36,7 +36,7 @@ export default function ActionFiche() {
     if (!f.titre.trim()) { alert("Écrivez l'action."); return; }
     if (nouvelle) {
       const quand = new Date().toISOString();
-      const a = { ...f, titre: f.titre.trim(), creeLe: quand, modifieLe: quand, journal: [{ date: quand, type: 'creation' as const, a: f.etat, texte: `Action créée (${f.etat})` }] };
+      const a = { ...f, titre: f.titre.trim(), creeLe: quand, modifieLe: quand, journal: [{ date: quand, type: 'creation' as const, a: f.etat, texte: `Action créée (${f.etat})${f.aConfierAClaude ? ', à confier à Claude' : ''}` }] };
       const nid = await db.actions.add(a);
       navigate(`/actions/${nid}`, { replace: true });
       return;
@@ -53,6 +53,13 @@ export default function ActionFiche() {
     await db.actions.put(a);
     setF({ ...f, etat: a.etat, journal: a.journal, modifieLe: a.modifieLe });
     setNote('');
+  };
+
+  const confier = async (oui: boolean) => {
+    if (nouvelle) { setF(confierAClaude(f, oui)); return; }
+    const a = confierAClaude(enregistree!, oui);
+    await db.actions.put(a);
+    setF({ ...f, aConfierAClaude: a.aConfierAClaude, confieeLe: a.confieeLe, journal: a.journal });
   };
 
   const commenter = async () => {
@@ -78,6 +85,10 @@ export default function ActionFiche() {
         <div className="onglets etats-action" role="group" aria-label="État de l'action">
           {ETATS.map((e) => <button key={e} type="button" className={f.etat === e ? 'actif' : ''} onClick={() => void passerA(e)}>{e}</button>)}
         </div>
+        <label className="case-claude">
+          <input type="checkbox" checked={!!f.aConfierAClaude} onChange={(e) => void confier(e.target.checked)} />
+          <span><strong>À confier à Claude</strong> : Claude prépare le travail de cette action (courrier, dossier, recherche…) quand on lui dit « lance les actions cochées ». Il la passe alors « En cours » et note dans les commentaires ce qu'il a fait.</span>
+        </label>
         {!nouvelle && (
           <Champ label="Note pour le prochain changement d'état (facultatif, gardée au journal)" large>
             <input value={note} placeholder="Ex. : en attente de la réponse du département" onChange={(e) => setNote(e.target.value)} />

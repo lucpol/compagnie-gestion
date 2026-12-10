@@ -31,10 +31,10 @@ export const classeEtat = (e: EtatAction) => ({
   'À faire': 's-a-contacter', 'En cours': 's-en-discussion', 'En suspens': 's-en-sommeil', 'Complétée': 's-programme', 'Abandonnée': 's-refuse',
 }[e]);
 
-type Filtre = 'ouvertes' | 'toutes' | EtatAction;
+type Filtre = 'ouvertes' | 'toutes' | 'claude' | EtatAction;
 const FILTRES: { v: Filtre; l: string }[] = [
   { v: 'ouvertes', l: 'Ouvertes' }, { v: 'En cours', l: 'En cours' }, { v: 'En suspens', l: 'En suspens' }, { v: 'À faire', l: 'À faire' },
-  { v: 'Complétée', l: 'Complétées' }, { v: 'toutes', l: 'Toutes' },
+  { v: 'Complétée', l: 'Complétées' }, { v: 'claude', l: 'À confier à Claude' }, { v: 'toutes', l: 'Toutes' },
 ];
 
 function LigneAction({ a, auj, avecRole }: { a: Action; auj: string; avecRole?: boolean }) {
@@ -42,7 +42,7 @@ function LigneAction({ a, auj, avecRole }: { a: Action; auj: string; avecRole?: 
   return (
     <li>
       <Link className="ligne" to={`/actions/${a.id}`}>
-        <div className="titre">{a.priorite === 'Haute' && estOuverte(a) ? '● ' : ''}{a.titre}</div>
+        <div className="titre">{a.priorite === 'Haute' && estOuverte(a) ? '● ' : ''}{a.titre}{a.aConfierAClaude && estOuverte(a) && <span className="tag tag-claude">À confier à Claude</span>}</div>
         <div className="discret">
           {[avecRole && roleDe(a.role).court, a.source, a.origine].filter(Boolean).join(' · ')}
           {a.echeance && <> · <span className={enRetard(a, auj) ? 'retard' : ''}>{enRetard(a, auj) ? 'en retard, ' : ''}pour le {formatDate(a.echeance)}</span></>}
@@ -79,7 +79,7 @@ export default function Actions() {
 
   const n = sansAccents(q.trim());
   const filtrees = trier(actions.filter((a) =>
-    (filtre === 'toutes' || (filtre === 'ouvertes' ? estOuverte(a) : a.etat === filtre))
+    (filtre === 'toutes' || (filtre === 'ouvertes' ? estOuverte(a) : filtre === 'claude' ? a.aConfierAClaude && estOuverte(a) : a.etat === filtre))
     && (!role || a.role === role) && (!source || a.source === source)
     && (!n || sansAccents(`${a.titre} ${a.details} ${a.origine} ${a.commentaires.map((c) => c.texte).join(' ')}`).includes(n))));
   const resume = resumeParRole(actions, auj);
@@ -111,6 +111,7 @@ export default function Actions() {
         <button type="button" className={`tuile${filtre === 'À faire' ? ' choisie' : ''}`} onClick={() => setFiltre('À faire')}><span>À faire</span><strong>{compte('À faire')}</strong></button>
         <div className={`tuile${retards ? ' alerte' : ''}`}><span>En retard</span><strong>{retards}</strong></div>
         <button type="button" className={`tuile${filtre === 'Complétée' ? ' choisie' : ''}`} onClick={() => setFiltre('Complétée')}><span>Complétées</span><strong>{compte('Complétée')}</strong></button>
+        <button type="button" className={`tuile${filtre === 'claude' ? ' choisie' : ''}`} onClick={() => setFiltre('claude')}><span>À confier à Claude</span><strong>{actions.filter((a) => a.aConfierAClaude && estOuverte(a)).length}</strong></button>
       </div>
 
       <div className="filtres-rapport">

@@ -440,10 +440,39 @@ export function pdfVeille(base64) {
   return octets;
 }
 
+// ---------- actions confiées à Claude (lecture et lancement par jeton) ----------
+const ETATS_OUVERTS = ['À faire', 'En cours', 'En suspens'];
+const CHAMPS_ACTION = ['id', 'titre', 'details', 'role', 'etat', 'source', 'origine', 'echeance', 'priorite', 'aConfierAClaude', 'confieeLe', 'commentaires', 'creeLe', 'modifieLe'];
+
+/** Ce qu'un appel par jeton voit d'une action : pas le journal complet, seulement l'utile pour faire le travail. */
+export const vueAction = (a) => Object.fromEntries(CHAMPS_ACTION.map((k) => [k, a[k] ?? (k === 'commentaires' ? [] : k === 'aConfierAClaude' ? false : '')]));
+
+/**
+ * Seules écritures permises par jeton : ajouter un commentaire, et (lancer) passer l'action « En cours » et décocher la case.
+ * Renvoie l'action modifiée, ou null si la demande est invalide.
+ */
+export function actionParClaude(a, { commentaire, lancer }, quand = new Date().toISOString()) {
+  const texte = String(commentaire ?? '').trim().slice(0, 4000);
+  if (!a || typeof a !== 'object' || (!texte && !lancer)) return null;
+  const journal = Array.isArray(a.journal) ? [...a.journal] : [];
+  const commentaires = Array.isArray(a.commentaires) ? [...a.commentaires] : [];
+  let r = { ...a, modifieLe: quand };
+  if (lancer) {
+    const de = a.etat || 'À faire';
+    if (de !== 'En cours') journal.push({ date: quand, type: 'etat', de, a: 'En cours', texte: `${de} → En cours : travail lancé par Claude` });
+    r = { ...r, etat: 'En cours', aConfierAClaude: false, lanceeParClaudeLe: quand };
+  }
+  if (texte) {
+    commentaires.push({ id: Math.random().toString(36).slice(2, 10), date: quand, texte: `Claude : ${texte}` });
+    journal.push({ date: quand, type: 'commentaire', texte: `Commentaire : Claude : ${texte.length > 80 ? `${texte.slice(0, 80)}…` : texte}` });
+  }
+  return { ...r, journal, commentaires };
+}
+
 let dernierIdServeur = 0;
 const idServeur = () => (dernierIdServeur = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierIdServeur + 1));
 
-export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '', dossierVeille = null, jetonVeille = '', dossierSupport = DOSSIER_SUPPORT }) {
+export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '', dossierVeille = null, jetonVeille = '', jetonActions = '', dossierSupport = DOSSIER_SUPPORT }) {
   let guideSupport = null; // chargé à la première question, puis gardé en mémoire
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
   const envois = new Map(); // limite des demandes du site : ip -> { n, jusqua }
@@ -544,6 +573,39 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
         ON CONFLICT (collection, id) DO UPDATE SET donnees = excluded.donnees, version = excluded.version, modifie_par = excluded.modifie_par`)
         .run(String(fiche.id), JSON.stringify(fiche), versionMax() + 1);
       return json(res, 200, { ok: true, id: fiche.id });
+    }
+
+    // Actions du Suivi des actions, par jeton (ACTIONS_JETON) : Claude lit celles cochées « À confier à Claude »,
+    // puis les passe « En cours » et rend compte en commentaire. Rien d'autre n'est lisible ni modifiable par ce jeton.
+    const routeAction = chemin.match(/^\/api\/claude\/actions(?:\/(\d{1,20})\/(lancer|commenter))?$/);
+    if (routeAction && ['GET', 'POST'].includes(req.method)) {
+      const e = echecs.get(ip);
+      if (e && e.n >= 5 && e.jusqua > Date.now()) return json(res, 429, { erreur: 'Trop de tentatives. Réessayez dans quelques minutes.' });
+      const entete = String(req.headers.authorization ?? '');
+      if (!(entete.startsWith('Bearer ') && jetonValide(entete.slice(7), jetonActions))) {
+        const n = (e && e.jusqua > Date.now() ? e.n : 0) + 1; echecs.set(ip, { n, jusqua: Date.now() + 10 * 60 * 1000 });
+        return json(res, 401, { erreur: 'Non autorisé.' });
+      }
+      if (!routeAction[1] && req.method === 'GET') {
+        const toutes = new URL(req.url, 'http://x').searchParams.get('toutes') === '1';
+        const actions = db.prepare("SELECT donnees FROM enregistrements WHERE collection = 'actions' AND donnees IS NOT NULL").all()
+          .map((l) => JSON.parse(l.donnees))
+          .filter((a) => toutes || (a.aConfierAClaude && ETATS_OUVERTS.includes(a.etat ?? 'À faire')))
+          .map(vueAction)
+          .sort((a, b) => String(a.echeance || '9').localeCompare(String(b.echeance || '9')));
+        return json(res, 200, { actions });
+      }
+      if (routeAction[1] && req.method === 'POST') {
+        const ligne = db.prepare("SELECT donnees FROM enregistrements WHERE collection = 'actions' AND id = ? AND donnees IS NOT NULL").get(routeAction[1]);
+        if (!ligne) return json(res, 404, { erreur: 'Action introuvable.' });
+        const corps = await lireCorps(req);
+        const a = actionParClaude(JSON.parse(ligne.donnees), { commentaire: corps?.commentaire, lancer: routeAction[2] === 'lancer' });
+        if (!a) return json(res, 400, { erreur: 'Commentaire vide.' });
+        db.prepare("UPDATE enregistrements SET donnees = ?, version = ?, modifie_par = 'claude' WHERE collection = 'actions' AND id = ?")
+          .run(JSON.stringify(a), versionMax() + 1, routeAction[1]);
+        return json(res, 200, { ok: true, action: vueAction(a) });
+      }
+      return json(res, 405, { erreur: 'Méthode non permise.' });
     }
 
     const moi = utilisateurCourant(req);
