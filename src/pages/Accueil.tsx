@@ -8,6 +8,7 @@ import { appelsARappeler } from '../lib/agenda';
 import { aSurveiller } from '../lib/association';
 import { ListeEntrees, useEntrees } from './Agenda';
 import { Echeance } from './Financements';
+import { enRetard as actionEnRetard, estOuverte, roleDe, trier } from '../lib/actions';
 
 export default function Accueil() {
   const compagnie = useCompagnie();
@@ -38,6 +39,11 @@ export default function Accueil() {
   const facturesEnRetard = useLiveQuery(() => db.factures.toArray(), [], []).filter((f) => factureEnRetard(f, aujourdhui()));
 
   const nouvellesDemandes = useLiveQuery(() => db.demandes.where('statut').equals('Nouvelle').count(), [], 0);
+
+  const actions = useLiveQuery(() => db.actions.toArray(), [], []);
+  const actionsOuvertes = actions.filter(estOuverte);
+  const actionsAVoir = trier(actionsOuvertes.filter((a) => actionEnRetard(a, aujourdhui()) || (a.echeance && a.echeance <= dansNJours(14)) || a.priorite === 'Haute'))
+    .sort((a, b) => (a.echeance || '9').localeCompare(b.echeance || '9')).slice(0, 6);
 
   const marquerFaite = (e: Echange) => db.echanges.update(e.id!, { relanceFaite: true });
 
@@ -105,6 +111,30 @@ export default function Accueil() {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {actionsOuvertes.length > 0 && (
+        <div className="carte">
+          <div className="entete">
+            <h2 style={{ margin: 0 }}>Actions de l'équipe</h2>
+            <Link className="bouton petit" to="/actions">Suivi des actions</Link>
+          </div>
+          <p className="discret" style={{ marginTop: 0 }}>
+            {actionsOuvertes.filter((a) => a.etat === 'En cours').length} en cours · {actionsOuvertes.filter((a) => a.etat === 'En suspens').length} en suspens · {actionsOuvertes.filter((a) => a.etat === 'À faire').length} à faire
+          </p>
+          {actionsAVoir.length > 0 && (
+            <ul className="liste">
+              {actionsAVoir.map((a) => (
+                <li key={a.id}>
+                  <Link className="ligne" to={`/actions/${a.id}`}>
+                    <div className="titre">{a.titre}</div>
+                    <div className="discret">{roleDe(a.role).court} · {a.etat}{a.echeance && <> · <span className={actionEnRetard(a, aujourdhui()) ? 'retard' : ''}>pour le {formatDate(a.echeance)}</span></>}</div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
