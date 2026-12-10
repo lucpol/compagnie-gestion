@@ -543,3 +543,21 @@ table.tableau-ventes td:first-child { white-space: normal; }
 .grille-veille h3 { margin: 1.2rem 0 .4rem; }
 .grille-veille li { margin-bottom: .45rem; }
 .notification-veille strong { margin-right: .2rem; }
+/* Suivi des actions par rôle */
+.grille-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; align-items: start; }
+.role-actions { margin: 0; }
+.entete-role { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.entete-role h2 { margin: 0; font-size: 1.15rem; }
+.role-actions .compteurs { margin: .2rem 0 .4rem; font-size: .85rem; }
+button.tuile { text-align: left; cursor: pointer; font: inherit; }
+.tuile.choisie { border-color: var(--laiton, var(--accent)); box-shadow: inset 0 -3px 0 var(--laiton, var(--accent)); }
+select.etat-rapide { width: auto; flex: 0 0 auto; border: 0; padding: .15rem .5rem; font-size: .8rem; cursor: pointer; }
+.etats-action { flex-wrap: wrap; margin-bottom: .6rem; }
+.fil-commentaires li, .journal-action li { align-items: flex-start; }
+.texte-commentaire { white-space: pre-wrap; }
+.journal-action { max-height: 28rem; overflow-y: auto; }
+@media (max-width: 520px) { .grille-actions { grid-template-columns: 1fr; } }
+.tuiles.compactes { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.tuiles button.tuile { text-align: left; align-items: flex-start; justify-content: flex-start; }
+.onglets.filtre-etats { flex-wrap: wrap; }
+@media (max-width: 520px) { .onglets.filtre-etats button { flex: 1 1 30%; padding: .4rem .3rem; } }

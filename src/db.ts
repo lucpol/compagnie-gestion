@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { DEFAUTS_ACTION, type Action } from './lib/actions';
 
 /** Où en est la relation avec une institution (le « pipeline » de démarchage). */
 export const STATUTS = [
@@ -643,6 +644,7 @@ export class BaseCompagnie extends Dexie {
   membres!: Table<Membre, number>;
   reunions!: Table<Reunion, number>;
   obligations!: Table<Obligation, number>;
+  actions!: Table<Action, number>;
   pistes!: Table<Piste, number>;
   newsletters!: Table<Newsletter, number>;
 
@@ -678,12 +680,14 @@ export class BaseCompagnie extends Dexie {
       obligations: '++id, echeance, modele',
     });
     this.version(10).stores({ newsletters: '++id, date' });
+    this.version(11).stores({ actions: '++id, role, etat, source, echeance, reference' });
     // Fiches anciennes, importées ou synchronisées : un champ texte absent ne doit jamais faire planter une page.
     this.institutions.hook('reading', (i) => completer(i, DEFAUTS_INSTITUTION));
     this.contacts.hook('reading', (c) => completer(c, DEFAUTS_CONTACT));
     this.factures.hook('reading', (f) => completer(f, DEFAUTS_FACTURE));
     this.listes.hook('reading', (l) => completer(l, DEFAUTS_LISTE));
     this.newsletters.hook('reading', (n) => completer(n, DEFAUTS_NEWSLETTER));
+    this.actions.hook('reading', (a) => completer(a, DEFAUTS_ACTION));
   }
 }
 
@@ -705,7 +709,7 @@ export function completer<T extends object>(fiche: T, defauts: Record<string, un
 export const TABLES_SYNCHRO = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
   'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'pistes', 'operations', 'membres', 'reunions', 'obligations',
-  'newsletters',
+  'newsletters', 'actions',
 ] as const;
 export type TableSynchro = (typeof TABLES_SYNCHRO)[number];
 

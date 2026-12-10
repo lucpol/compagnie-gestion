@@ -39,6 +39,8 @@ import Comptes from './pages/Comptes';
 import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
+import Actions from './pages/Actions';
+import ActionFiche from './pages/ActionFiche';
 import Newsletter from './pages/Newsletter';
 import { useCallback, useEffect, useState } from 'react';
 import { EnTeteCategorie, MenuPrincipal, RechercheRapide, useMemoireOnglets, useRaccourciRecherche } from './components/Navigation';
@@ -90,6 +92,8 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/envoi" element={<Envoi />} />
           <Route path="/carte" element={<Carte />} />
           <Route path="/rgpd" element={<Rgpd />} />
+          <Route path="/actions" element={<Actions />} />
+          <Route path="/actions/:id" element={<ActionFiche />} />
           <Route path="/pilotage" element={<Pilotage />} />
           <Route path="/charte" element={<Charte />} />
           <Route path="/site" element={<Site />} />
