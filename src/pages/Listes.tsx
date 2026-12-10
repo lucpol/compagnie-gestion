@@ -7,6 +7,7 @@ import { BadgeStatut, BoutonCible, Vide, useInstitutions } from '../components/u
 import { NoteInteret } from '../components/ConseilApproche';
 import { sansAccents } from '../lib/filtres';
 import TriInteret from '../components/TriInteret';
+import { NOM_LISTE_VAGUE1, creerListeVague1 } from '../lib/vague1';
 import { SEGMENTS_PLAN, creerListesPlan, enregistrerListe, nettoyerCriteres, selectionner, type Criteres } from '../lib/segments';
 
 /** Contenu d'une liste : ses institutions, les mieux notées d'abord, avec lien vers la fiche, ajout à Cibles et retrait de la liste. */
@@ -73,6 +74,7 @@ export default function Listes() {
   const listes = useLiveQuery(() => db.listes.orderBy('nom').toArray(), [], [] as Liste[]);
   const naviguer = useNavigate();
   const [etatPlan, setEtatPlan] = useState('');
+  const [etatVague1, setEtatVague1] = useState('');
   const [demande, setDemande] = useState('');
   const [attente, setAttente] = useState(false);
   const [erreur, setErreur] = useState('');
@@ -89,6 +91,14 @@ export default function Listes() {
     const r = await creerListesPlan();
     setEtatPlan(`${r.bilan.map((b) => `${b.nom.replace('Plan 2027 – ', '')} : ${b.n}`).join(' · ')}`
       + (r.reseau.creees || r.reseau.etiquetees ? ` — réseau chaud : ${r.reseau.creees} fiches ajoutées, ${r.reseau.etiquetees} étiquetées.` : ''));
+  };
+
+  const vague1 = async () => {
+    setEtatVague1('Création de la liste…');
+    try {
+      const r = await creerListeVague1();
+      setEtatVague1(`${r.total} fiches dans la liste. Fiches créées : ${r.creees}. Fiches existantes étiquetées : ${r.etiquetees}. Nouvelles entrées dans la liste : ${r.ajoutees}.`);
+    } catch (x) { setEtatVague1(`Échec : ${(x as Error).message}`); }
   };
 
   const envoyer = async (e: React.FormEvent) => {
@@ -148,6 +158,13 @@ export default function Listes() {
         <ul>{SEGMENTS_PLAN.map((s) => <li key={s.nom}><strong>{s.nom.replace('Plan 2027 – ', '')}</strong> : {s.description}</li>)}</ul>
         <p className="discret">Jusqu'à 50 structures par liste, celles qui ont un e-mail d'abord. Les lieux et associations du réseau chaud de « Je rêvais » qui manquent sont ajoutés (coordonnées à compléter). Relancer met les listes à jour.</p>
         <div className="actions"><button className="principal" onClick={plan}>Créer les listes du plan</button>{etatPlan && <span className="discret" style={{ alignSelf: 'center' }}>{etatPlan}</span>}</div>
+      </div>
+
+      <div className="carte">
+        <h2 style={{ marginTop: 0 }}>Vague 1 · conseils départementaux (#Moustiques)</h2>
+        <p>Les 20 départements de la vague 1, en trois groupes : <strong>A</strong> Île-de-France (75, 78, 91, 92, 93, 94, 95), <strong>B</strong> départements voisins (60, 02, 51, 10, 89, 45, 28, 27), <strong>C</strong> réseau de la compagnie (59, 62, 40, 64, 63). La Seine-et-Marne, déjà partenaire, sert de référence et n'est pas dans la liste.</p>
+        <p className="discret">Crée la liste « {NOM_LISTE_VAGUE1} ». Les fiches qui manquent sont créées au statut « À contacter », sans e-mail (à trouver au service éducation / collèges). Les fiches existantes ne sont pas modifiées, elles reçoivent seulement l'étiquette de leur groupe. Relancer ne crée pas de doublon.</p>
+        <div className="actions"><button className="principal" onClick={vague1}>Créer la liste Vague 1</button>{etatVague1 && <span className="discret" style={{ alignSelf: 'center' }}>{etatVague1}</span>}</div>
       </div>
 
       <div className="carte">
