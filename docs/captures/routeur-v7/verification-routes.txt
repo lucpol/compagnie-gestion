@@ -1,0 +1,41 @@
+/ -> #/ | h1="Bonjour"  
+/institutions -> #/institutions | h1="Institutions"  
+/institutions?vue=carte -> #/institutions?vue=carte | h1="Institutions"  
+/institutions/nouveau -> #/institutions/nouveau | h1=""  
+/contacts -> #/contacts | h1="Contacts"  
+/contacts/nouveau -> #/contacts/nouveau | h1="Nouveau contact"  
+/echanges -> #/echanges | h1="Échanges"  
+/echanges/nouveau -> #/echanges/nouveau | h1="Noter un échange"  
+/courriers -> #/courriers | h1="Courriers"  
+/courriers/nouveau -> #/courriers/nouveau | h1="Rédiger un courrier"  
+/modeles/nouveau -> #/modeles/nouveau | h1="Nouveau modèle"  
+/reglages -> #/reglages | h1="Réglages"  
+/agenda -> #/agenda | h1="Agenda"  
+/projets -> #/projets | h1="Projets"  
+/catalogue -> #/catalogue | h1="Catalogue des pièces"  
+/financements -> #/financements | h1="Financements"  
+/menu -> #/menu | h1="Plus"  
+/envoi -> #/envoi | h1="Envoi groupé"  
+/rgpd -> #/rgpd | h1="RGPD et prospection"  
+/pilotage -> #/pilotage | h1="Tableaux de bord"  
+/charte -> #/charte | h1="Charte graphique"  
+/site -> #/site | h1="Site internet"  
+/demandes -> #/demandes | h1="Demandes du site"  
+/import -> #/import | h1="Importer depuis l'Open Data"  
+/listes -> #/listes | h1="Listes de diffusion"  
+/cibles -> #/cibles | h1="Cibles"  
+/export -> #/export | h1="Exporter les cibles"  
+/demarchage -> #/demarchage | h1="Suivi du démarchage"  
+/comptes -> #/comptes | h1="Comptes et budgets"  
+/association -> #/association | h1="Association"  
+/ventes -> #/ventes | h1="Ventes"  
+/factures -> #/factures | h1="Devis et factures"  
+/carte -> #/institutions?vue=carte | h1="Institutions"  
+/carte?dep=93 -> #/institutions?vue=carte&dep=93 | h1="Institutions"  
+/nimporte-quoi -> #/nimporte-quoi | h1="" INTROUVABLE 
+clic Démarchage -> #/demarchage
+clic Listes -> #/listes
+retour -> #/demarchage
+bascule -> #/institutions?vue=carte
+Ctrl K factures -> #/factures
+erreurs []
