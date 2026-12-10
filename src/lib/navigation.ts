@@ -12,8 +12,10 @@ export interface Categorie { cle: string; label: string; court?: string; ico: st
 export const CATEGORIES: Categorie[] = [
   { cle: 'accueil', label: 'Accueil', ico: '◎', onglets: [
     { to: '/', label: 'Accueil' },
+    { to: '/actions', label: 'Suivi des actions', court: 'Actions' },
     { to: '/pilotage', label: 'Tableaux de bord', court: 'Tableaux' },
     { to: '/agenda', label: 'Agenda' },
+    { to: '/newsletter', label: 'Newsletter', court: 'Veille' },
   ] },
   { cle: 'carnet', label: "Carnet d'adresses", court: 'Carnet', ico: '⌂', onglets: [
     { to: '/institutions', label: 'Institutions', aussi: ['/carte'] },

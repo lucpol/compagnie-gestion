@@ -9,6 +9,7 @@ import { join, extname, normalize, dirname } from 'node:path';
 export const COLLECTIONS = [
   'institutions', 'contacts', 'echanges', 'modeles', 'courriers', 'reglages', 'pieces', 'projets', 'evenements', 'appels',
   'listes', 'oppositions', 'factures', 'analyses', 'demandes', 'pistes', 'operations', 'membres', 'reunions', 'obligations',
+  'newsletters', 'actions',
 ];
 const DUREE_SESSION = 30 * 24 * 3600 * 1000;
 const MDP_DEFAUT = '1234';
@@ -402,10 +403,47 @@ export function nettoyerDemande(corps) {
 /** Chemin de fichier autorisé dans le site publié (pas de « .. », extensions connues). */
 export const cheminSiteValide = (c) => typeof c === 'string' && c.length < 200 && /^[a-z0-9][a-z0-9_\-/]*\.(html|xml|txt|jpg|jpeg|png|webp|svg|pdf|css)$/.test(c) && !c.includes('..') && !c.includes('//');
 
+// ---------- veille du vendredi (newsletter) ----------
+const champ = (x, max) => String(x ?? '').trim().slice(0, max);
+const lienValide = (l) => /^https?:\/\/[^\s]+$/.test(l) ? l : '';
+
+/**
+ * Nettoie un numéro de la veille envoyé par la tâche planifiée. Renvoie null s'il est invalide.
+ * Le numéro garde : date, titre, points à retenir, articles (thème, titre, lien), actions conseillées (responsable, échéance).
+ */
+export function nettoyerVeille(corps) {
+  if (!corps || typeof corps !== 'object') return null;
+  const date = champ(corps.date, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) return null;
+  const titre = champ(corps.titre, 200);
+  if (!titre) return null;
+  const tableau = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);
+  const articles = tableau(corps.articles, 200).map((a) => ({
+    theme: champ(a?.theme, 120), titre: champ(a?.titre, 400), resume: champ(a?.resume, 2000), lien: lienValide(champ(a?.lien, 1000)),
+  })).filter((a) => a.titre);
+  const actions = tableau(corps.actions, 60).map((a) => ({
+    action: champ(a?.action, 600), responsable: champ(a?.responsable, 120), echeance: champ(a?.echeance, 60), section: champ(a?.section, 60),
+  })).filter((a) => a.action);
+  return {
+    id: Number(date.replaceAll('-', '')),
+    date, titre,
+    aRetenir: tableau(corps.aRetenir, 10).map((x) => champ(x, 1200)).filter(Boolean),
+    articles, actions,
+  };
+}
+
+/** Le PDF d'un numéro : un vrai PDF, 15 Mo au plus. */
+export function pdfVeille(base64) {
+  if (typeof base64 !== 'string' || !base64) return null;
+  const octets = Buffer.from(base64, 'base64');
+  if (octets.length < 100 || octets.length > 15 * 1024 * 1024 || octets.subarray(0, 5).toString() !== '%PDF-') return null;
+  return octets;
+}
+
 let dernierIdServeur = 0;
 const idServeur = () => (dernierIdServeur = Math.max(Date.now() * 1000 + Math.floor(Math.random() * 1000), dernierIdServeur + 1));
 
-export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '', dossierSupport = DOSSIER_SUPPORT }) {
+export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSite = [], securise = false, assistant, jetonSauvegarde = '', dossierVeille = null, jetonVeille = '', dossierSupport = DOSSIER_SUPPORT }) {
   let guideSupport = null; // chargé à la première question, puis gardé en mémoire
   const echecs = new Map(); // anti force brute : ip -> { n, jusqua }
   const envois = new Map(); // limite des demandes du site : ip -> { n, jusqua }
@@ -481,6 +519,33 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
       return json(res, 200, sauvegarde, { 'Content-Disposition': `attachment; filename="sauvegarde-compagnie-${jour}.json"` });
     }
 
+    // Veille du vendredi : déposée chaque semaine par la tâche planifiée, avec le jeton VEILLE_JETON.
+    // Le numéro devient une fiche synchronisée (onglet Newsletter, notification) et son PDF est gardé sur le volume.
+    if (chemin === '/api/veille' && req.method === 'POST') {
+      const e = echecs.get(ip);
+      if (e && e.n >= 5 && e.jusqua > Date.now()) return json(res, 429, { erreur: 'Trop de tentatives. Réessayez dans quelques minutes.' });
+      const entete = String(req.headers.authorization ?? '');
+      if (!(entete.startsWith('Bearer ') && jetonValide(entete.slice(7), jetonVeille))) {
+        const n = (e && e.jusqua > Date.now() ? e.n : 0) + 1; echecs.set(ip, { n, jusqua: Date.now() + 10 * 60 * 1000 });
+        return json(res, 401, { erreur: 'Non autorisé.' });
+      }
+      if (!dossierVeille) return json(res, 503, { erreur: 'Aucun dossier de veille configuré sur le serveur.' });
+      const corps = await lireCorps(req, 25 * 1024 * 1024);
+      const numero = nettoyerVeille(corps);
+      if (!numero) return json(res, 400, { erreur: 'Numéro invalide (date AAAA-MM-JJ et titre obligatoires).' });
+      const pdf = pdfVeille(corps.pdf);
+      if (!pdf) return json(res, 400, { erreur: 'PDF manquant ou invalide.' });
+      await mkdir(dossierVeille, { recursive: true });
+      const cible = join(dossierVeille, `${numero.date}.pdf`);
+      await writeFile(`${cible}.neuf`, pdf);
+      await rename(`${cible}.neuf`, cible);
+      const fiche = { ...numero, pdf: `api/veille/${numero.date}.pdf`, recueLe: new Date().toISOString() };
+      db.prepare(`INSERT INTO enregistrements (collection, id, donnees, version, modifie_par) VALUES ('newsletters', ?, ?, ?, 'veille')
+        ON CONFLICT (collection, id) DO UPDATE SET donnees = excluded.donnees, version = excluded.version, modifie_par = excluded.modifie_par`)
+        .run(String(fiche.id), JSON.stringify(fiche), versionMax() + 1);
+      return json(res, 200, { ok: true, id: fiche.id });
+    }
+
     const moi = utilisateurCourant(req);
     if (!moi) return json(res, 401, { erreur: 'Non connecté.' });
 
@@ -512,6 +577,16 @@ export function creerServeur({ db, dossierStatique, dossierSite = null, hotesSit
     }
 
     if (moi.doitChanger) return json(res, 403, { erreur: 'Changez votre mot de passe pour continuer.' });
+
+    const pdfDemande = chemin.match(/^\/api\/veille\/(\d{4}-\d{2}-\d{2})\.pdf$/);
+    if (pdfDemande && req.method === 'GET') {
+      if (!dossierVeille) return json(res, 404, { erreur: 'Introuvable.' });
+      try {
+        const octets = await readFile(join(dossierVeille, `${pdfDemande[1]}.pdf`));
+        res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="Veille-Mauteurs-${pdfDemande[1]}.pdf"`, 'Cache-Control': 'private, max-age=3600' });
+        return res.end(octets);
+      } catch { return json(res, 404, { erreur: 'Ce numéro n\'a pas de PDF sur le serveur.' }); }
+    }
 
     if (chemin === '/api/sync' && req.method === 'POST') {
       const { depuis = 0, changements = [] } = await lireCorps(req);

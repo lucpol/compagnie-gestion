@@ -8,6 +8,9 @@ import { appelsARappeler } from '../lib/agenda';
 import { aSurveiller } from '../lib/association';
 import { ListeEntrees, useEntrees } from './Agenda';
 import { Echeance } from './Financements';
+import { enRetard as actionEnRetard, estOuverte, roleDe, trier } from '../lib/actions';
+import { useVeilleNonLues } from '../components/Navigation';
+import { dateNumero } from '../lib/veille';
 
 export default function Accueil() {
   const compagnie = useCompagnie();
@@ -39,6 +42,12 @@ export default function Accueil() {
 
   const nouvellesDemandes = useLiveQuery(() => db.demandes.where('statut').equals('Nouvelle').count(), [], 0);
 
+  const actions = useLiveQuery(() => db.actions.toArray(), [], []);
+  const actionsOuvertes = actions.filter(estOuverte);
+  const actionsAVoir = trier(actionsOuvertes.filter((a) => actionEnRetard(a, aujourdhui()) || (a.echeance && a.echeance <= dansNJours(14)) || a.priorite === 'Haute'))
+    .sort((a, b) => (a.echeance || '9').localeCompare(b.echeance || '9')).slice(0, 6);
+  const veille = useVeilleNonLues();
+
   const marquerFaite = (e: Echange) => db.echanges.update(e.id!, { relanceFaite: true });
 
   return (
@@ -50,6 +59,15 @@ export default function Accueil() {
           <Link className="bouton principal" to="/courriers/nouveau">✉ Rédiger un courrier</Link>
         </div>
       </div>
+
+      {veille[0] && (
+        <div className="avertissement notification-veille" role="status">
+          <strong>Nouvelle veille du vendredi</strong> : {veille[0].titre || `numéro du ${dateNumero(veille[0].date)}`}
+          {veille[0].aRetenir[0] ? <> · {veille[0].aRetenir[0].slice(0, 160)}{veille[0].aRetenir[0].length > 160 ? '…' : ''}</> : null}
+          {' '}<Link to={`/newsletter?n=${veille[0].id}`}>Lire la veille</Link>
+          {veille.length > 1 && <span className="discret"> ({veille.length} numéros non lus)</span>}
+        </div>
+      )}
 
       {!compagnie.nom && (
         <div className="avertissement">
@@ -105,6 +123,30 @@ export default function Accueil() {
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {actionsOuvertes.length > 0 && (
+        <div className="carte">
+          <div className="entete">
+            <h2 style={{ margin: 0 }}>Actions de l'équipe</h2>
+            <Link className="bouton petit" to="/actions">Suivi des actions</Link>
+          </div>
+          <p className="discret" style={{ marginTop: 0 }}>
+            {actionsOuvertes.filter((a) => a.etat === 'En cours').length} en cours · {actionsOuvertes.filter((a) => a.etat === 'En suspens').length} en suspens · {actionsOuvertes.filter((a) => a.etat === 'À faire').length} à faire
+          </p>
+          {actionsAVoir.length > 0 && (
+            <ul className="liste">
+              {actionsAVoir.map((a) => (
+                <li key={a.id}>
+                  <Link className="ligne" to={`/actions/${a.id}`}>
+                    <div className="titre">{a.titre}</div>
+                    <div className="discret">{roleDe(a.role).court} · {a.etat}{a.echeance && <> · <span className={actionEnRetard(a, aujourdhui()) ? 'retard' : ''}>pour le {formatDate(a.echeance)}</span></>}</div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

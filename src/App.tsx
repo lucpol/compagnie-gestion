@@ -40,6 +40,9 @@ import Association from './pages/Association';
 import Ventes from './pages/Ventes';
 import PisteFiche from './pages/PisteFiche';
 import Support from './pages/Support';
+import Actions from './pages/Actions';
+import ActionFiche from './pages/ActionFiche';
+import Newsletter from './pages/Newsletter';
 import { useCallback, useEffect, useState } from 'react';
 import { EnTeteCategorie, MenuPrincipal, RechercheRapide, useMemoireOnglets, useRaccourciRecherche } from './components/Navigation';
 import { appliquerCharte } from './lib/charte';
@@ -81,6 +84,7 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/modeles/:id" element={<ModeleFiche />} />
           <Route path="/reglages" element={<Reglages />} />
           <Route path="/agenda" element={<Agenda />} />
+          <Route path="/newsletter" element={<Newsletter />} />
           <Route path="/agenda/:id" element={<EvenementFiche />} />
           <Route path="/projets" element={<Projets />} />
           <Route path="/projets/:id" element={<ProjetFiche />} />
@@ -92,6 +96,8 @@ export default function App({ utilisateur }: { utilisateur: string }) {
           <Route path="/envoi" element={<Envoi />} />
           <Route path="/carte" element={<Carte />} />
           <Route path="/rgpd" element={<Rgpd />} />
+          <Route path="/actions" element={<Actions />} />
+          <Route path="/actions/:id" element={<ActionFiche />} />
           <Route path="/pilotage" element={<Pilotage />} />
           <Route path="/charte" element={<Charte />} />
           <Route path="/site" element={<Site />} />
