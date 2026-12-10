@@ -104,7 +104,9 @@ export function genererPages(d: DonneesSite): SiteGenere {
     if (p.locale) images.add(p.src);
     return p.locale ? `${prefixe}images/${e(p.src)}` : e(p.src);
   };
-  const credit = (p: Photo) => (p.credit && !/^\[.*\]$/.test(p.credit) ? `<figcaption>Photo : ${e(p.credit)}</figcaption>` : r.brouillon ? `<figcaption>${manque('crédits photo')}</figcaption>` : '');
+  /** « Photo : Nom » (sans doubler le « Photo : » déjà saisi), ou rien si le crédit est à confirmer. */
+  const texteCredit = (p: Photo) => (p.credit && !/^\[.*\]$/.test(p.credit) ? (/^photo\s*:/i.test(p.credit) ? p.credit : `Photo : ${p.credit}`) : '');
+  const credit = (p: Photo) => (texteCredit(p) ? `<figcaption>${e(texteCredit(p))}</figcaption>` : r.brouillon ? `<figcaption>${manque('crédits photo')}</figcaption>` : '');
 
   // ---------- gabarit commun ----------
   const NAV: [string, string][] = [['spectacles', 'Spectacles'], ['agenda', 'Agenda'], ['actions-culturelles', 'Actions culturelles'], ['compagnie', 'La compagnie'], ['contact', 'Contact']];
@@ -267,12 +269,12 @@ ${ph ? `<img src="${img(ph, pre)}" style="object-position: ${ph.cadrage}" alt="$
       chemin: `spectacles/${s}.html`, titre: p.titre, actif: 'spectacles', univers: u,
       description: (p.accroche || p.resume).replace(/\s+/g, ' ').slice(0, 155),
       jsonld: [{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: p.titre, author: p.auteur ? { '@type': 'Person', name: p.auteur } : undefined, genre: p.genre || undefined, about: p.theme || undefined, description: p.resume.split('\n')[0] }, ...evenementsLd(sesDates)],
-      contenu: `<section class="tete-piece"><div class="cadre">
+      contenu: `<section class="tete-piece${phs[0] ? ' avec-photo' : ''}"${phs[0] ? ` style="--photo: url('${img(phs[0], pre)}'); --cadrage: ${phs[0].cadrage}"` : ''}><div class="cadre">
 <p class="sur-titre">${e(p.genre)}${p.auteur ? ` · de ${e(p.auteur)}` : ''}</p>
 <h1 class="titre-affiche">${e(p.titre)}</h1>
 ${p.accroche ? `<p class="accroche">${e(p.accroche)}</p>` : ''}
 <p class="infos">${infosPiece(p).map(e).join(' · ') || manque('durée, âge et public')}${!p.dureeMinutes ? ` ${manque(`durée de ${p.titre}`)}` : ''}</p>
-</div></section>
+</div>${phs[0] && texteCredit(phs[0]) ? `<span class="credit-une">${e(texteCredit(phs[0]))}</span>` : ''}</section>
 <div class="cadre colonnes">
 <div class="principal">
 ${p.teaser ? video(p.teaser, `Teaser de ${p.titre}`, u) : manque(`teaser de ${p.titre}`)}
@@ -480,6 +482,11 @@ section.cadre { padding-top: 2rem; padding-bottom: 2rem; }
 .tete-piece h1 { color: var(--t); font-size: clamp(3rem, 10vw, 6rem); margin: .1em 0; }
 .tete-piece .accroche { font-size: 1.25rem; max-width: 44rem; }
 .tete-piece .infos { font-weight: 700; }
+/* Bandeau de la pièce sur photo : voile de la couleur de la pièce assombri, pour garder le texte blanc lisible. */
+.tete-piece.avec-photo { position: relative; color: #fff; padding: 5rem 0 3rem; min-height: 46vh; display: flex; align-items: flex-end;
+  background: linear-gradient(90deg, rgb(12 20 26 / .82) 0%, rgb(12 20 26 / .55) 55%, rgb(12 20 26 / .25) 100%), linear-gradient(color-mix(in srgb, var(--d) 45%, transparent), color-mix(in srgb, var(--d) 45%, transparent)), var(--photo) var(--cadrage, 50% 30%) / cover no-repeat, var(--d); }
+.tete-piece.avec-photo .cadre { width: 100%; }
+.tete-piece.avec-photo h1, .tete-piece.avec-photo .sur-titre, .tete-piece.avec-photo .accroche, .tete-piece.avec-photo .infos { color: #fff; text-shadow: 0 1px 12px rgb(0 0 0 / .45); }
 .colonnes { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; padding-top: 1.5rem; padding-bottom: 2rem; }
 .encadre { border: 1px solid var(--ligne); background: #fff; padding: .2rem 1.2rem 1rem; margin-bottom: 1.2rem; }
 .encadre h2 { font-size: 1.2rem; margin-top: 1rem; }
