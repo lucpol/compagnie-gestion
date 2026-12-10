@@ -51,4 +51,31 @@ describe('sauvegarde', () => {
     expect((await r.json()).donnees.institutions[0].nom).toBe('Le Quai');
     expect((await fetch(`${base}/api/sauvegarde`, { headers: { Cookie: cookie } })).status).toBe(200);
   });
+
+  it("donne l'état de la sauvegarde automatique, seulement avec une session", async () => {
+    // Les tests précédents ont déjà fait une sauvegarde par jeton : on repart d'un état vide.
+    db.prepare('DELETE FROM meta').run();
+    expect((await fetch(`${base}/api/sauvegarde/etat`)).status).toBe(401);
+    expect((await fetch(`${base}/api/sauvegarde/etat`, { headers: { Authorization: `Bearer ${JETON}` } })).status).toBe(401);
+    const lire = async () => (await fetch(`${base}/api/sauvegarde/etat`, { headers: { Cookie: cookie } })).json();
+    const vide = await lire();
+    expect(vide).toEqual({ jetonConfigure: true, derniereAuto: null });
+    expect(JSON.stringify(vide)).not.toContain(JETON);
+    // Un jeton faux ou une sauvegarde manuelle (session) ne comptent pas comme sauvegarde automatique.
+    await fetch(`${base}/api/sauvegarde`, { headers: { Authorization: 'Bearer ' + 'y'.repeat(40) } });
+    await fetch(`${base}/api/sauvegarde`, { headers: { Cookie: cookie } });
+    expect((await lire()).derniereAuto).toBeNull();
+    const avant = new Date().toISOString();
+    expect((await fetch(`${base}/api/sauvegarde`, { headers: { Authorization: `Bearer ${JETON}` } })).status).toBe(200);
+    const apres = await lire();
+    expect(apres.derniereAuto >= avant).toBe(true);
+  });
+
+  it("signale un serveur sans jeton configuré", async () => {
+    const autre = creerServeur({ db, dossierStatique: mkdtempSync(join(tmpdir(), 'cg-')) });
+    await new Promise((r) => autre.listen(0, r));
+    const r = await fetch(`http://localhost:${autre.address().port}/api/sauvegarde/etat`, { headers: { Cookie: cookie } });
+    expect((await r.json()).jetonConfigure).toBe(false);
+    autre.close();
+  });
 });
