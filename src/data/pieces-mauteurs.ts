@@ -83,7 +83,7 @@ export const PIECES_MAUTEURS: Piece[] = [
       'Surréaliste, humoristique, onirique ! (Sud Ouest)\n' +
       'Éblouissant, bouleversant ! (La Montagne)\n' +
       "Une farce sociale d'un burlesque grinçant, qui a de la verve, de la drôlerie, une force de frappe ! (Gilles Costaz)",
-    photos: 'je-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    photos: 'je-revais-trio.jpg | [crédit à confirmer]\nje-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
     ateliers:
       "Rencontre avec l'auteur et l'équipe après la représentation.\n\n" +
       "Atelier d'écriture en classe sur la différence et le handicap, avant la représentation : Benjamin Oppert intervient dans les classes depuis la création.\n\n" +
@@ -133,6 +133,7 @@ const ANCIENS_TEXTES: Record<string, string[]> = {
     'moustiques-3.jpg | [crédit à confirmer]\nmoustiques-1.jpg | [crédit à confirmer]\nmoustiques-2.jpg | [crédit à confirmer]\n' +
       'moustiques-4.jpg | [crédit à confirmer]\nmoustiques-5.jpg | [crédit à confirmer]\nmoustiques-affiche.jpg | [crédit à confirmer]',
     'je-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
+    'je-revais-scene.jpg | [crédit à confirmer]\nje-revais-1.jpg | [crédit à confirmer]\nje-revais-affiche.jpg | [crédit à confirmer]',
   ],
   accroche: [
     "Une personne a disparu. A-t-elle été effacée, ou s'est-elle fait disparaître ? Quatre comédiens, vingt personnages, et le fil du harcèlement remonté de la cour de récréation au bureau.",
